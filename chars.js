@@ -1,5 +1,5 @@
 // 콘텐츠팀이 만든 캐릭터 이미지 (제목 없이 이미지만)
-// 진행자 대기실: QR 옆에서 3.5초마다 바뀜 / 참가자 폰: 입장 대기·제출 완료 화면에 랜덤 1장
+// 진행자 대기실과 참가자 폰(입장 대기·제출 완료) 모두 3.5초마다 랜덤으로 바뀜
 (function () {
   const BASE = "https://ogv-bastion.naru.pub/contents-team/";
   const IMGS = ["kim-dongeun", "kim-seongyeon", "kim-yewon", "kim-jingyeong", "baek-giyeong", "baek-songhyeon", "baek-jaeun", "wi-huijin", "choi-yeongeun", "t-alien", "t-dylan", "h-ryo", "t-app", "t-jaeha", "t-reiji", "t-seungjae"].map(n => BASE + n + ".jpg");
@@ -17,7 +17,9 @@
 .charbox::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,#0b0b0ecc);pointer-events:none}
 .charbox span{position:absolute;left:16px;bottom:14px;z-index:1;font-size:13px;font-weight:800;color:#21d57c;letter-spacing:.04em}
 .charcard{width:min(240px,62vw);aspect-ratio:3/4;border-radius:22px;overflow:hidden;margin:6px auto 4px;box-shadow:0 0 0 1px #2c2c35,0 18px 40px #0008;animation:charIn .6s cubic-bezier(.2,.8,.2,1) both}
-.charcard img{width:100%;height:100%;object-fit:cover;display:block}
+.charcard{position:relative}
+.charcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .9s ease}
+.charcard img.on{opacity:1}
 @keyframes charIn{from{opacity:0;transform:translateY(16px) rotate(-3deg) scale(.94)}}
 @media(max-width:900px){.lobby{grid-template-columns:minmax(0,1fr)!important}.charbox{max-width:320px}}
 @media (prefers-reduced-motion:reduce){.charbox img,.charcard{transition:none;animation:none}}`;
@@ -48,7 +50,8 @@
     }, 3500);
   }
 
-  // 참가자 대기 화면 (입장 완료 / 제출 완료)
+  // 참가자 대기 화면 (입장 완료 / 제출 완료): 3.5초마다 다른 캐릭터로 바뀜
+  let ptimer = 0;
   function playerWait() {
     const app = document.getElementById("app");
     const c = app && app.querySelector(".center");
@@ -56,12 +59,18 @@
     const card = document.createElement("div");
     card.className = "charcard";
     card.setAttribute("aria-hidden", "true");
-    const img = document.createElement("img");
-    img.alt = "";
-    img.src = pick();
-    img.onerror = () => card.remove();
-    card.appendChild(img);
+    const a = document.createElement("img"), b = document.createElement("img");
+    a.alt = b.alt = "";
+    a.src = pick(); a.className = "on";
+    card.append(a, b);
     c.querySelector(".dots").replaceWith(card);
+    let cur = a, nxt = b;
+    clearInterval(ptimer);
+    ptimer = setInterval(() => {
+      if (!card.isConnected) { clearInterval(ptimer); ptimer = 0; return; }
+      nxt.src = pick(cur.src);
+      nxt.onload = () => { nxt.classList.add("on"); cur.classList.remove("on"); [cur, nxt] = [nxt, cur]; };
+    }, 3500);
   }
 
   function run() { if (document.getElementById("stage")) hostLobby(); if (document.getElementById("app")) playerWait(); }
