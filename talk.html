@@ -554,7 +554,7 @@ function assignTeams(){
 function drawAdminThx(){const box=$('thxStat');if(!box)return;const c=Object.fromEntries(cfg.teams.map(t=>[t,0]));let all=0;msgList().forEach(m=>{if(m.team===ALL)all++;else if(c[m.team]!==undefined)c[m.team]++});
   box.innerHTML=cfg.teams.map(t=>`<div class="${c[t]<2?'low':''}"><span>${esc(tname(t))}</span><b>${c[t]}</b></div>`).join('')+`<div><span>우리 모두</span><b>${all}</b></div>`;
   const sel=$('stTeam');if(sel&&sel.options.length!==cfg.teams.length+1)sel.innerHTML=cfg.teams.map(t=>`<option value="${esc(t)}">${esc(tname(t))}</option>`).join('')+`<option value="${ALL}">우리 모두</option>`}
-function spawnClaps(n){const st=stage;for(let k=0;k<Math.min(n,4);k++)setTimeout(SND.clap,k*110);for(let k=0;k<Math.min(n,12);k++)setTimeout(()=>{const e=document.createElement('span');e.className='clap';e.textContent=['👏','👏','👏','🎉','💚'][Math.floor(Math.random()*5)];e.style.left=(8+Math.random()*84)+'%';e.style.setProperty('--r',(Math.random()*40-20)+'deg');st.appendChild(e);setTimeout(()=>e.remove(),2300)},k*90)}
+function spawnClaps(n){const st=stage;softSnd(SND.clap);for(let k=0;k<Math.min(n,12);k++)setTimeout(()=>{const e=document.createElement('span');e.className='clap';e.textContent=['👏','👏','👏','🎉','💚'][Math.floor(Math.random()*5)];e.style.left=(8+Math.random()*84)+'%';e.style.setProperty('--r',(Math.random()*40-20)+'deg');st.appendChild(e);setTimeout(()=>e.remove(),2300)},k*90)}
 
 /* ---------- 진행 버튼 ---------- */
 $('nextBtn').onclick=()=>{const i=IDX[state.ph]??0;
