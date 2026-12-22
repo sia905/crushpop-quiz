@@ -49,7 +49,8 @@ aside h3{font-size:14px;color:var(--mut);font-weight:700;display:flex;justify-co
 .qrbox img,.qrbox canvas{width:100%!important;height:auto!important}
 .join h1{font-size:clamp(56px,7vw,112px);line-height:1.02;letter-spacing:-.04em}
 .join .url{display:none}
-#stage .lobby{--h:min(52vh,30vw);grid-template-columns:auto minmax(0,1fr) auto!important;gap:clamp(28px,4vw,64px);align-items:center}
+#stage .lobby{--h:min(52vh,28vw);grid-template-columns:minmax(0,1fr) auto auto!important;gap:clamp(24px,3vw,48px);align-items:center}
+#stage .join{order:-1}
 #stage .qrbox{width:var(--h);height:var(--h);padding:calc(var(--h)*.06);aspect-ratio:auto;border-radius:calc(var(--h)*.08)}
 #stage .qrbox img,#stage .qrbox canvas{width:100%!important;height:100%!important;image-rendering:pixelated}
 #stage .charbox{width:calc(var(--h)*.75);height:var(--h);aspect-ratio:auto;border-radius:calc(var(--h)*.08)}
