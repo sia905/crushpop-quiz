@@ -36,10 +36,16 @@ body{min-height:100dvh;display:flex;flex-direction:column}
 .rank{background:var(--pn);border-radius:18px;padding:16px 22px;margin-top:10px;font-weight:800}
 .rank b{color:var(--g);font-size:28px}
 .mini{width:100%;max-width:360px;display:grid;gap:6px;margin-top:12px}
-.mini div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--pn);border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px}
-.mini .r{font-size:13px;color:var(--mut);padding-right:12px;border-right:1px solid var(--ln);white-space:nowrap}
+.mini{text-align:left;gap:8px;margin-top:18px}
+.mini div{display:grid;grid-template-columns:32px minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:12px 16px}
+.mini .k{grid-row:1/3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--pn2);font-size:14px;font-weight:900;color:var(--ink)}
+.mini .n{font-weight:800;font-size:16px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini .s{grid-column:3;grid-row:1/3;font-size:20px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;padding-left:12px}
+.mini .r{grid-column:2;font-size:13px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums}
+.mini .r.ok{color:var(--g)}.mini .r.no{color:var(--a)}
 .sec{color:var(--mut);margin:0;font-weight:700}
-.mini div.me{background:var(--gd);color:var(--g)}
+.mini div.me{background:var(--gd);border-color:var(--g)}
+.mini div.me .k{background:var(--g);color:#0b0b0e}
 .badge{margin-top:6px}
 </style>
 </head>
@@ -90,7 +96,7 @@ function start(){
 function stop(){unsubs.forEach(u=>u());unsubs=[];ansUnsub&&ansUnsub();ansUnsub=null;ansQi=-1;cancelAnimationFrame(raf);$('meName').textContent='';$('meScore').textContent=''}
 function topbar(){if(!me)return;$('meName').textContent=me.name;$('meScore').textContent=(me.score||0).toLocaleString()+'점'}
 const countUp=r=>r.querySelectorAll('[data-to]').forEach(el=>{const b=+el.dataset.to,pre=el.dataset.pre||'',d=1200;let t0=0;const f=n=>{if(!t0)t0=n;const k=Math.min(1,(n-t0)/d),e=1-Math.pow(1-k,3);el.textContent=pre+Math.round(b*e).toLocaleString();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
-const rnd=p=>{const l=p.last;if(!l||l.qi!==state.qi||l.a<0)return'미응답';const t=l.sec>=0?` · ${l.sec}초`:'';return l.ok?`+${(l.pts||0).toLocaleString()}${t}`:`오답${t}`};
+const rnd=p=>{const l=p.last;if(!l||l.qi!==state.qi||l.a<0)return'<span class="r">이번 문제 미응답</span>';const t=l.sec>=0?` · ${l.sec}초`:'';return l.ok?`<span class="r ok">+${(l.pts||0).toLocaleString()}${t}</span>`:`<span class="r no">오답${t}</span>`};
 const ranked=()=>Object.entries(players).map(([id,p])=>({id,...p})).sort((a,b)=>(b.score||0)-(a.score||0));
 const ak=()=>state?state.qi+'@'+state.startAt:'';
 const myRank=()=>ranked().findIndex(p=>p.id===pid)+1;
@@ -134,7 +140,7 @@ function render(){
   if(ph==='leader'){
     const r=ranked(),k=myRank();
     app.innerHTML=`<div class="center"><p>현재 내 순위</p><div class="pts" style="color:var(--g)">${k}위</div><p>${(me.score||0).toLocaleString()}점</p>
-    <div class="mini">${r.slice(0,5).map((p,i)=>`<div class="${p.id===pid?'me':''}"><span>${i+1}. ${esc(p.name)}</span><span class="r">${rnd(p)}</span><span>${(p.score||0).toLocaleString()}</span></div>`).join('')}</div></div>`;return;
+    <div class="mini">${r.slice(0,5).map((p,i)=>`<div class="${p.id===pid?'me':''}"><span class="k">${i+1}</span><span class="n">${esc(p.name)}</span><span class="s">${(p.score||0).toLocaleString()}</span>${rnd(p)}</div>`).join('')}</div></div>`;return;
   }
   if(ph==='final'){
     const k=myRank();
