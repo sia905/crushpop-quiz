@@ -14,8 +14,6 @@
 .charbox{position:relative;aspect-ratio:3/4;border-radius:24px;overflow:hidden;background:#17171c;box-shadow:0 0 0 1px #2c2c35}
 .charbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity 1s ease,transform 4.5s ease}
 .charbox img.on{opacity:1;transform:scale(1)}
-.charbox::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,#0b0b0ecc);pointer-events:none}
-.charbox span{position:absolute;left:16px;bottom:14px;z-index:1;font-size:13px;font-weight:800;color:#21d57c;letter-spacing:.04em}
 .charcard{width:min(240px,62vw);aspect-ratio:3/4;border-radius:22px;overflow:hidden;margin:6px auto 4px;box-shadow:0 0 0 1px #2c2c35,0 18px 40px #0008;animation:charIn .6s cubic-bezier(.2,.8,.2,1) both}
 .charcard{position:relative}
 .charcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .9s ease}
@@ -38,9 +36,6 @@
     a.alt = b.alt = "";
     a.src = pick(); a.className = "on";
     box.append(a, b);
-    const tag = document.createElement("span");
-    tag.textContent = "MADE BY CONTENTS TEAM";
-    box.appendChild(tag);
     lobby.appendChild(box);
     let cur = a, nxt = b;
     clearInterval(timer);
