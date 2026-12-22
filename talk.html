@@ -593,7 +593,7 @@ const BI=['다른 팀 일 하루 체험하기','분기마다 전사 해커톤','
 $('addBots').onclick=()=>{const up={};for(let k=0;k<20;k++){const id='bot'+Math.random().toString(36).slice(2,8);up[id]={name:'(가상) '+BOTN[k%BOTN.length],t:1+(k%cfg.nt),team:cfg.teams[(k*3)%cfg.teams.length],bot:true,at:Date.now()+k}}S.update(T('people'),up)};
 $('rmBots').onclick=()=>{const up={};plist().filter(p=>p.bot).forEach(p=>up[p.id]=null);S.update(T('people'),up)};
 let botKey='';
-function autoBots(){if(REMOTE)return;const k=state.ph+'|'+(state.ti||0);if(k===botKey)return;botKey=k;const ab=$('autoBot');if(ab&&!ab.checked)return;if(!plist().some(p=>p.bot))return;if(['r1','r2','r3w','r3v','team'].includes(state.ph))setTimeout(botRun,1200)}
+function autoBots(){if(REMOTE)return;const k=state.ph+'|'+(state.ti||0);if(k===botKey)return;const ab=$('autoBot');if(ab&&!ab.checked)return;if(!plist().some(p=>p.bot))return;botKey=k;if(['r1','r2','r3w','r3v','team'].includes(state.ph))setTimeout(botRun,1200)}
 $('botAns').onclick=()=>botRun();
 function botRun(){botT.forEach(clearTimeout);botT=[];const bots=plist().filter(p=>p.bot);const ph=state.ph;
   bots.forEach((p,k)=>botT.push(setTimeout(()=>{
@@ -615,7 +615,7 @@ function subscribe(){
   unsubs=[
     S.on(T('cfg'),v=>{cfg={...DEF,...(v||{})};if(!Array.isArray(cfg.teams)||!cfg.teams.length)cfg.teams=DEF.teams;if(!$('admin').hidden)fillCfg();if(!first)mount()}),
     S.on(T('state'),v=>{if(!v){S.set(T('state'),{ph:'lobby'});return}const prev=mounted;state=v;first=false;const key=v.ph+'|'+(v.ti||0);if(key!==prev)mount();else{drawSteps()}}),
-    S.on(T('people'),v=>{people=v||{};update()}),
+    S.on(T('people'),v=>{people=v||{};update();if(state&&state.ph)autoBots()}),
     S.on(T('roles'),v=>{roles=v||{}}),
     S.on(T('assign'),v=>{assign=v||{}}),
     S.on(T('words'),v=>{const n0=Object.keys(words).length;words=v||{};if(state.ph==='r1'&&Object.keys(words).length>n0&&clapInit)softSnd(SND.soft);if(state.ph==='r1'||state.ph==='wrap')update()}),
