@@ -29,7 +29,8 @@ aside h3{font-size:14px;color:var(--mut);font-weight:700;display:flex;justify-co
 .ctr{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:24px}
 /* lobby */
 .lobby{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:56px;align-items:center;flex:1}
-#stage{position:relative;overflow:hidden}
+#stage{position:relative}
+#stage.lb-on{overflow:hidden}
 #stage.lb-on::before{content:"QUIZ";position:absolute;right:-2vw;bottom:-6vw;font-size:26vw;font-weight:900;line-height:1;letter-spacing:-.05em;color:#10202a;pointer-events:none}
 #stage>*{position:relative}
 .qrbox{box-shadow:0 0 0 6px var(--gd),0 30px 60px #0008}
@@ -253,7 +254,7 @@ if(!room){room=newCode();ls.set('kq-room',room)}
 const R=p=>`rooms/${room}${p?'/'+p:''}`;
 const playerURL=()=>{const u=new URL(location.pathname.endsWith('host.html')?'index.html':'play.html',location.href);u.search='?room='+room;return u.href};
 
-let aQi=-1,state={phase:'lobby'},players={},answers={},unsubs=[],unsubA=null,qStart=0,raf=0,revealing=false,botTimers=[];
+let aQi=-1,state={phase:'lobby'},players={},answers={},unsubs=[],unsubA=null,qStart=0,raf=0,revealing=false,botTimers=[],chk=0,autoLb=0;
 function subscribe(){
   unsubs.forEach(u=>u());unsubA&&unsubA();unsubA=null;aQi=-1;
   $('roomCode').textContent=room;
@@ -300,7 +301,8 @@ function checkAll(){
   const n=plist().length;if(n>0&&answeredCount()>=n)reveal();
 }
 function tick(){
-  if(state.phase!=='question')return;
+  if(state.phase!=='question'){clearInterval(chk);chk=0;return}
+  if(!chk)chk=setInterval(()=>{if(state.phase!=='question'){clearInterval(chk);chk=0;return}if((performance.now()-qStart)/1000>=state.q.t)reveal()},500);
   const t=state.q.t,left=Math.max(0,t-(performance.now()-qStart)/1000);
   const rb=$('ringB'),rc=$('ringC');
   if(rb){rb.textContent=Math.ceil(left);rc.style.strokeDashoffset=String(276.5*(1-left/t));rc.style.stroke=left<5?'var(--a)':'var(--g)'}
@@ -309,19 +311,20 @@ function tick(){
 }
 async function reveal(){
   if(state.phase!=='question'||revealing)return;revealing=true;cancelAnimationFrame(raf);clearBots();
-  const i=state.qi,q=bank[i],t=+q.t||20,st=typeof state.startAt==='number'?state.startAt:S.now()-(performance.now()-qStart);
+  const i=state.qi,q=bank[i]||{c:-1,t:state.q.t},t=+q.t||20,st=typeof state.startAt==='number'?state.startAt:S.now()-(performance.now()-qStart);
   const dist=[0,0,0,0],up={};
   plist().forEach(p=>{
     const a=answers[p.id];let pts=0,ok=false;
     if(a&&a.a>=0&&a.a<4){dist[a.a]++;ok=a.a===q.c;if(ok){const dt=Math.min(t,Math.max(0,((a.t||st)-st)/1000));pts=Math.round(1000*(1-dt/t/2))*(q.x2?2:1)}}
     up[p.id+'/score']=(p.score||0)+pts;up[p.id+'/last']={qi:i,pts,ok,a:a?a.a:-1};
   });
-  await S.update(R('players'),up);
-  await S.update(R('state'),{phase:'reveal',correct:q.c,dist});
+  try{await S.update(R('players'),up)}catch(e){console.error(e)}
+  try{await S.update(R('state'),{phase:'reveal',correct:q.c,dist})}catch(e){console.error(e)}
   revealing=false;
+  clearTimeout(autoLb);autoLb=setTimeout(()=>{if(state.phase==='reveal'&&state.qi===i)leader()},4000);
 }
 const topN=n=>ranked().slice(0,n).map(p=>({name:p.name,score:p.score||0}));
-const leader=()=>S.update(R('state'),{phase:'leader',top:topN(5)});
+const leader=()=>{clearTimeout(autoLb);return S.update(R('state'),{phase:'leader',top:topN(5)})};
 const next=()=>state.qi+1<bank.length?startQ(state.qi+1):S.set(R('state'),{phase:'final',total:bank.length,top:topN(10)});
 
 /* ---------- 화면 ---------- */
