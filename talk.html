@@ -83,6 +83,8 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .wc{position:absolute;inset:0}
 .wc span{position:absolute;left:0;top:0;font-weight:900;letter-spacing:-.03em;line-height:1;white-space:nowrap;transition:transform .7s cubic-bezier(.2,.9,.2,1),font-size .7s cubic-bezier(.2,.9,.2,1),opacity .4s;will-change:transform}
 .wc span.new{animation:wIn .6s cubic-bezier(.2,1.4,.3,1) both}
+.wc span sup{font-size:.32em;font-weight:800;color:var(--mut);margin-left:.12em;vertical-align:.9em;letter-spacing:0}
+.wc span.top{text-shadow:0 0 .35em #21d57c55}
 @keyframes wIn{from{opacity:0;filter:blur(6px)}}
 .wc .meas{visibility:hidden;transition:none}
 .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mut);font-size:clamp(18px,1.6vw,24px);font-weight:700}
@@ -337,6 +339,7 @@ body.remote .steps button.cur{background:var(--g);color:#0b1215}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="config.js"></script>
 <script src="store.js"></script>
+<script src="sfx.js"></script>
 <script>
 {
 const S=window.KQ,$=id=>document.getElementById(id);
@@ -347,6 +350,7 @@ const newCode=()=>{let c;do{c=String(1000+Math.floor(Math.random()*9000))}while(
 const QS=new URLSearchParams(location.search),REMOTE=QS.has('remote');
 let room=(QS.get('room')||'').replace(/\D/g,'').slice(0,4)||ls.get('kq-talk-room');if(!/^\d{4}$/.test(room||'')){room=newCode()}if(!REMOTE)ls.set('kq-talk-room',room);
 const T=p=>`rooms/${room}/talk${p?'/'+p:''}`;
+const SND=REMOTE||!window.SFX?new Proxy({},{get:()=>()=>{}}):window.SFX;let lastL=-1,sndAt=0;const softSnd=f=>{const n=Date.now();if(n-sndAt<140)return;sndAt=n;f()};
 
 const DEF={q1:'나의 2026을 한 단어로 말한다면?',q2:'올해 다른 팀 덕분에 살았다 싶었던 순간은?',q3:'내년에 다른 팀과 같이 해보고 싶은 것 하나',d1:4,d2:7,d3:5,d4:2,nt:5,dt:80,teams:['기획','개발','디자인','QA','콘텐츠','마케팅','경영지원'],
 k1:['올해 가장 많이 한 말','가장 많이 연 툴','올해의 나를 날씨로','처음 해본 일','가장 바빴던 달','퇴근길 기분'],
@@ -380,7 +384,8 @@ function assignRoles(){
 const ringSVG=(cls='')=>`<div class="ring ${cls}" id="ring"><svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="44"/><circle class="fgc" id="ringFg" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="0"/></svg><b id="ringT">-</b><small id="ringS"></small></div>`;
 const head=(rd,title,sub,ring=true,kw=null)=>`<div class="qhd"><div><div class="rd">${rd}</div><h1>${esc(title)}</h1>${sub?`<p>${sub}</p>`:''}${kw&&kw.length?`<div class="kw" id="kw" aria-label="대화 키워드"><b>막히면 이 중에 하나</b>${kw.map(k=>`<span>${esc(k)}</span>`).join('')}</div>`:''}</div>${ring?ringSVG():''}</div>`;
 function startKw(){clearInterval(kwT);const box=$('kw');if(!box)return;const sp=[...box.querySelectorAll('span')];let i=-1;const f=()=>{sp.forEach(x=>x.classList.remove('on'));i=(i+1)%sp.length;sp[i].classList.add('on')};f();kwT=setInterval(f,2600)}
-function drawTimer(){
+function timerSound(){const L=leftNow();if(!state.dur||state.paused){lastL=-1;return}const sec=Math.ceil(L);if(sec!==lastL){if(lastL>0&&sec<=0)SND.gentleUp();else if(state.ph==='team'&&sec>0&&sec<=5&&lastL!==-1)SND.tick(false);lastL=sec}}
+function drawTimer(){timerSound();
   const r=$('ring');if(!r)return;const L=leftNow(),d=state.dur||1;
   $('ringT').textContent=state.dur?(L<=0?'끝':fmt(L)):'';
   $('ringFg').style.strokeDashoffset=String(276.46*(1-L/d));
@@ -391,41 +396,46 @@ function drawRemote(){if(!REMOTE)return;const i=IDX[state.ph]??0;$('rstep').text
 function loop(){drawTimer();drawRemote();tick=requestAnimationFrame(loop)}
 
 /* ---------- 워드클라우드 ---------- */
-const WCOL=['#f5f5f0','#ffd34d','#8fc1ff','#ff9a9e','#8ff0bf','#d2b8ff','#ffb877'];
+const WCOL=['#f5f5f0','#ffd34d','#8fc1ff','#ff9a9e','#8ff0bf','#d2b8ff','#ffb877','#9fe7ff'];
+const MW=new Map();
+function mw(box,txt){if(MW.has(txt))return MW.get(txt);if(!measEl||!measEl.isConnected){measEl=document.createElement('span');measEl.style.cssText='position:absolute;left:-9999px;top:0;font-weight:900;letter-spacing:-.03em;line-height:1;white-space:nowrap;visibility:hidden;font-size:100px';document.body.appendChild(measEl)}measEl.textContent=txt;const r=[measEl.offsetWidth,measEl.offsetHeight];if(r[0])MW.set(txt,r);return r}
+let measEl=null;
+function layout(list,W,H,K,maxc){
+  const placed=[],cx=W/2,cy=H/2,ar=W/H;
+  for(const it of list){
+    const rel=Math.pow(it.c/maxc,.75),fs=K*(.34+.66*rel),m=it.m,w=m[0]*fs/100+fs*.28+(it.c>1?fs*.42:0),h=m[1]*fs/100+fs*.12;
+    if(w>W||h>H)return null;
+    let p=null;const step=Math.max(2,fs*.08);
+    for(let t=0;t<2400;t+=.18){const r=step*t*.35,x=cx+r*Math.cos(t)*ar*.9-w/2,y=cy+r*Math.sin(t)-h/2;
+      if(r>Math.hypot(W,H))break;if(x<0||y<0||x+w>W||y+h>H)continue;
+      let ok=true;for(const q of placed){if(x<q.x+q.w&&q.x<x+w&&y<q.y+q.h&&q.y<y+h){ok=false;break}}
+      if(ok){p={x,y,w,h};break}}
+    if(!p)return null;placed.push({...p,it,fs});
+  }
+  return placed;
+}
 function cloud(box){
   const list=wordCounts().sort((a,b)=>b.c-a.c||a.at-b.at);
   const W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;
-  const seen=new Set();
   if(!list.length){if(!box.querySelector('.empty'))box.innerHTML=`<div class="empty"><div><i>···</i>폰에서 보낸 단어가 여기에 쌓여요</div></div>`;return}
   box.querySelector('.empty')?.remove();
-  const maxc=Math.max(3,list[0].c),base=Math.min(W,H*1.6);
-  let k=1;
-  for(let attempt=0;attempt<8;attempt++){
-    const placed=[];let ok=true;
-    for(let i=0;i<list.length;i++){
-      const it=list[i],fs=Math.max(14,(base*.035+base*.09*Math.sqrt(it.c/maxc))*k);
-      const m=measure(box,it.w,fs),w=m[0]+14,h=m[1]+8;
-      let p=null;
-      for(let t=0;t<900;t+=.32){const rr=3.2*t*k,x=W/2+rr*Math.cos(t)*1.55-w/2,y=H/2+rr*Math.sin(t)-h/2;
-        if(x<0||y<0||x+w>W||y+h>H){if(rr>Math.max(W,H))break;continue}
-        if(placed.every(q=>x+w<=q.x||q.x+q.w<=x||y+h<=q.y||q.y+q.h<=y)){p={x,y,w,h};break}}
-      if(!p){ok=false;break}
-      placed.push({...p,it,fs});
-    }
-    if(ok){render(placed);return}
-    k*=.86;
-  }
-  function render(placed){
-    placed.forEach((p,i)=>{const key='w_'+p.it.w.toLowerCase();seen.add(key);let el=box.querySelector(`[data-k="${CSS.escape(key)}"]`);
-      if(!el){el=document.createElement('span');el.dataset.k=key;el.className='new';el.style.transform=`translate(${p.x+7}px,${p.y+4}px)`;box.appendChild(el)}
-      el.textContent=p.it.w;el.style.fontSize=p.fs+'px';el.style.color=i===0?'var(--g)':WCOL[i%WCOL.length];el.style.transform=`translate(${p.x+7}px,${p.y+4}px)`;
-      el.title=`${p.it.w} · ${p.it.c}명`;});
-    box.querySelectorAll('span[data-k]').forEach(el=>{if(!seen.has(el.dataset.k))el.remove()});
-  }
+  list.forEach(it=>it.m=mw(box,it.w));
+  const maxc=list[0].c;
+  // 상자를 최대한 채우는 크기를 찾아요
+  let lo=8,hi=Math.min(H*.62,W*.3),best=null;
+  for(let k=0;k<9;k++){const mid=(lo+hi)/2,pl=layout(list,W,H,mid,maxc);if(pl){best=pl;lo=mid}else hi=mid}
+  if(!best)best=layout(list,W,H,lo,maxc)||[];
+  // 묶음 전체를 가운데로
+  if(best.length){const x0=Math.min(...best.map(p=>p.x)),x1=Math.max(...best.map(p=>p.x+p.w)),y0=Math.min(...best.map(p=>p.y)),y1=Math.max(...best.map(p=>p.y+p.h));const dx=(W-(x1+x0))/2,dy=(H-(y1+y0))/2;best.forEach(p=>{p.x+=dx;p.y+=dy})}
+  const seen=new Set();
+  best.forEach((p,i)=>{const key='w_'+p.it.w.toLowerCase();seen.add(key);let el=box.querySelector(`[data-k="${CSS.escape(key)}"]`);
+    if(!el){el=document.createElement('span');el.dataset.k=key;el.className='new';el.style.transform=`translate(${p.x+p.fs*.14}px,${p.y+p.fs*.06}px)`;box.appendChild(el)}
+    el.innerHTML=`${esc(p.it.w)}${p.it.c>1?`<sup>${p.it.c}</sup>`:''}`;
+    el.style.fontSize=p.fs+'px';el.style.color=i===0?'var(--g)':WCOL[i%WCOL.length];el.classList.toggle('top',i===0);el.style.opacity=String(.72+.28*Math.sqrt(p.it.c/maxc));
+    el.style.transform=`translate(${p.x+p.fs*.14}px,${p.y+p.fs*.06}px)`;el.title=`${p.it.w} · ${p.it.c}명`});
+  box.querySelectorAll('span[data-k]').forEach(el=>{if(!seen.has(el.dataset.k))el.remove()});
 }
-let measEl=null;
-function measure(box,txt,fs){if(!measEl||!measEl.isConnected){measEl=document.createElement('span');measEl.className='meas';measEl.style.cssText='position:absolute;left:0;top:0;font-weight:900;letter-spacing:-.03em;line-height:1;white-space:nowrap;visibility:hidden';box.appendChild(measEl)}measEl.style.fontSize=fs+'px';measEl.textContent=txt;return [measEl.offsetWidth,measEl.offsetHeight]}
-
+try{document.fonts&&document.fonts.addEventListener('loadingdone',()=>{MW.clear();update()})}catch(e){}
 /* ---------- 컨페티 ---------- */
 function confetti(cv){const c=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);let P=[],on=false,dead=false;const fit=()=>{cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr};fit();
 const lp=()=>{if(dead)return;c.clearRect(0,0,cv.width,cv.height);P=P.filter(p=>p.y<cv.height+40&&p.t-->0);for(const p of P){p.vy+=.28*dpr;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.col;c.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*1.7)));c.restore()}if(P.length)requestAnimationFrame(lp);else on=false};
@@ -434,7 +444,8 @@ return{burst(x,y,cols,n,sp){for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random
 /* ---------- 화면 ---------- */
 const stage=$('stage');
 function mount(){
-  const ph=state.ph;mounted=ph+'|'+(state.ti||0);clearInterval(spotT);clearInterval(kwT);clearInterval(tmT);cfx&&cfx.stop();cfx=null;
+  const ph=state.ph;mounted=ph+'|'+(state.ti||0);lastL=-1;
+  if(ph==='lobby')SND.bgm('lobby');else if(ph==='r3r')SND.stopBgm(0.4);else if(ph==='end'){SND.chime();SND.bgm('lobby')}else{SND.bgm('talk');if(ph==='team')SND.pop(2);else SND.chime()}clearInterval(spotT);clearInterval(kwT);clearInterval(tmT);cfx&&cfx.stop();cfx=null;
   stage.style.overflow='';
   if(ph==='lobby'){
     stage.innerHTML=`<div class="lob"><div><h1>선 넘는<span>대화</span></h1><p class="lead">퀴즈 자리 그대로 앉아서, 폰으로 들어와 테이블 번호를 골라주세요.</p>
@@ -455,6 +466,7 @@ function mount(){
     const ttl=ph==='r3r'?'2027, 같이 해봐요':cfg.q3;
     stage.innerHTML=`${head(ph==='r3w'?'라운드 3 · 2027':ph==='r3v'?'라운드 3 · 하트 투표':'라운드 3 · 결과',ttl,sub,ph!=='r3r',ph==='r3w'?cfg.k3:null)}<div class="body">${ph==='r3r'?'<div class="rev3" id="rev3"></div>':`<div class="ideas" id="ideas" style="--n:${cfg.nt}"></div>`}<canvas class="cf" id="cf"></canvas></div>`;
     cfx=confetti($('cf'));
+    if(ph==='r3r'){SND.drumroll(1.1);setTimeout(()=>{SND.cymbal();SND.fanfare()},1150);setTimeout(()=>{if(state.ph==='r3r')SND.bgm('talk')},5000)}
     if(ph==='r3r')setTimeout(()=>{document.querySelectorAll('.hero .hc').forEach((w,k)=>{if(!cfx)return;const sr=$('cf').getBoundingClientRect(),r=w.getBoundingClientRect();setTimeout(()=>cfx&&cfx.burst(r.left-sr.left+r.width/2,r.top-sr.top+10,['#ffd34d','#21d57c','#ffffff','#ff5a5f'],150,2.2),k*250)})},600);
   }else if(ph==='wrap'){
     stage.innerHTML=`${head('정리','이 단어들 뒤에 있는 이야기를 들어볼게요','이제 팀별로 올해의 한 장면을 공유해요.',false)}<div class="body"><div class="wrapS"><div class="wcBox"><div class="wc" id="wc"></div></div><div class="stats" id="stats"></div></div></div>`;
@@ -518,6 +530,7 @@ function drawIdeas(){
     el.querySelector('h3 em').hidden=!(i.final&&ph==='r3w');
     const hb=el.querySelector('.hb');hb.hidden=ph==='r3w';hb.querySelector('i').style.width=(h[t]/mx*100)+'%';
     const b=hb.querySelector('b'),prev=lastH[t]||0;b.textContent=h[t];
+    if(ph==='r3v'&&h[t]>prev)softSnd(SND.heart);
     if(ph==='r3v'&&h[t]>prev)for(let k=0;k<Math.min(4,h[t]-prev);k++)setTimeout(()=>{const f=document.createElement('span');f.className='floatH';f.textContent='♥';f.style.left=(20+Math.random()*60)+'%';el.appendChild(f);setTimeout(()=>f.remove(),1500)},k*120);
     lastH[t]=h[t];el.classList.toggle('win',t===win)});
 }
@@ -540,7 +553,7 @@ function assignTeams(){
 function drawAdminThx(){const box=$('thxStat');if(!box)return;const c=Object.fromEntries(cfg.teams.map(t=>[t,0]));let all=0;msgList().forEach(m=>{if(m.team===ALL)all++;else if(c[m.team]!==undefined)c[m.team]++});
   box.innerHTML=cfg.teams.map(t=>`<div class="${c[t]<2?'low':''}"><span>${esc(tname(t))}</span><b>${c[t]}</b></div>`).join('')+`<div><span>우리 모두</span><b>${all}</b></div>`;
   const sel=$('stTeam');if(sel&&sel.options.length!==cfg.teams.length+1)sel.innerHTML=cfg.teams.map(t=>`<option value="${esc(t)}">${esc(tname(t))}</option>`).join('')+`<option value="${ALL}">우리 모두</option>`}
-function spawnClaps(n){const st=stage;for(let k=0;k<Math.min(n,12);k++)setTimeout(()=>{const e=document.createElement('span');e.className='clap';e.textContent=['👏','👏','👏','🎉','💚'][Math.floor(Math.random()*5)];e.style.left=(8+Math.random()*84)+'%';e.style.setProperty('--r',(Math.random()*40-20)+'deg');st.appendChild(e);setTimeout(()=>e.remove(),2300)},k*90)}
+function spawnClaps(n){const st=stage;for(let k=0;k<Math.min(n,4);k++)setTimeout(SND.clap,k*110);for(let k=0;k<Math.min(n,12);k++)setTimeout(()=>{const e=document.createElement('span');e.className='clap';e.textContent=['👏','👏','👏','🎉','💚'][Math.floor(Math.random()*5)];e.style.left=(8+Math.random()*84)+'%';e.style.setProperty('--r',(Math.random()*40-20)+'deg');st.appendChild(e);setTimeout(()=>e.remove(),2300)},k*90)}
 
 /* ---------- 진행 버튼 ---------- */
 $('nextBtn').onclick=()=>{const i=IDX[state.ph]??0;
@@ -553,7 +566,7 @@ $('plusBtn').onclick=()=>{if(!state.dur)return;if(state.paused)S.update(T('state
 document.addEventListener('keydown',e=>{if($('play').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();$('nextBtn').click()}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();$('prevBtn').click()}if(e.key===' '){e.preventDefault();$('pauseBtn').click()}if(e.key==='f'||e.key==='F'){e.preventDefault();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}});
 let uiT=0;const showUI=()=>{document.body.classList.add('ui');clearTimeout(uiT);uiT=setTimeout(()=>{if(!document.querySelector('header:hover,.rail:hover'))document.body.classList.remove('ui');else showUI()},2500)};
 document.addEventListener('mousemove',showUI);document.addEventListener('touchstart',showUI,{passive:true});
-if(REMOTE){document.body.classList.add('remote');document.title='리모컨 · 선 넘는 대화'}else{const h=document.createElement('div');h.className='hint';h.textContent='마우스를 움직이면 진행 버튼이 나타나요 · F 전체 화면';document.body.appendChild(h);setTimeout(()=>h.classList.add('off'),4500);setTimeout(()=>h.remove(),5200)}
+if(REMOTE){document.body.classList.add('remote');document.title='리모컨 · 선 넘는 대화'}else{const h=document.createElement('div');h.className='hint';h.textContent='화면을 한 번 클릭하면 소리가 켜져요 · 마우스를 움직이면 버튼이 나타나요 · F 전체 화면 · M 소리';document.body.appendChild(h);setTimeout(()=>h.classList.add('off'),4500);setTimeout(()=>h.remove(),5200)}
 window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(update,150)});
 
 /* ---------- 관리 ---------- */
@@ -600,8 +613,8 @@ function subscribe(){
     S.on(T('people'),v=>{people=v||{};update()}),
     S.on(T('roles'),v=>{roles=v||{}}),
     S.on(T('assign'),v=>{assign=v||{}}),
-    S.on(T('words'),v=>{words=v||{};if(state.ph==='r1'||state.ph==='wrap')update()}),
-    S.on(T('msgs'),v=>{msgs=v||{};if(state.ph==='r2'||state.ph==='team')update();drawAdminThx()}),
+    S.on(T('words'),v=>{const n0=Object.keys(words).length;words=v||{};if(state.ph==='r1'&&Object.keys(words).length>n0&&clapInit)softSnd(SND.soft);if(state.ph==='r1'||state.ph==='wrap')update()}),
+    S.on(T('msgs'),v=>{const n0=Object.keys(msgs).length;msgs=v||{};if(state.ph==='r2'&&Object.keys(msgs).length>n0&&clapInit)softSnd(SND.soft);if(state.ph==='r2'||state.ph==='team')update();drawAdminThx()}),
     S.on(T('ideas'),v=>{ideas=v||{};if(state.ph&&state.ph.startsWith('r3'))update()}),
     S.on(T('hearts'),v=>{hearts=v||{};if(state.ph&&state.ph.startsWith('r3'))update()}),
     S.on(T('claps'),v=>{const nv=v||{};if(clapInit){let d=0;for(const k in nv)d+=Math.max(0,(+nv[k]||0)-(+lastClap[k]||0));if(state.ph==='team'&&d)spawnClaps(d)}clapInit=true;claps=nv;lastClap={...nv}})
@@ -609,6 +622,7 @@ function subscribe(){
 }
 const fb=S.mode==='firebase';$('mode').className='badge'+(fb?' on':'');$('mode').lastElementChild.textContent=fb?'Firebase 연결됨':'데모 모드';
 subscribe();loop();
+if(!REMOTE&&window.SFX){const hd=document.querySelector('header'),tb=hd.querySelector('.tabs');hd.insertBefore(SFX.button(hd),tb)}
 }
 </script>
 </body>
