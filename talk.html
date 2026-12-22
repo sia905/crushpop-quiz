@@ -199,7 +199,7 @@ canvas.cf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .rinfo{display:none}
 .hint{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--pn2);border:1px solid var(--ln);color:var(--ink);font-size:14px;font-weight:700;padding:10px 18px;border-radius:99px;z-index:30;transition:opacity .6s;pointer-events:none}
 .hint.off{opacity:0}
-@media (min-width:901px){
+@media all{
   body:not(.remote):not(.adm) header{position:fixed;left:0;right:0;top:0;z-index:20;background:var(--bg);transform:translateY(-105%);transition:transform .3s}
   body:not(.remote):not(.adm) .rail{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);transform:translateY(105%);transition:transform .3s}
   body.ui header,body.ui .rail,body:not(.remote) .rail:focus-within,body:not(.remote) header:focus-within{transform:none!important}
@@ -564,9 +564,9 @@ $('prevBtn').onclick=()=>{const i=IDX[state.ph]??0;if(state.ph==='team'&&(state.
 $('pauseBtn').onclick=()=>{if(!state.dur)return;if(state.paused)S.update(T('state'),{paused:false,endAt:S.now()+(state.left||0)*1000});else S.update(T('state'),{paused:true,left:leftNow()})};
 $('plusBtn').onclick=()=>{if(!state.dur)return;if(state.paused)S.update(T('state'),{left:(state.left||0)+30,dur:Math.max(state.dur,(state.left||0)+30)});else{const L=leftNow()+30;S.update(T('state'),{endAt:S.now()+L*1000,dur:Math.max(state.dur,L)})}};
 document.addEventListener('keydown',e=>{if($('play').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();$('nextBtn').click()}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();$('prevBtn').click()}if(e.key===' '){e.preventDefault();$('pauseBtn').click()}if(e.key==='f'||e.key==='F'){e.preventDefault();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}});
-let uiT=0;const showUI=()=>{document.body.classList.add('ui');clearTimeout(uiT);uiT=setTimeout(()=>{if(!document.querySelector('header:hover,.rail:hover'))document.body.classList.remove('ui');else showUI()},2500)};
-document.addEventListener('mousemove',showUI);document.addEventListener('touchstart',showUI,{passive:true});
-if(REMOTE){document.body.classList.add('remote');document.title='리모컨 · 선 넘는 대화'}else{const h=document.createElement('div');h.className='hint';h.textContent='화면을 한 번 클릭하면 소리가 켜져요 · 마우스를 움직이면 버튼이 나타나요 · F 전체 화면 · M 소리';document.body.appendChild(h);setTimeout(()=>h.classList.add('off'),4500);setTimeout(()=>h.remove(),5200)}
+let uiT=0;const showUI=()=>{document.body.classList.add('ui');clearTimeout(uiT);uiT=setTimeout(()=>{if(Date.now()-lastTouch<3000||!document.querySelector('header:hover,.rail:hover'))document.body.classList.remove('ui');else showUI()},2500)};
+let lastTouch=0;document.addEventListener('mousemove',()=>{if(Date.now()-lastTouch>800)showUI()});document.addEventListener('touchstart',()=>{lastTouch=Date.now();showUI()},{passive:true});
+if(REMOTE){document.body.classList.add('remote');document.title='리모컨 · 선 넘는 대화'}else{const h=document.createElement('div');h.className='hint';h.textContent=(matchMedia('(pointer:coarse)').matches?'화면을 탭하면 버튼이 잠깐 나타나요':'화면을 한 번 클릭하면 소리가 켜져요 · 마우스를 움직이면 버튼이 나타나요 · F 전체 화면 · M 소리');document.body.appendChild(h);setTimeout(()=>h.classList.add('off'),4500);setTimeout(()=>h.remove(),5200)}
 window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(update,150)});
 
 /* ---------- 관리 ---------- */
