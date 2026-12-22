@@ -68,6 +68,7 @@ button.pri,button.wide{min-height:56px;font-size:17px;width:100%}
 .dz.land{color:#0b1215;background:var(--g);animation:pop .35s both}
 .badge{margin-top:6px}
 @media (max-height:640px){h1{font-size:22px}.big{font-size:36px}.clapBtn{width:min(50vw,180px);font-size:64px}textarea{min-height:84px}}
+.awP{display:inline-block;margin:6px auto 4px;background:#21d57c22;border:1px solid var(--g);color:var(--g);border-radius:99px;padding:8px 16px;font-weight:900;font-size:18px}
 </style>
 </head>
 <body>
@@ -92,7 +93,7 @@ k1:['올해 가장 많이 한 말','가장 많이 연 툴','올해의 나를 날
 k2:['3월 웹 출시','7월 앱 출시','11월 일본 진출','12월 영어권 출시','급한 수정 부탁','입사 첫 주','같이 먹은 점심','회의 정리해 준 사람'],
 k3:['다른 팀 하루 체험','같이 점심','사내 스터디','유저 직접 만나기','해커톤','글로벌','일하는 방식 하나 바꾸기']};
 const ALL='__all';const tname=t=>t===ALL?'우리 모두':t+'팀';
-let pid=null,me=null,cfg={...DEF},state=null,people={},roles={},myWord=null,myMsgs={},ideas={},myHearts={},raf=0,unsubs=[],mounted='',draftT=0,clapN=0,clapT=0,typing=false,msgs={},myAssign=null,pickTeam=null;
+let awards={},pid=null,me=null,cfg={...DEF},state=null,people={},roles={},myWord=null,myMsgs={},ideas={},myHearts={},raf=0,unsubs=[],mounted='',draftT=0,clapN=0,clapT=0,typing=false,msgs={},myAssign=null,pickTeam=null;
 
 function joinView(msg){
   const nt=cfg.nt||5;let pick=0,team=ls.get('kq-team')||'';if(!cfg.teams.includes(team))team='';
@@ -121,6 +122,7 @@ function start(){
   unsubs.forEach(u=>u());mounted='';
   unsubs=[
     S.on(T('cfg'),v=>{cfg={...DEF,...(v||{})};mounted='';render()}),
+    S.on(T('awards'),v=>{awards=v||{};if(state&&state.ph==='team'){mounted='';render()}}),
     S.on(T('people'),v=>{people=v||{};const was=me;me=people[pid]||null;if(was&&!me){stop();joinView('진행자가 내보냈어요. 다시 들어올 수 있어요');return}top();if(!was||['lobby','rules'].includes(state&&state.ph)){mounted='';render()}}),
     S.on(T('roles'),v=>{roles=v||{};if(state&&['rules','r3w'].includes(state.ph)&&!typing){mounted='';render()}}),
     S.on(T('state'),v=>{state=v;render()}),
@@ -203,9 +205,13 @@ function render(){
     app.querySelectorAll('.vote button').forEach(b=>b.onclick=()=>{if(left<=0)return;const t=b.dataset.t,o={...myHearts};o[t]=(+o[t]||0)+1;try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}S.set(T('hearts/'+pid),o)});
     $('rs').onclick=()=>S.remove(T('hearts/'+pid));return}
   if(ph==='r3r'){app.innerHTML=`<div class="v mid"><div class="rd">결과</div><h1>큰 화면을 봐주세요</h1><p>가장 많은 하트를 받은 아이디어를 공개해요</p></div>`;return}
-  if(ph==='wrap'){app.innerHTML=`<div class="v mid"><div class="rd">정리</div><h1>함께 이야기해 줘서 고마워요</h1><p>이제 팀별로 올해의 한 장면을 들어봐요</p></div>`;return}
-  if(ph==='team'){const tn=(cfg.teams||[])[state.ti||0]||'팀';
-    app.innerHTML=`<div class="v mid"><div class="rd">팀별 공유</div><h1>${esc(tn)} 이야기를 듣고 있어요</h1><button class="clapBtn" id="cb" aria-label="박수 보내기">👏</button><p class="clapN">누를 때마다 큰 화면에 박수가 떠요 · 내가 보낸 박수 <b id="cn">${clapN}</b></p></div>`;
+  if(ph==='wrap'){app.innerHTML=`<div class="v mid"><div class="rd">정리</div><h1>함께 이야기해 줘서 고마워요</h1><p>이제 2026 팀 어워즈가 시작돼요. 큰 화면을 봐주세요</p></div>`;return}
+  if(ph==='team'){const N=(cfg.teams||[]).length,ti=state.ti||0,tn=ti>=1&&ti<=N?cfg.teams[ti-1]:null,aw=tn&&awards[tn];
+    const mine=tn&&me.team===tn;
+    const head=ti<=0?`<div class="rd">2026 팀 어워즈</div><h1>고마움 지도를 보고 있어요</h1><p>올해 팀과 팀 사이에 오간 고마움이에요</p>`
+      :!tn?`<div class="rd">2026 팀 어워즈 · 피날레</div><h1>🏆 우리 모두 상</h1><p>모두에게 박수를 보내주세요</p>`
+      :`<div class="rd">2026 팀 어워즈 · ${ti} / ${N}</div><h1>${esc(tn)}팀</h1>${aw?`<div class="awP">🏆 ${esc(aw.title)}</div>`:''}<p>${mine?'우리 팀 차례예요! 대표 한 분이 수상 소감 한마디 해주세요':'축하의 박수를 보내주세요'}</p>`;
+    app.innerHTML=`<div class="v mid">${head}<button class="clapBtn" id="cb" aria-label="박수 보내기">👏</button><p class="clapN">누를 때마다 큰 화면에 박수가 떠요 · 내가 보낸 박수 <b id="cn">${clapN}</b></p></div>`;
     $('cb').onclick=()=>{clapN++;$('cn').textContent=clapN;try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}if(!clapT)clapT=setTimeout(()=>{clapT=0;S.set(T('claps/'+pid),clapN)},250)};return}
   if(ph==='end'){app.innerHTML=`<div class="v mid"><div class="big">고마워요</div><p>보낸 고마움은 행사가 끝나고 각 팀에 전해드릴게요</p></div>`;return}
 }
