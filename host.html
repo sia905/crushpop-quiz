@@ -15,7 +15,7 @@ header .sp{flex:1}
 .tabs button{min-height:36px;font-size:14px;background:transparent;color:var(--mut)}
 .tabs button[aria-selected=true]{background:var(--pn2);color:var(--ink)}
 .code{font-size:13px;color:var(--mut)}.code b{color:var(--ink);font-size:18px;letter-spacing:.12em;margin-left:4px}
-main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr)}
 #stage{padding:32px 40px;display:flex;flex-direction:column;min-height:0}
 aside{border-left:1px solid var(--ln);padding:20px;display:flex;flex-direction:column;gap:18px;overflow:auto}
 aside h3{font-size:14px;color:var(--mut);font-weight:700;display:flex;justify-content:space-between}
@@ -28,11 +28,27 @@ aside h3{font-size:14px;color:var(--mut);font-weight:700;display:flex;justify-co
 .phone iframe{border:0;width:100%;height:100%}
 .ctr{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:24px}
 /* lobby */
-.lobby{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:40px;align-items:center;flex:1}
+.lobby{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:56px;align-items:center;flex:1}
+#stage{position:relative;overflow:hidden}
+#stage.lb-on::before{content:"QUIZ";position:absolute;right:-2vw;bottom:-6vw;font-size:26vw;font-weight:900;line-height:1;letter-spacing:-.05em;color:#10202a;pointer-events:none}
+#stage>*{position:relative}
+.qrbox{box-shadow:0 0 0 6px var(--gd),0 30px 60px #0008}
+.join .eyebrow{display:inline-block;font-size:15px;font-weight:800;color:var(--g);background:var(--gd);padding:6px 14px;border-radius:99px;margin:0 0 18px}
+.join h1 em{font-style:normal;color:var(--g)}
+.roomline{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:22px 0 26px}
+.rc{font-weight:800;color:var(--mut);background:var(--pn);border:1px solid var(--ln);padding:8px 16px;border-radius:99px}
+.rc b{color:var(--ink);font-size:22px;letter-spacing:.14em;margin-left:6px}
+.cntline{display:flex;align-items:baseline;gap:12px;font-weight:800;font-size:22px}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;max-height:132px;overflow:hidden}
+.names span{background:var(--pn2);border:1px solid var(--ln);padding:6px 14px;border-radius:99px;font-weight:800;font-size:15px;animation:pop .35s both}
+.adm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 34px}
+.adm .card{background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:18px;display:grid;gap:10px;align-content:start}
+.adm h3{font-size:15px;color:var(--mut);display:flex;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px}.brand img{height:22px;width:auto;display:block}
 .qrbox{background:#fff;border-radius:24px;padding:18px;aspect-ratio:1;display:grid;place-items:center}
 .qrbox img,.qrbox canvas{width:100%!important;height:auto!important}
-.join h1{font-size:clamp(36px,5vw,64px)}
-.join .url{font-size:15px;color:var(--mut);word-break:break-all;margin:10px 0 22px}
+.join h1{font-size:clamp(56px,7vw,112px);line-height:1.02;letter-spacing:-.04em}
+.join .url{font-size:14px;color:var(--mut);word-break:break-all}
 .big{font-size:clamp(64px,10vw,120px);font-weight:900;color:var(--g);line-height:1}
 /* question */
 .qtop{display:flex;align-items:center;gap:12px}
@@ -86,47 +102,49 @@ aside h3{font-size:14px;color:var(--mut);font-weight:700;display:flex;justify-co
 details.bulk{background:var(--pn);border-radius:16px;padding:14px 18px;margin-bottom:16px}
 details.bulk summary{cursor:pointer;font-weight:800}
 .note{font-size:13px;color:var(--mut)}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--ln)}#stage,#editor{padding:20px}.lobby{grid-template-columns:minmax(0,1fr)}.opts,.qc .os{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.adm{grid-template-columns:minmax(0,1fr)}main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--ln)}#stage,#editor{padding:20px}.lobby{grid-template-columns:minmax(0,1fr)}.opts,.qc .os{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <header>
-  <span class="brand"><b>CRUSHPOP</b> QUIZ</span>
+  <span class="brand"><b>CRUSHPOP</b> QUIZ SHOW</span>
   <span class="code">방 코드<b id="roomCode">----</b></span>
   <span class="badge" id="mode"><i></i><span>연결 확인 중</span></span>
   <span class="sp"></span>
   <div class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-v="play">진행</button>
-    <button role="tab" aria-selected="false" data-v="edit">문제 관리</button>
+    <button role="tab" aria-selected="false" data-v="edit">관리</button>
   </div>
 </header>
 
 <main id="viewPlay">
   <section id="stage" aria-live="polite"></section>
-  <aside>
-    <div>
-      <h3><span>참가자</span><span id="pCount">0명</span></h3>
-      <div class="chips" id="pList" style="margin-top:10px"></div>
-    </div>
-    <div class="tools">
-      <h3>테스트 도구</h3>
-      <button class="sm" id="addBots">가상 참가자 5명 추가</button>
-      <button class="sm" id="togglePhone">내 폰 화면 미리보기</button>
-      <div class="phone" id="phone" hidden><iframe id="phoneFrame" title="참가자 화면 미리보기"></iframe></div>
-    </div>
-    <div class="tools">
-      <h3>게임 관리</h3>
-      <button class="sm ghost" id="resetScores">점수만 초기화하고 대기실로</button>
-      <button class="sm ghost" id="resetAll">참가자까지 모두 초기화</button>
-      <button class="sm ghost" id="newRoom">새 방 코드 만들기</button>
-      <p class="note" id="modeNote"></p>
-    </div>
-  </aside>
 </main>
 
 <main id="viewEdit">
   <section id="editor">
-    <h1 style="font-size:32px">문제 관리</h1>
+    <h1 style="font-size:32px">관리</h1>
+    <p class="note">이 탭은 진행자만 봐요. 행사 중에는 "진행" 탭을 띄워 두세요.</p>
+    <div class="adm">
+      <div class="card">
+        <h3><span>참가자</span><span id="pCount">0명</span></h3>
+        <div class="chips" id="pList"></div>
+      </div>
+      <div class="card tools">
+        <h3>게임 관리</h3>
+        <button class="sm ghost" id="resetScores">점수만 초기화하고 대기실로</button>
+        <button class="sm ghost" id="resetAll">참가자까지 모두 초기화</button>
+        <button class="sm ghost" id="newRoom">새 방 코드 만들기</button>
+        <p class="note" id="modeNote"></p>
+      </div>
+      <div class="card tools">
+        <h3>테스트 도구</h3>
+        <button class="sm" id="addBots">가상 참가자 5명 추가</button>
+        <button class="sm" id="togglePhone">내 폰 화면 미리보기</button>
+        <div class="phone" id="phone" hidden><iframe id="phoneFrame" title="참가자 화면 미리보기"></iframe></div>
+      </div>
+    </div>
+    <h2 style="font-size:26px">문제 관리</h2>
     <p class="note">입력하는 즉시 이 브라우저에 저장돼요. 정답은 보기 옆 "정답"을 눌러 고르세요. 20문제를 권장해요. 아래 문제는 예시예요.</p>
     <div class="etools">
       <button class="sm pri" id="addQ">문제 추가</button>
@@ -310,16 +328,19 @@ let qrFor='';
 function render(){
   const ph=state.phase;
   if(ph!=='question')cancelAnimationFrame(raf);
+  if(ph!=='lobby')stage.classList.remove('lb-on');
   if(ph==='lobby'){
     const n=plist().length;
     if(!stage.querySelector('.lobby')||qrFor!==room){
-      stage.innerHTML=`<div class="lobby"><div class="qrbox" id="qr"></div><div class="join"><p class="note" style="font-size:16px;margin:0 0 6px">휴대폰 카메라로 QR을 찍어 참여하세요</p><h1>크러쉬팝 퀴즈쇼</h1><div class="url" id="url"></div><div class="big" id="lobbyN">0</div><p style="font-weight:800;margin:6px 0 0">명 참여 중</p></div></div>
+      stage.innerHTML=`<div class="lobby"><div class="qrbox" id="qr"></div><div class="join"><p class="eyebrow">휴대폰 카메라로 QR을 찍어 참여하세요</p><h1>크러쉬팝<br><em>퀴즈쇼</em></h1><div class="roomline"><span class="rc">방 코드<b>${room}</b></span><span class="url" id="url"></span></div><div class="cntline"><span class="big" id="lobbyN">0</span><span>명 참여 중</span></div><div class="names" id="lobbyNames"></div></div></div>
       <div class="ctr"><button class="pri" id="go">게임 시작 · ${bank.length}문제</button></div>`;
       const url=playerURL();$('url').textContent=url;qrFor=room;
       try{new QRCode($('qr'),{text:url,width:512,height:512,colorDark:'#0b0b0e',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qr').innerHTML='<b style="color:#000">QR을 불러오지 못했어요</b>'}
       $('go').onclick=()=>startQ(0);
     }
     $('lobbyN').textContent=n;$('go').disabled=!bank.length;
+    $('lobbyNames').innerHTML=plist().slice(-30).map(p=>`<span>${esc(p.name)}</span>`).join('');
+    stage.classList.add('lb-on');
     return;
   }
   if(ph==='question'&&aQi!==state.qi){watchAnswers(state.qi);qStart=performance.now()-Math.max(0,S.now()-(+state.startAt||S.now()))}
