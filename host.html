@@ -104,6 +104,23 @@ aside h3{font-size:14px;color:var(--mut);font-weight:700;display:flex;justify-co
 .tm{font-size:20px;font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}
 .lb.lead .lr .sc{text-align:right;font-size:clamp(32px,3vw,44px);font-variant-numeric:tabular-nums;padding-left:24px;border-left:2px solid var(--ln);display:flex;align-items:baseline;justify-content:flex-end;gap:14px;z-index:1}
 .gain{font-style:normal;font-size:22px;font-weight:900;color:var(--g);animation:pop .5s .3s both}
+.lhd{align-items:center}
+.lhd>div{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.lhd .qn{margin:0}
+.lhd h1{font-size:clamp(34px,3.2vw,52px)}
+.lhd .pri{min-height:60px;padding:0 32px;font-size:20px;border-radius:16px}
+.lh{padding:0 44px;margin-top:30px;font-size:13px;letter-spacing:.12em}
+.lh,.lb.lead .lr{grid-template-columns:72px minmax(0,1fr) minmax(200px,18%) minmax(300px,24%);column-gap:28px}
+.lb.lead{grid-auto-rows:clamp(68px,calc((100vh - 330px) / 5),124px);align-content:start;gap:14px;margin-top:12px!important}
+.lb.lead .lr .bg{border-radius:0 22px 22px 0;opacity:.85}
+.lb.lead .lr{padding:0 44px;border-radius:24px;background:linear-gradient(180deg,#17232a,#121b20)}
+.lb.lead .rk{width:60px;height:60px;font-size:26px}
+.lb.lead .nm{font-size:clamp(26px,2.2vw,36px);font-weight:800;letter-spacing:-.01em}
+.pill{font-size:clamp(18px,1.5vw,24px);padding:8px 18px}
+.tm{font-size:clamp(16px,1.3vw,20px)}
+.lb.lead .lr .sc{font-size:clamp(36px,3.2vw,52px);border-left:1px solid var(--ln);padding-left:28px}
+.gain{font-size:clamp(18px,1.5vw,24px);padding:4px 12px;border-radius:99px;background:#21d57c1f}
+.lb.lead .lr:nth-child(1){box-shadow:0 0 0 1px #ffd34d55,0 10px 40px #ffd34d14}
 .lr .bg{position:absolute;inset:0 auto 0 0;background:var(--gd);transition:width 1s}
 /* final */
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:18px;height:330px;margin-top:20px}
@@ -389,10 +406,10 @@ function render(){
   }
   if(ph==='leader'){
     const top=state.top||[],mx=Math.max(1,...top.map(t=>t.score));
-    stage.innerHTML=`<div class="lhd"><div><span class="qn">Q ${state.qi+1} / ${state.total} 종료</span><h1>현재 순위 TOP 5</h1></div></div>
+    stage.innerHTML=`<div class="lhd"><div><h1>현재 순위 TOP 5</h1><span class="qn">Q ${state.qi+1} / ${state.total} 종료</span></div><button class="pri" id="nx">${state.qi+1<bank.length?'다음 문제 →':'최종 결과 보기 →'}</button></div>
     <div class="lh"><span>순위</span><span>이름</span><span>이번 문제</span><span>총점</span></div>
     <div class="lb lead" style="margin-top:8px">${top.map((t,k)=>{const cur=t.qi===state.qi,prev=cur?t.score-t.pts:t.score;return`<div class="lr" style="animation-delay:${k*.08}s"><span class="bg" style="width:${prev/mx*100}%" data-w="${t.score/mx*100}%"></span><span class="rk">${k+1}</span><span class="nm">${esc(t.name)}</span><span class="dt">${!cur||t.sec<0?'<span class="pill">미응답</span>':t.ok?`<span class="pill ok">${t.sec}초</span>`:`<span class="pill no">오답</span><span class="tm">${t.sec}초</span>`}</span><span class="sc">${cur&&t.pts>0?`<em class="gain">+${t.pts.toLocaleString()}</em>`:''}<b data-from="${prev}" data-to="${t.score}">${prev.toLocaleString()}</b></span></div>`}).join('')}</div>
-    <div class="ctr"><button class="pri" id="nx">${state.qi+1<bank.length?'다음 문제':'최종 결과 보기'}</button></div>`;
+    `;
     countUp(stage);$('nx').onclick=next;return;
   }
   if(ph==='final'){
