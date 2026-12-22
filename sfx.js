@@ -59,7 +59,8 @@
     soft: () => play(t => { osc('triangle', N(84 + Math.floor(Math.random() * 5) * 2), t, 0.25, 0.07); }),
     heart: () => play(t => { osc('sine', N(81), t, 0.12, 0.12, null, { to: N(88), glide: 0.06 }); osc('sine', N(88), t + 0.06, 0.18, 0.08); }),
     chime: () => play(t => { [N(72), N(76), N(79), N(84)].forEach((f, i) => osc('triangle', f, t + i * 0.08, 0.7, 0.1)); }),
-    clap: () => play(t => { for (let i = 0; i < 3; i++) noise(t + i * 0.012, 0.09, 0.25, 'bandpass', 1500 + Math.random() * 700, null, 0.8); }),
+    // 박수: 날카로운 잡음 대신 부드럽고 둥근 '톡톡' 소리
+    clap: () => play(t => { const f = N(79 + [0, 2, 4, 7][Math.floor(Math.random() * 4)]); osc('sine', f, t, 0.22, 0.07, null, { attack: 0.004 }); osc('sine', f * 1.5, t + 0.07, 0.25, 0.04, null, { attack: 0.004 }); noise(t, 0.04, 0.03, 'lowpass', 1100); }),
     cymbal: () => play(t => { noise(t, 1.8, 0.28, 'highpass', 6000); noise(t, 0.5, 0.2, 'bandpass', 3500); }),
     drumroll: (sec = 3) => play(t => { let x = 0, i = 0; while (x < sec) { const k = x / sec, gap = 0.11 - 0.07 * k; noise(t + x, 0.08, 0.06 + 0.22 * k, 'bandpass', 1800 + 600 * k, null, 0.9); if (i % 2 === 0) osc('sine', 110, t + x, 0.09, 0.05 + 0.1 * k); x += gap; i++; } }),
     fanfare: () => play(t => {
