@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>크러쉬팝 퀴즈쇼 · 진행자</title>
+<meta name="claude:search" content="크러쉬팝 퀴즈쇼의 진행자 겸 관리자 화면입니다. QR로 참가자를 받고, 4지선다 문제를 띄우고, 전원 응답이나 시간 초과 때 정답과 응답 분포를 공개하고 순위를 보여줍니다. 문제 편집과 가상 참가자 테스트도 할 수 있는 카훗 방식의 실시간 퀴즈 게임입니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="style.css">
+<style>
+body{display:flex;flex-direction:column;min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+header .sp{flex:1}
+.tabs{display:flex;gap:4px;background:var(--pn);padding:4px;border-radius:12px}
+.tabs button{min-height:36px;font-size:14px;background:transparent;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--pn2);color:var(--ink)}
+.code{font-size:13px;color:var(--mut)}.code b{color:var(--ink);font-size:18px;letter-spacing:.12em;margin-left:4px}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px}
+#stage{padding:32px 40px;display:flex;flex-direction:column;min-height:0}
+aside{border-left:1px solid var(--ln);padding:20px;display:flex;flex-direction:column;gap:18px;overflow:auto}
+aside h3{font-size:14px;color:var(--mut);font-weight:700;display:flex;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--pn2);padding:5px 6px 5px 12px;border-radius:99px;font-size:13px;font-weight:700;animation:pop .3s both}
+.chip.bot{color:var(--mut)}
+.chip button{min-height:22px;width:22px;padding:0;border-radius:50%;font-size:12px;background:transparent;color:var(--mut)}
+.tools{display:grid;gap:8px}
+.phone{border:8px solid #000;border-radius:28px;overflow:hidden;height:560px;background:var(--bg)}
+.phone iframe{border:0;width:100%;height:100%}
+.ctr{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:24px}
+/* lobby */
+.lobby{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:40px;align-items:center;flex:1}
+.qrbox{background:#fff;border-radius:24px;padding:18px;aspect-ratio:1;display:grid;place-items:center}
+.qrbox img,.qrbox canvas{width:100%!important;height:auto!important}
+.join h1{font-size:clamp(36px,5vw,64px)}
+.join .url{font-size:15px;color:var(--mut);word-break:break-all;margin:10px 0 22px}
+.big{font-size:clamp(64px,10vw,120px);font-weight:900;color:var(--g);line-height:1}
+/* question */
+.qtop{display:flex;align-items:center;gap:12px}
+.qtop .n{font-weight:900;color:var(--mut)}
+.x2{background:var(--g);color:#0b0b0e;font-weight:900;font-size:13px;padding:3px 10px;border-radius:99px}
+.ring{margin-left:auto;width:88px;height:88px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:32px;font-weight:900}
+.qtext{font-size:clamp(28px,3.6vw,52px);font-weight:900;margin:28px 0 30px;line-height:1.2;letter-spacing:-.02em}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.opt{border-radius:20px;padding:22px 24px;min-height:110px;display:flex;align-items:center;gap:16px;font-size:clamp(20px,2.2vw,30px);font-weight:800;color:#fff;position:relative;overflow:hidden;transition:opacity .35s,transform .35s}
+.opt.opt2,.opt.opt3{color:#0b0b0e}
+.opt .shape{font-size:30px}
+.opt .cnt{margin-left:auto;font-size:34px;font-weight:900}
+.opt .fill{position:absolute;left:0;bottom:0;height:8px;background:#0006;transition:width .8s}
+.opt.dim{opacity:.25}
+.opt.win{transform:scale(1.02);box-shadow:0 0 0 4px var(--ink)}
+.opt.win::after{content:"정답";position:absolute;top:10px;right:14px;font-size:13px;background:#0b0b0e;color:var(--g);padding:2px 10px;border-radius:99px}
+.prog{margin-top:22px;display:flex;align-items:center;gap:14px;color:var(--mut);font-weight:700}
+.prog .bar{flex:1;height:10px;background:var(--pn2);border-radius:99px;overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--g);transition:width .3s}
+/* leader */
+.lb{display:grid;gap:10px;margin-top:24px;max-width:860px}
+.lr{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:16px;background:var(--pn);border-radius:16px;padding:14px 20px;position:relative;overflow:hidden;animation:pop .4s both}
+.lr .rk{font-size:28px;font-weight:900;color:var(--g)}
+.lr .nm{font-size:24px;font-weight:800;z-index:1}
+.lr .sc{font-size:24px;font-weight:900;z-index:1}
+.lr .bg{position:absolute;inset:0 auto 0 0;background:var(--gd);transition:width 1s}
+/* final */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:18px;height:330px;margin-top:20px}
+.pd{flex:0 1 200px;text-align:center}
+.pd .nm{font-size:24px;font-weight:900}.pd .sc{color:var(--mut);margin-bottom:8px}
+.pd .blk{border-radius:18px 18px 0 0;display:grid;place-items:start center;padding-top:14px;font-size:48px;font-weight:900;color:#0b0b0e;animation:rise .8s both cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{transform:scaleY(0);transform-origin:bottom}}
+/* editor */
+#editor{padding:28px 40px;max-width:1100px;width:100%}
+.etools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 20px}
+.qc{background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:18px;margin-bottom:12px;display:grid;gap:12px}
+.qc .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qc .hd b{font-size:18px;color:var(--g);min-width:36px}
+.qc .hd .sp{flex:1}
+.qc .os{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.qc .o{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:4px 4px 4px 10px}
+.qc .o.ok{border-color:var(--g);background:var(--gd)}
+.qc .o input[type=text]{border:0;background:transparent;padding:8px 4px}
+.qc .o label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut);white-space:nowrap;padding-right:8px;cursor:pointer}
+.qc .o .lt{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:13px;color:#0b0b0e;flex:none}
+.qc select{width:auto;padding:6px 10px;font-size:14px}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.chk input{width:18px;height:18px;accent-color:var(--g)}
+details.bulk{background:var(--pn);border-radius:16px;padding:14px 18px;margin-bottom:16px}
+details.bulk summary{cursor:pointer;font-weight:800}
+.note{font-size:13px;color:var(--mut)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--ln)}#stage,#editor{padding:20px}.lobby{grid-template-columns:minmax(0,1fr)}.opts,.qc .os{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <span class="brand"><b>CRUSHPOP</b> QUIZ</span>
+  <span class="code">방 코드<b id="roomCode">----</b></span>
+  <span class="badge" id="mode"><i></i><span>연결 확인 중</span></span>
+  <span class="sp"></span>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-v="play">진행</button>
+    <button role="tab" aria-selected="false" data-v="edit">문제 관리</button>
+  </div>
+</header>
+
+<main id="viewPlay">
+  <section id="stage" aria-live="polite"></section>
+  <aside>
+    <div>
+      <h3><span>참가자</span><span id="pCount">0명</span></h3>
+      <div class="chips" id="pList" style="margin-top:10px"></div>
+    </div>
+    <div class="tools">
+      <h3>테스트 도구</h3>
+      <button class="sm" id="addBots">가상 참가자 5명 추가</button>
+      <button class="sm" id="togglePhone">내 폰 화면 미리보기</button>
+      <div class="phone" id="phone" hidden><iframe id="phoneFrame" title="참가자 화면 미리보기"></iframe></div>
+    </div>
+    <div class="tools">
+      <h3>게임 관리</h3>
+      <button class="sm ghost" id="resetScores">점수만 초기화하고 대기실로</button>
+      <button class="sm ghost" id="resetAll">참가자까지 모두 초기화</button>
+      <button class="sm ghost" id="newRoom">새 방 코드 만들기</button>
+      <p class="note" id="modeNote"></p>
+    </div>
+  </aside>
+</main>
+
+<main id="viewEdit">
+  <section id="editor">
+    <h1 style="font-size:32px">문제 관리</h1>
+    <p class="note">입력하는 즉시 이 브라우저에 저장돼요. 정답은 보기 옆 "정답"을 눌러 고르세요. 20문제를 권장해요. 아래 문제는 예시예요.</p>
+    <div class="etools">
+      <button class="sm pri" id="addQ">문제 추가</button>
+      <button class="sm" id="sampleQ">예시 문제로 되돌리기</button>
+      <span class="note" id="qTotal" style="align-self:center"></span>
+    </div>
+    <details class="bulk">
+      <summary>텍스트로 한 번에 넣기 / 내보내기</summary>
+      <p class="note">한 줄에 한 문제: 질문 | 보기A | 보기B | 보기C | 보기D | 정답(A~D) | 시간(초, 생략 시 20) | 2배(생략 가능)</p>
+      <textarea id="bulk" rows="8" placeholder="세상에서 가장 뜨거운 바다는? | 태평양 | 홍해 | 열받은 바다 | 사해 | C | 20"></textarea>
+      <div class="etools" style="margin-bottom:0"><button class="sm pri" id="imp">이 내용으로 바꾸기</button><button class="sm" id="exp">현재 문제를 텍스트로</button><button class="sm" id="cpy">복사</button><span class="note" id="bulkMsg" style="align-self:center"></span></div>
+    </details>
+    <div id="qList"></div>
+  </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="store.js"></script>
+<script>
+{
+const S=window.KQ,$=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SH=['▲','◆','●','■'],LT='ABCD',COL=['var(--a)','var(--b)','var(--c)','var(--d)'];
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- 문제 은행 ---------- */
+const SAMPLE=[
+['세상에서 가장 뜨거운 바다는?','태평양','홍해','열받은 바다','사해',2],
+['왕이 넘어지면?','킹콩','킹받네','왕창','왕복',0],
+['소가 웃는 소리는?','음매','우하하','소확행','웃소',1],
+['남한에서 가장 높은 산은?','지리산','설악산','한라산','덕유산',2],
+['1년 중 낮이 가장 긴 날은?','춘분','하지','추분','동지',1],
+['[TMI] 라면에 치즈를 두 장 넣는 사람은?','동료 A','동료 B','동료 C','동료 D',2],
+['[TMI] 주말마다 등산을 가는 사람은?','동료 A','동료 B','동료 C','동료 D',0],
+['[TMI] 고양이를 세 마리 키우는 사람은?','동료 A','동료 B','동료 C','동료 D',3],
+['[TMI] 입사 첫날 길을 잃었던 사람은?','동료 A','동료 B','동료 C','동료 D',1],
+['[TMI] 노래방 18번이 트로트인 사람은?','동료 A','동료 B','동료 C','동료 D',2],
+['[TMI] 아메리카노를 하루 4잔 마시는 사람은?','동료 A','동료 B','동료 C','동료 D',0],
+['[TMI] 올해 혼자 해외여행을 다녀온 사람은?','동료 A','동료 B','동료 C','동료 D',3],
+['크러쉬팝의 슬로건은?','선 넘는 취향의 시작','설렘의 시작','대화의 시작','취향의 발견',0],
+['크러쉬팝은 어떤 앱일까?','웹툰 앱','AI 캐릭터 채팅 앱','데이팅 앱','음악 앱',1],
+['2026년 우리가 출시한 신규 기능 수는?','00개','00개','00개','00개',0],
+['2026년 가장 많이 대화한 캐릭터는?','캐릭터 A','캐릭터 B','캐릭터 C','캐릭터 D',0],
+['2026년 우리 팀의 총 커밋 수에 가장 가까운 것은?','0,000','0,000','0,000','0,000',0],
+['2026년 새로 합류한 동료는 몇 명?','0명','0명','0명','0명',0],
+['올해 크러쉬팝 플레이 유저 수에 가장 가까운 것은?','00만','00만','00만','00만',0],
+['2027년 우리가 가장 먼저 넘을 선은?','보기 A','보기 B','보기 C','보기 D',0]
+].map((r,i)=>({q:r[0],o:r.slice(1,5),c:r[5],t:20,x2:i>=18}));
+let bank;try{bank=JSON.parse(ls.get('kq-bank'))}catch(e){}
+if(!Array.isArray(bank)||!bank.length)bank=SAMPLE.map(x=>JSON.parse(JSON.stringify(x)));
+const saveBank=()=>{ls.set('kq-bank',JSON.stringify(bank));$('qTotal').textContent=`총 ${bank.length}문제`+(bank.length>20?' · 20문제 권장':'')};
+
+function drawEditor(){
+  $('qList').innerHTML=bank.map((q,i)=>`<div class="qc" data-i="${i}">
+   <div class="hd"><b>Q${i+1}</b>
+    <select data-f="t" aria-label="제한 시간">${[10,15,20,30,45].map(s=>`<option value="${s}" ${+q.t===s?'selected':''}>${s}초</option>`).join('')}</select>
+    <label class="chk"><input type="checkbox" data-f="x2" ${q.x2?'checked':''}>점수 2배</label>
+    <span class="sp"></span>
+    <button class="sm ghost" data-act="up" ${i?'':'disabled'} aria-label="위로">↑</button>
+    <button class="sm ghost" data-act="down" ${i<bank.length-1?'':'disabled'} aria-label="아래로">↓</button>
+    <button class="sm ghost" data-act="del">삭제</button></div>
+   <textarea data-f="q" rows="2" aria-label="질문">${esc(q.q)}</textarea>
+   <div class="os">${q.o.map((o,j)=>`<div class="o ${q.c===j?'ok':''}"><span class="lt" style="background:${COL[j]}">${LT[j]}</span><input type="text" data-f="o${j}" value="${esc(o)}" aria-label="보기 ${LT[j]}"><label><input type="radio" name="c${i}" data-f="c" value="${j}" ${q.c===j?'checked':''}>정답</label></div>`).join('')}</div>
+  </div>`).join('');
+  saveBank();
+}
+$('qList').addEventListener('input',e=>{
+  const el=e.target,card=el.closest('.qc');if(!card)return;const q=bank[+card.dataset.i],f=el.dataset.f;
+  if(f==='q')q.q=el.value;else if(f==='t')q.t=+el.value;else if(f==='x2')q.x2=el.checked;
+  else if(f==='c'){q.c=+el.value;card.querySelectorAll('.o').forEach((o,j)=>o.classList.toggle('ok',j===q.c))}
+  else if(f&&f[0]==='o')q.o[+f[1]]=el.value;
+  saveBank();
+});
+$('qList').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;const i=+b.closest('.qc').dataset.i,a=b.dataset.act;
+  if(a==='del'){if(bank.length<=1)return;bank.splice(i,1)}
+  if(a==='up'&&i>0)[bank[i-1],bank[i]]=[bank[i],bank[i-1]];
+  if(a==='down'&&i<bank.length-1)[bank[i+1],bank[i]]=[bank[i],bank[i+1]];
+  drawEditor();
+});
+$('addQ').onclick=()=>{bank.push({q:'새 문제',o:['보기 A','보기 B','보기 C','보기 D'],c:0,t:20,x2:false});drawEditor();$('qList').lastElementChild.scrollIntoView({behavior:'smooth'})};
+$('sampleQ').onclick=()=>{bank=SAMPLE.map(x=>JSON.parse(JSON.stringify(x)));drawEditor()};
+const toText=()=>bank.map(q=>[q.q,...q.o,LT[q.c],q.t,q.x2?'2배':''].join(' | ').replace(/ \| $/,'')).join('\n');
+$('exp').onclick=()=>{$('bulk').value=toText();$('bulkMsg').textContent=''};
+$('cpy').onclick=async()=>{try{await navigator.clipboard.writeText($('bulk').value||toText());$('bulkMsg').textContent='복사했어요'}catch(e){$('bulkMsg').textContent='복사가 막혔어요. 직접 선택해 복사해주세요'}};
+$('imp').onclick=()=>{
+  const rows=$('bulk').value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a.length>=6&&/^[ABCD]$/i.test(a[5]));
+  if(!rows.length){$('bulkMsg').textContent='형식에 맞는 줄이 없어요';return}
+  bank=rows.map(a=>({q:a[0],o:a.slice(1,5),c:LT.indexOf(a[5].toUpperCase()),t:+a[6]||20,x2:/2/.test(a[7]||'')}));
+  drawEditor();$('bulkMsg').textContent=`${bank.length}문제로 바꿨어요`;
+};
+
+/* ---------- 방 ---------- */
+let room=ls.get('kq-room');
+const newCode=()=>String(Math.floor(1000+Math.random()*9000));
+if(!room){room=newCode();ls.set('kq-room',room)}
+const R=p=>`rooms/${room}${p?'/'+p:''}`;
+const playerURL=()=>{const u=new URL(location.pathname.endsWith('host.html')?'index.html':'play.html',location.href);u.search='?room='+room;return u.href};
+
+let aQi=-1,state={phase:'lobby'},players={},answers={},unsubs=[],unsubA=null,qStart=0,raf=0,revealing=false,botTimers=[];
+function subscribe(){
+  unsubs.forEach(u=>u());unsubA&&unsubA();unsubA=null;aQi=-1;
+  $('roomCode').textContent=room;
+  unsubs=[
+    S.on(R('state'),v=>{if(!v){S.set(R('state'),{phase:'lobby'});return}state=v;render()}),
+    S.on(R('players'),v=>{players=v||{};drawPlayers();if(state.phase==='lobby')render();checkAll()})
+  ];
+  if(!$('phone').hidden)$('phoneFrame').src=playerURL()+'&preview=1';
+}
+
+/* ---------- 참가자 ---------- */
+const plist=()=>Object.entries(players).map(([id,p])=>({id,...p}));
+const ranked=()=>plist().sort((a,b)=>(b.score||0)-(a.score||0));
+function drawPlayers(){
+  const ps=plist();$('pCount').textContent=ps.length+'명';
+  $('pList').innerHTML=ps.map(p=>`<span class="chip ${p.bot?'bot':''}">${esc(p.name)}<button data-kick="${esc(p.id)}" aria-label="${esc(p.name)} 내보내기">×</button></span>`).join('')||'<span class="note">아직 아무도 없어요</span>';
+}
+$('pList').addEventListener('click',e=>{const id=e.target.dataset.kick;if(id)S.remove(R('players/'+id))});
+const BOTN=['하늘','준호','서연','민재','다은','태윤','지아','현우','소희','도윤','예린','지훈','유나','민혁','수아','재원','하린','건우','채원','시우','은비','정훈','지민','아라','하진','도현'];
+$('addBots').onclick=()=>{const up={};for(let k=0;k<5;k++){const id='bot'+Math.random().toString(36).slice(2,8);up[id]={name:'(가상) '+BOTN[Math.floor(Math.random()*BOTN.length)],score:0,bot:true,joined:S.TS}}S.update(R('players'),up)};
+function botsAnswer(i,q){
+  plist().filter(p=>p.bot).forEach(p=>{
+    const d=(1+Math.random()*q.t*.75)*1000,ok=Math.random()<.6,a=ok?q.c:[0,1,2,3].filter(x=>x!==q.c)[Math.floor(Math.random()*3)];
+    botTimers.push(setTimeout(()=>{if(state.phase==='question'&&state.qi===i)S.set(R(`answers/${i}/${p.id}`),{a,t:S.TS})},d));
+  });
+}
+const clearBots=()=>{botTimers.forEach(clearTimeout);botTimers=[]};
+
+/* ---------- 진행 ---------- */
+async function startQ(i){
+  const q=bank[i];if(!q)return;
+  clearBots();revealing=false;unsubA&&unsubA();unsubA=null;aQi=-1;answers={};
+  await S.remove(R('answers/'+i));
+  await S.set(R('state'),{phase:'question',qi:i,total:bank.length,q:{text:q.q,o:q.o,x2:!!q.x2,t:+q.t||20},startAt:S.TS});
+  qStart=performance.now();
+  watchAnswers(i);
+  botsAnswer(i,{...q,t:+q.t||20});
+  cancelAnimationFrame(raf);tick();
+}
+function watchAnswers(i){aQi=i;unsubA&&unsubA();unsubA=S.on(R('answers/'+i),v=>{answers=v||{};drawCount();checkAll()})}
+function answeredCount(){return plist().filter(p=>answers[p.id]).length}
+function checkAll(){
+  if(state.phase!=='question'||revealing)return;
+  const n=plist().length;if(n>0&&answeredCount()>=n)reveal();
+}
+function tick(){
+  if(state.phase!=='question')return;
+  const t=state.q.t,left=Math.max(0,t-(performance.now()-qStart)/1000);
+  const rb=$('ringB'),rc=$('ringC');
+  if(rb){rb.textContent=Math.ceil(left);rc.style.strokeDashoffset=String(276.5*(1-left/t));rc.style.stroke=left<5?'var(--a)':'var(--g)'}
+  if(left<=0){reveal();return}
+  raf=requestAnimationFrame(tick);
+}
+async function reveal(){
+  if(state.phase!=='question'||revealing)return;revealing=true;cancelAnimationFrame(raf);clearBots();
+  const i=state.qi,q=bank[i],t=+q.t||20,st=typeof state.startAt==='number'?state.startAt:S.now()-(performance.now()-qStart);
+  const dist=[0,0,0,0],up={};
+  plist().forEach(p=>{
+    const a=answers[p.id];let pts=0,ok=false;
+    if(a&&a.a>=0&&a.a<4){dist[a.a]++;ok=a.a===q.c;if(ok){const dt=Math.min(t,Math.max(0,((a.t||st)-st)/1000));pts=Math.round(1000*(1-dt/t/2))*(q.x2?2:1)}}
+    up[p.id+'/score']=(p.score||0)+pts;up[p.id+'/last']={qi:i,pts,ok,a:a?a.a:-1};
+  });
+  await S.update(R('players'),up);
+  await S.update(R('state'),{phase:'reveal',correct:q.c,dist});
+  revealing=false;
+}
+const topN=n=>ranked().slice(0,n).map(p=>({name:p.name,score:p.score||0}));
+const leader=()=>S.update(R('state'),{phase:'leader',top:topN(5)});
+const next=()=>state.qi+1<bank.length?startQ(state.qi+1):S.set(R('state'),{phase:'final',total:bank.length,top:topN(10)});
+
+/* ---------- 화면 ---------- */
+const stage=$('stage');
+function drawCount(){
+  const n=plist().length,a=answeredCount(),e=$('cnt');
+  if(e){e.textContent=`응답 ${a} / ${n}`;$('cntBar').style.width=(n?a/n*100:0)+'%'}
+}
+let qrFor='';
+function render(){
+  const ph=state.phase;
+  if(ph!=='question')cancelAnimationFrame(raf);
+  if(ph==='lobby'){
+    const n=plist().length;
+    if(!stage.querySelector('.lobby')||qrFor!==room){
+      stage.innerHTML=`<div class="lobby"><div class="qrbox" id="qr"></div><div class="join"><p class="note" style="font-size:16px;margin:0 0 6px">휴대폰 카메라로 QR을 찍어 참여하세요</p><h1>크러쉬팝 퀴즈쇼</h1><div class="url" id="url"></div><div class="big" id="lobbyN">0</div><p style="font-weight:800;margin:6px 0 0">명 참여 중</p></div></div>
+      <div class="ctr"><button class="pri" id="go">게임 시작 · ${bank.length}문제</button></div>`;
+      const url=playerURL();$('url').textContent=url;qrFor=room;
+      try{new QRCode($('qr'),{text:url,width:512,height:512,colorDark:'#0b0b0e',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qr').innerHTML='<b style="color:#000">QR을 불러오지 못했어요</b>'}
+      $('go').onclick=()=>startQ(0);
+    }
+    $('lobbyN').textContent=n;$('go').disabled=!bank.length;
+    return;
+  }
+  if(ph==='question'&&aQi!==state.qi){watchAnswers(state.qi);qStart=performance.now()-Math.max(0,S.now()-(+state.startAt||S.now()))}
+  if(ph==='question'||ph==='reveal'){
+    const q=state.q,rv=ph==='reveal',d=state.dist||[0,0,0,0],mx=Math.max(1,...d);
+    stage.innerHTML=`<div class="qtop"><span class="n">Q ${state.qi+1} / ${state.total}</span>${q.x2?'<span class="x2">점수 2배</span>':''}
+      <div class="ring">${rv?'':`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--pn2)" stroke-width="10"/><circle id="ringC" cx="50" cy="50" r="44" fill="none" stroke="var(--g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5"/></svg><b id="ringB">${q.t}</b>`}</div></div>
+      <div class="qtext">${esc(q.text)}</div>
+      <div class="opts">${q.o.map((o,j)=>`<div class="opt opt${j} ${rv?(j===state.correct?'win':'dim'):''}"><span class="shape">${SH[j]}</span><span>${esc(o)}</span>${rv?`<span class="cnt">${d[j]}</span><span class="fill" style="width:${d[j]/mx*100}%"></span>`:''}</div>`).join('')}</div>
+      ${rv?'':`<div class="prog"><span id="cnt"></span><span class="bar"><i id="cntBar"></i></span></div>`}
+      <div class="ctr">${rv?`<button class="pri" id="toLeader">순위 보기</button>`:`<button id="force">정답 바로 공개</button>`}</div>`;
+    if(rv)$('toLeader').onclick=leader;else{$('force').onclick=reveal;drawCount();cancelAnimationFrame(raf);tick()}
+    return;
+  }
+  if(ph==='leader'){
+    const top=state.top||[],mx=Math.max(1,...top.map(t=>t.score));
+    stage.innerHTML=`<p class="note" style="margin:0">Q ${state.qi+1} / ${state.total} 종료</p><h1 style="font-size:44px;margin-top:6px">현재 순위 TOP 5</h1>
+    <div class="lb">${top.map((t,k)=>`<div class="lr" style="animation-delay:${k*.08}s"><span class="bg" style="width:${t.score/mx*100}%"></span><span class="rk">${k+1}</span><span class="nm">${esc(t.name)}</span><span class="sc">${t.score.toLocaleString()}</span></div>`).join('')}</div>
+    <div class="ctr"><button class="pri" id="nx">${state.qi+1<bank.length?'다음 문제':'최종 결과 보기'}</button></div>`;
+    $('nx').onclick=next;return;
+  }
+  if(ph==='final'){
+    const top=state.top||[],order=[1,0,2],H=[300,230,170],C=['var(--g)','#cfcfd6','var(--c)'];
+    stage.innerHTML=`<h1 style="font-size:48px;text-align:center">최종 결과</h1>
+    <div class="podium">${order.map(k=>top[k]?`<div class="pd"><div class="nm">${esc(top[k].name)}</div><div class="sc">${top[k].score.toLocaleString()}점</div><div class="blk" style="height:${H[k]-80}px;background:${C[k]};animation-delay:${(2-k)*.2}s">${k+1}</div></div>`:'').join('')}</div>
+    <div class="lb" style="margin:24px auto 0;width:100%">${top.slice(3).map((t,k)=>`<div class="lr"><span class="rk">${k+4}</span><span class="nm">${esc(t.name)}</span><span class="sc">${t.score.toLocaleString()}</span></div>`).join('')}</div>
+    <div class="ctr"><button class="pri" id="copyRes">전체 결과 복사</button><button id="again">점수 초기화 후 대기실로</button><span class="note" id="resMsg" style="align-self:center"></span></div>`;
+    $('copyRes').onclick=async()=>{try{await navigator.clipboard.writeText(ranked().map((p,k)=>`${k+1}\t${p.name}\t${p.score||0}`).join('\n'));$('resMsg').textContent='복사했어요'}catch(e){$('resMsg').textContent='복사가 막혔어요'}};
+    $('again').onclick=resetScores;
+  }
+}
+
+/* ---------- 관리 ---------- */
+async function resetScores(){
+  clearBots();const up={};plist().forEach(p=>{up[p.id+'/score']=0;up[p.id+'/last']=null});
+  await S.update(R('players'),up);await S.remove(R('answers'));await S.set(R('state'),{phase:'lobby'});
+}
+$('resetScores').onclick=resetScores;
+$('resetAll').onclick=async()=>{clearBots();await S.set(R(),{state:{phase:'lobby'}})};
+$('newRoom').onclick=()=>{clearBots();room=newCode();ls.set('kq-room',room);qrFor='';state={phase:'lobby'};players={};subscribe()};
+$('togglePhone').onclick=()=>{const ph=$('phone');ph.hidden=!ph.hidden;$('togglePhone').textContent=ph.hidden?'내 폰 화면 미리보기':'미리보기 닫기';if(!ph.hidden)$('phoneFrame').src=playerURL()+'&preview=1'};
+
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  const ed=b.dataset.v==='edit';$('viewEdit').hidden=!ed;$('viewPlay').hidden=ed;$('viewPlay').style.display=ed?'none':'';$('viewEdit').style.display=ed?'block':'none';
+});
+$('viewEdit').style.display='none';
+
+const fb=S.mode==='firebase';
+$('mode').className='badge'+(fb?' on':'');$('mode').lastElementChild.textContent=fb?'Firebase 연결됨':'데모 모드';
+$('modeNote').textContent=fb?'참가자는 어떤 기기에서든 QR로 접속할 수 있어요.':'데모 모드: 이 브라우저 안에서만 연결돼요. 실제 행사 전에 config.js에 Firebase 설정값을 넣으세요. 가상 참가자와 폰 미리보기로 혼자 테스트할 수 있어요.';
+drawEditor();subscribe();
+}
+</script>
+</body>
+</html>
