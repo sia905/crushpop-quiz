@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0b0b0e">
+<title>크러쉬팝 퀴즈쇼</title>
+<meta name="claude:search" content="크러쉬팝 퀴즈쇼의 참가자용 휴대폰 화면입니다. 방 코드와 이름을 입력해 들어가 A, B, C, D 버튼으로 답하고, 정답 공개 뒤 내 점수와 순위를 확인합니다. 카훗 방식의 실시간 퀴즈 참가 화면입니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="style.css">
+<style>
+body{min-height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font-size:14px}
+.top .me{font-weight:800}.top .sc{color:var(--g);font-weight:900}
+#app{flex:1;display:flex;flex-direction:column;padding:8px 18px 24px}
+.center{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;animation:pop .35s both}
+.center h1{font-size:30px}
+.center p{color:var(--mut);margin:0}
+.form{width:100%;max-width:360px;display:grid;gap:10px;margin-top:14px}
+.form input{text-align:center;font-size:20px;font-weight:800;padding:14px}
+.form button{min-height:56px;font-size:18px}
+.err{color:var(--a);font-size:14px;min-height:20px}
+.dots i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--g);margin:0 4px;animation:pulse 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+.qh{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--mut);font-size:14px}
+.tbar{height:8px;background:var(--pn2);border-radius:99px;overflow:hidden;margin:10px 0 14px}
+.tbar i{display:block;height:100%;background:var(--g)}
+.qt{font-size:21px;font-weight:900;line-height:1.3;margin-bottom:16px}
+.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(110px,1fr);gap:10px}
+.grid button{border-radius:18px;font-size:17px;padding:12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;color:#fff;min-height:110px}
+.grid button.opt2,.grid button.opt3{color:#0b0b0e}
+.grid .shape{font-size:28px}
+.res{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-size:56px;font-weight:900;color:#0b0b0e}
+.res.ok{background:var(--g)}.res.no{background:var(--a);color:#fff}
+.pts{font-size:40px;font-weight:900}
+.rank{background:var(--pn);border-radius:18px;padding:16px 22px;margin-top:10px;font-weight:800}
+.rank b{color:var(--g);font-size:28px}
+.mini{width:100%;max-width:360px;display:grid;gap:6px;margin-top:12px}
+.mini div{display:flex;justify-content:space-between;background:var(--pn);border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px}
+.mini div.me{background:var(--gd);color:var(--g)}
+.badge{margin-top:6px}
+</style>
+</head>
+<body>
+<div class="top"><span class="brand"><b>CRUSHPOP</b> QUIZ</span><span><span class="me" id="meName"></span> <span class="sc" id="meScore"></span></span></div>
+<main id="app" aria-live="polite"></main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script src="store.js"></script>
+<script>
+{
+const S=window.KQ,$=id=>document.getElementById(id),app=$('app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SH=['▲','◆','●','■'],LT='ABCD';
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const qs=new URLSearchParams(location.search),preview=qs.has('preview');
+let room=(qs.get('room')||'').replace(/\D/g,'').slice(0,4);
+let pid=null,me=null,state=null,players={},answered={},unsubs=[],raf=0,ansCount=0,ansUnsub=null,ansQi=-1;
+
+function joinView(msg){
+  app.innerHTML=`<div class="center"><h1>크러쉬팝 퀴즈쇼</h1><p>방 코드와 이름을 입력하고 들어오세요</p>
+  <form class="form" id="jf"><input id="jr" inputmode="numeric" maxlength="4" placeholder="방 코드 4자리" value="${esc(room)}" aria-label="방 코드"><input id="jn" maxlength="12" placeholder="이름" value="${esc(ls.get('kq-name')||'')}" aria-label="이름" autocomplete="nickname"><button class="pri">입장하기</button><div class="err" id="je">${esc(msg||'')}</div></form>
+  ${S.mode==='demo'?'<span class="badge">데모 모드 · 같은 브라우저에서만 연결</span>':''}</div>`;
+  $('jf').onsubmit=async e=>{
+    e.preventDefault();const r=$('jr').value.replace(/\D/g,''),n=$('jn').value.trim();
+    if(r.length!==4){$('je').textContent='방 코드 4자리를 확인해주세요';return}
+    if(!n){$('je').textContent='이름을 입력해주세요';return}
+    const st=await S.get(`rooms/${r}/state`);
+    if(!st){$('je').textContent='열려 있는 방이 아니에요. 화면의 코드를 확인해주세요';return}
+    room=r;ls.set('kq-name',n);
+    pid=ls.get('kq-pid-'+room);
+    const ex=pid?await S.get(`rooms/${room}/players/${pid}`):null;
+    if(!ex){pid='p'+Math.random().toString(36).slice(2,10);ls.set('kq-pid-'+room,pid);await S.set(`rooms/${room}/players/${pid}`,{name:n,score:0,joined:S.TS})}
+    else await S.update(`rooms/${room}/players/${pid}`,{name:n});
+    start();
+  };
+}
+
+function start(){
+  unsubs.forEach(u=>u());
+  unsubs=[
+    S.on(`rooms/${room}/players`,v=>{players=v||{};const was=me;me=players[pid]||null;if(was&&!me){stop();joinView('진행자가 내보냈어요. 다시 입장할 수 있어요');return}topbar();if(state&&(state.phase!=='question'||!was))render()}),
+    S.on(`rooms/${room}/state`,v=>{state=v;render()})
+  ];
+}
+function stop(){unsubs.forEach(u=>u());unsubs=[];ansUnsub&&ansUnsub();ansUnsub=null;ansQi=-1;cancelAnimationFrame(raf);$('meName').textContent='';$('meScore').textContent=''}
+function topbar(){if(!me)return;$('meName').textContent=me.name;$('meScore').textContent=(me.score||0).toLocaleString()+'점'}
+const ranked=()=>Object.entries(players).map(([id,p])=>({id,...p})).sort((a,b)=>(b.score||0)-(a.score||0));
+const myRank=()=>ranked().findIndex(p=>p.id===pid)+1;
+const total=()=>Object.keys(players).length;
+
+function watchAns(qi){
+  if(ansQi===qi)return;ansQi=qi;ansUnsub&&ansUnsub();
+  ansUnsub=S.on(`rooms/${room}/answers/${qi}`,v=>{ansCount=v?Object.keys(v).length:0;if(v&&v[pid])answered[qi]=true;const e=$('wc');if(e)e.textContent=`${ansCount} / ${total()}명 제출`;else if(state&&state.phase==='question'&&answered[qi])render()});
+}
+
+function render(){
+  cancelAnimationFrame(raf);
+  if(!state){app.innerHTML='<div class="center"><p>방이 닫혔어요</p></div>';return}
+  if(!me){return}
+  const ph=state.phase;
+  if(ph==='lobby'){
+    app.innerHTML=`<div class="center"><div class="dots"><i></i><i></i><i></i></div><h1>${esc(me.name)} 님, 입장 완료!</h1><p>화면을 보면서 시작을 기다려주세요</p><p style="color:var(--g);font-weight:800">지금 ${total()}명 참여 중</p></div>`;return;
+  }
+  if(ph==='question'){
+    const q=state.q,qi=state.qi;watchAns(qi);
+    if(answered[qi]){
+      app.innerHTML=`<div class="center"><div class="dots"><i></i><i></i><i></i></div><h1>제출 완료!</h1><p>다른 사람을 기다리는 중이에요</p><p id="wc" style="color:var(--g);font-weight:800">${ansCount} / ${total()}명 제출</p></div>`;return;
+    }
+    app.innerHTML=`<div class="qh"><span>Q ${qi+1} / ${state.total}${q.x2?' · 점수 2배':''}</span><span id="tl">${q.t}</span></div><div class="tbar"><i id="tb" style="width:100%"></i></div>
+    <div class="qt">${esc(q.text)}</div><div class="grid">${q.o.map((o,j)=>`<button class="opt${j}" data-a="${j}"><span class="shape">${SH[j]}</span><span>${esc(o)}</span></button>`).join('')}</div>`;
+    app.querySelectorAll('.grid button').forEach(b=>b.onclick=async()=>{
+      if(answered[qi])return;answered[qi]=true;app.querySelectorAll('.grid button').forEach(x=>x.disabled=true);
+      try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+      await S.set(`rooms/${room}/answers/${qi}/${pid}`,{a:+b.dataset.a,t:S.TS});render();
+    });
+    const st=+state.startAt||S.now();
+    const loop=()=>{const left=Math.max(0,q.t-(S.now()-st)/1000);const tl=$('tl');if(!tl)return;tl.textContent=Math.ceil(left);$('tb').style.width=left/q.t*100+'%';if(left>0)raf=requestAnimationFrame(loop);else app.querySelectorAll('.grid button').forEach(x=>x.disabled=true)};
+    loop();return;
+  }
+  if(ph==='reveal'){
+    const l=me.last&&me.last.qi===state.qi?me.last:{ok:false,pts:0,a:-1},q=state.q;
+    app.innerHTML=`<div class="center"><div class="res ${l.ok?'ok':'no'}">${l.ok?'O':'X'}</div><h1>${l.ok?'정답!':l.a<0?'시간 초과!':'아쉬워요'}</h1>
+    <div class="pts" style="color:${l.ok?'var(--g)':'var(--mut)'}">+${(l.pts||0).toLocaleString()}</div>
+    <p>정답은 ${SH[state.correct]} ${esc(q.o[state.correct])}</p><div class="rank">지금 <b>${myRank()}</b>위 / ${total()}명</div></div>`;return;
+  }
+  if(ph==='leader'){
+    const r=ranked(),k=myRank();
+    app.innerHTML=`<div class="center"><p>현재 내 순위</p><div class="pts" style="color:var(--g)">${k}위</div><p>${(me.score||0).toLocaleString()}점</p>
+    <div class="mini">${r.slice(0,5).map((p,i)=>`<div class="${p.id===pid?'me':''}"><span>${i+1}. ${esc(p.name)}</span><span>${(p.score||0).toLocaleString()}</span></div>`).join('')}</div></div>`;return;
+  }
+  if(ph==='final'){
+    const k=myRank();
+    app.innerHTML=`<div class="center"><p>최종 순위</p><div class="pts" style="font-size:64px;color:${k<=3?'var(--g)':'var(--ink)'}">${k}위</div><h1>${k===1?'우승을 축하해요!':k<=3?'상금 획득!':'수고했어요!'}</h1><p>${(me.score||0).toLocaleString()}점 · ${total()}명 중</p></div>`;return;
+  }
+}
+
+(async()=>{
+  if(room){
+    pid=ls.get('kq-pid-'+room);
+    const ex=pid?await S.get(`rooms/${room}/players/${pid}`):null;
+    if(ex){start();return}
+  }
+  joinView(preview?'':'');
+  if(preview&&room){$('jn').value=$('jn').value||'미리보기'}
+})();
+}
+</script>
+</body>
+</html>
