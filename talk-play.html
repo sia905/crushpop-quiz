@@ -59,6 +59,12 @@ button.pri,button.wide{min-height:56px;font-size:17px;width:100%}
 .clapBtn:active{transform:scale(.92)}
 .clapN{font-size:15px;color:var(--mut);font-weight:700}.clapN b{color:var(--g);font-size:20px}
 .ok{color:var(--g);font-weight:800}
+.tchip{display:flex;flex-wrap:wrap;gap:8px}
+.tchip button{min-height:44px;padding:0 14px;font-size:15px;background:var(--pn);border:2px solid var(--ln);border-radius:99px}
+.tchip button[aria-pressed=true]{border-color:var(--g);background:var(--gd);color:var(--g)}
+.dice{display:flex;flex-direction:column;gap:10px}
+.dz{text-align:center;font-size:22px;font-weight:900;padding:16px;border-radius:16px;background:var(--pn2);color:var(--mut)}
+.dz.land{color:#0b1215;background:var(--g);animation:pop .35s both}
 .badge{margin-top:6px}
 @media (max-height:640px){h1{font-size:22px}.big{font-size:36px}.clapBtn{width:min(50vw,180px);font-size:64px}textarea{min-height:84px}}
 </style>
@@ -80,27 +86,34 @@ const clean=n=>String(n||'').replace(/^\(가상\)\s*/,'');
 const qs=new URLSearchParams(location.search),preview=qs.has('preview');
 let room=(qs.get('room')||'').replace(/\D/g,'').slice(0,4);
 const T=p=>`rooms/${room}/talk${p?'/'+p:''}`;
-const DEF={q1:'나의 2026을 한 단어로 말한다면?',q2:'올해 "이 사람 덕분에 살았다" 싶었던 순간은?',q3:'내년에 다른 팀과 같이 해보고 싶은 것 하나',nt:5,teams:['기획','개발','디자인','QA','콘텐츠','마케팅','경영지원']};
-let pid=null,me=null,cfg={...DEF},state=null,people={},roles={},myWord=null,myMsgs={},ideas={},myHearts={},raf=0,unsubs=[],mounted='',draftT=0,clapN=0,clapT=0,typing=false;
+const DEF={q1:'나의 2026을 한 단어로 말한다면?',q2:'올해 다른 팀 덕분에 살았다 싶었던 순간은?',q3:'내년에 다른 팀과 같이 해보고 싶은 것 하나',nt:5,teams:['기획','개발','디자인','QA','콘텐츠','마케팅','경영지원'],
+k1:['올해 가장 많이 한 말','가장 많이 연 툴','올해의 나를 날씨로','처음 해본 일','가장 바빴던 달','퇴근길 기분'],
+k2:['3월 웹 출시','7월 앱 출시','11월 일본 진출','12월 영어권 출시','급한 수정 부탁','입사 첫 주','같이 먹은 점심','회의 정리해 준 사람'],
+k3:['다른 팀 하루 체험','같이 점심','사내 스터디','유저 직접 만나기','해커톤','글로벌','일하는 방식 하나 바꾸기']};
+const ALL='__all';const tname=t=>t===ALL?'우리 모두':t+'팀';
+let pid=null,me=null,cfg={...DEF},state=null,people={},roles={},myWord=null,myMsgs={},ideas={},myHearts={},raf=0,unsubs=[],mounted='',draftT=0,clapN=0,clapT=0,typing=false,msgs={},myAssign=null,pickTeam=null;
 
 function joinView(msg){
-  const nt=cfg.nt||5;let pick=0;
+  const nt=cfg.nt||5;let pick=0,team=ls.get('kq-team')||'';if(!cfg.teams.includes(team))team='';
   app.innerHTML=`<div class="v"><div class="rd">테이블 토크</div><h1>이름을 적고 지금 앉은 테이블을 골라주세요</h1>
   <label>방 코드<input id="jr" inputmode="numeric" maxlength="4" value="${esc(room)}" placeholder="화면의 4자리"></label>
   <label>이름<input id="jn" maxlength="12" value="${esc(ls.get('kq-name')||'')}" autocomplete="nickname" placeholder="이름"></label>
+  <div><p style="font-size:13px;font-weight:700;margin-bottom:8px">내 팀</p><div class="tchip" id="tm">${cfg.teams.map(t=>`<button type="button" data-v="${esc(t)}" aria-pressed="${t===team}">${esc(t)}</button>`).join('')}</div></div>
   <div><p style="font-size:13px;font-weight:700;margin-bottom:8px">테이블 번호</p><div class="tgrid" id="tg">${Array.from({length:nt},(_,i)=>`<button type="button" data-t="${i+1}" aria-pressed="false">${i+1}<small>테이블</small></button>`).join('')}</div></div>
   <div class="err" id="je">${esc(msg||'')}</div><button class="pri" id="jb">입장하기</button>
   ${S.mode==='demo'?'<span class="badge">데모 모드 · 같은 브라우저에서만 연결</span>':''}</div>`;
   app.querySelectorAll('#tg button').forEach(b=>b.onclick=()=>{pick=+b.dataset.t;app.querySelectorAll('#tg button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  app.querySelectorAll('#tm button').forEach(b=>b.onclick=()=>{team=b.dataset.v;app.querySelectorAll('#tm button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   $('jr').oninput=async()=>{const r=$('jr').value.replace(/\D/g,'');if(r.length===4){const c=await S.get(`rooms/${r}/talk/cfg`);if(c&&c.nt&&c.nt!==nt){room=r;cfg={...DEF,...c};joinView()}}};
   $('jb').onclick=async()=>{
     const r=$('jr').value.replace(/\D/g,''),n=$('jn').value.trim();
     if(r.length!==4)return $('je').textContent='방 코드 4자리를 확인해주세요';
     if(!n)return $('je').textContent='이름을 입력해주세요';
+    if(!team)return $('je').textContent='내 팀을 골라주세요';
     if(!pick)return $('je').textContent='테이블 번호를 골라주세요';
     const st=await S.get(`rooms/${r}/talk/state`);if(!st)return $('je').textContent='열려 있는 방이 아니에요. 화면의 방 코드를 확인해주세요';
-    room=r;ls.set('kq-name',n);pid=ls.get('kq-talk-pid-'+room);if(!pid){pid='p'+Math.random().toString(36).slice(2,10);ls.set('kq-talk-pid-'+room,pid)}
-    await S.update(T('people/'+pid),{name:n,t:pick,at:S.TS});start();
+    room=r;ls.set('kq-name',n);ls.set('kq-team',team);pid=ls.get('kq-talk-pid-'+room);if(!pid){pid='p'+Math.random().toString(36).slice(2,10);ls.set('kq-talk-pid-'+room,pid)}
+    await S.update(T('people/'+pid),{name:n,t:pick,team,at:S.TS});start();
   };
 }
 function start(){
@@ -111,6 +124,8 @@ function start(){
     S.on(T('roles'),v=>{roles=v||{};if(state&&['rules','r3w'].includes(state.ph)&&!typing){mounted='';render()}}),
     S.on(T('state'),v=>{state=v;render()}),
     S.on(T('words/'+pid),v=>{myWord=v}),
+    S.on(T('msgs'),v=>{msgs=v||{}}),
+    S.on(T('assign/'+pid),v=>{const was=myAssign;myAssign=v||null;if(state&&state.ph==='r2'&&was!==myAssign&&!typing){mounted='';render()}}),
     S.on(T('hearts/'+pid),v=>{myHearts=v||{};if(state&&state.ph==='r3v'){mounted='';render()}}),
     S.on(T('ideas'),v=>{ideas=v||{};if(state&&(state.ph==='r3w'||state.ph==='r3v'||state.ph==='r3r'))softIdeas()})
   ];
@@ -121,6 +136,8 @@ const myRole=()=>{const r=roles[me&&me.t]||{};return r.lead===pid?'lead':r.rec==
 const leftNow=()=>{if(!state||!state.dur)return 0;if(state.paused)return state.left||0;return Math.max(0,((state.endAt||0)-S.now())/1000)};
 function timer(){const b=$('tbar');if(state&&state.dur){b.classList.add('on');const L=leftNow();$('tbi').style.width=(L/state.dur*100)+'%';b.classList.toggle('low',L<=Math.min(30,state.dur*.2))}else b.classList.remove('on');raf=requestAnimationFrame(timer)}
 
+const dice=k=>`<div class="dice"><button class="ghost wide" id="dz" type="button">막힐 땐 주제 뽑기 🎲</button><div class="dz" id="dzo" hidden></div></div>`;
+function bindDice(list){const b=$('dz');if(!b||!list||!list.length){b&&b.parentNode.remove();return}b.onclick=()=>{const o=$('dzo');o.hidden=false;o.classList.remove('land');let n=0;const iv=setInterval(()=>{o.textContent=list[Math.floor(Math.random()*list.length)];if(++n>9){clearInterval(iv);o.classList.add('land');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}},60)}}
 function render(){
   if(!state){app.innerHTML='<div class="v mid"><p>방이 닫혔어요</p></div>';return}
   if(!me)return;
@@ -138,31 +155,41 @@ function render(){
   if(ph==='r1'){
     const w=myWord&&myWord.w;
     if(w&&!state._edit){app.innerHTML=`<div class="v mid"><div class="rd">라운드 1</div><p>내가 보낸 단어</p><div class="big">${esc(w)}</div><p>화면에서 찾아보세요. 테이블에서 왜 이 단어인지 이야기해요.</p><button class="ghost sm" id="ed">단어 바꾸기</button></div>`;$('ed').onclick=()=>{myWord=null;mounted='';render()};return}
-    app.innerHTML=`<div class="v"><div class="rd">라운드 1 · 한 단어</div><h1>${esc(cfg.q1)}</h1><input id="w" maxlength="10" placeholder="단어 하나 (10자 이내)" enterkeyhint="send" autocomplete="off"><div class="err" id="we"></div><button class="pri" id="ws">보내기</button></div>`;
+    app.innerHTML=`<div class="v"><div class="rd">라운드 1 · 한 단어</div><h1>${esc(cfg.q1)}</h1><input id="w" maxlength="10" placeholder="단어 하나 (10자 이내)" enterkeyhint="send" autocomplete="off"><div class="err" id="we"></div><button class="pri" id="ws">보내기</button>${dice()}</div>`;bindDice(cfg.k1);
     const send=async()=>{const v=$('w').value.trim().replace(/\s+/g,' ');if(!v)return $('we').textContent='단어를 입력해주세요';$('ws').disabled=true;await S.set(T('words/'+pid),{w:v,t:tm,at:S.TS});myWord={w:v};mounted='';render()};
     $('ws').onclick=send;$('w').onkeydown=e=>{if(e.key==='Enter')send()};return}
   if(ph==='r2'){
-    const list=Object.values(myMsgs);
-    app.innerHTML=`<div class="v"><div class="rd">라운드 2 · 고마움</div><h1>${esc(cfg.q2)}</h1>
-      <label>받는 사람 (선택, 큰 화면에는 나오지 않아요)<input id="to" maxlength="12" placeholder="예: 지민님"></label>
-      <label>전하고 싶은 한 줄<textarea id="m" maxlength="80" placeholder="예: 출시 전날 같이 남아서 QA 봐줘서 고마웠어요"></textarea></label><div class="cnt" id="mc">0 / 80</div>
-      <div class="err" id="me"></div><button class="pri" id="ms" ${list.length>=5?'disabled':''}>${list.length>=5?'5개까지 보낼 수 있어요':'보내기'}</button>
-      <div class="sent">${list.map(x=>`<div>${esc(x.m)}<small>${x.to?'받는 사람 '+esc(x.to):'받는 사람 미입력'}</small></div>`).join('')}</div></div>`;
+    const mine=Object.values(msgs).filter(x=>x.pid===pid).sort((a,b)=>(a.at||0)-(b.at||0));
+    const cnt=Object.fromEntries(cfg.teams.map(t=>[t,0]));Object.values(msgs).forEach(x=>{if(cnt[x.team]!==undefined)cnt[x.team]++});
+    const others=cfg.teams.filter(t=>t!==me.team);
+    const first=!mine.length,asg=myAssign&&cfg.teams.includes(myAssign)?myAssign:others.slice().sort((a,b)=>cnt[a]-cnt[b])[0];
+    if(!pickTeam||first)pickTeam=asg;
+    const order=others.slice().sort((a,b)=>cnt[a]-cnt[b]);
+    app.innerHTML=`<div class="v"><div class="rd">라운드 2 · 팀에게 고마움</div><h1>${esc(cfg.q2)}</h1>
+      ${first?`<div class="card role"><p>먼저 이 팀에게 한 줄을 보내주세요</p><b>${esc(tname(asg))}</b><p style="font-size:13px">모든 팀이 고마움을 받을 수 있게 골고루 나눠 드렸어요</p></div>`
+      :`<div><p style="font-size:13px;font-weight:700;margin-bottom:8px">받는 팀 (더 보내고 싶은 팀을 골라요)</p><div class="tchip" id="pt">${order.map(t=>`<button type="button" data-v="${esc(t)}" aria-pressed="${t===pickTeam}">${esc(tname(t))}</button>`).join('')}<button type="button" data-v="${ALL}" aria-pressed="${pickTeam===ALL}">우리 모두</button></div></div>`}
+      <label>전하고 싶은 한 줄<textarea id="m" maxlength="80" placeholder="예: 출시 전날 같이 남아서 끝까지 확인해 줘서 고마웠어요"></textarea></label><div class="cnt" id="mc">0 / 80</div>
+      <div class="err" id="me"></div><button class="pri" id="ms" ${mine.length>=5?'disabled':''}>${mine.length>=5?'5개까지 보낼 수 있어요':esc(tname(pickTeam))+'에 보내기'}</button>
+      ${dice()}
+      <div class="sent">${mine.map(x=>`<div>${esc(x.m)}<small>To. ${esc(tname(x.team))}</small></div>`).join('')}</div></div>`;
+    bindDice(cfg.k2);
+    app.querySelectorAll('#pt button').forEach(b=>b.onclick=()=>{pickTeam=b.dataset.v;app.querySelectorAll('#pt button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('ms').textContent=tname(pickTeam)+'에 보내기'});
+    $('m').onfocus=()=>typing=true;$('m').onblur=()=>typing=false;
     $('m').oninput=()=>$('mc').textContent=$('m').value.length+' / 80';
-    $('ms').onclick=async()=>{const m=$('m').value.trim(),to=$('to').value.trim();if(!m)return $('me').textContent='한 줄을 적어주세요';if(Object.keys(myMsgs).length>=5)return;$('ms').disabled=true;const id=pid+'_'+Date.now().toString(36);const rec={m,to,t:tm,pid,at:S.TS};await S.set(T('msgs/'+id),rec);myMsgs[id]={m,to};mounted='';render()};return}
+    $('ms').onclick=async()=>{const m=$('m').value.trim();if(!m)return $('me').textContent='한 줄을 적어주세요';if(mine.length>=5)return;$('ms').disabled=true;const id=pid+'_'+Date.now().toString(36);const rec={m,team:pickTeam,t:tm,pid,at:Date.now()};msgs[id]=rec;typing=false;await S.set(T('msgs/'+id),{...rec,at:S.TS});const nx=order.find(t=>t!==pickTeam&&!mine.some(x=>x.team===t))||order[0];pickTeam=nx;mounted='';render()};return}
   if(ph==='r3w'){
     const i=ideas[tm]||{};
     if(role==='rec'){
       app.innerHTML=`<div class="v"><div class="rd">라운드 3 · 기록자</div><h1>${esc(cfg.q3)}</h1><p>테이블이 고른 아이디어를 적어주세요. 적는 대로 큰 화면에 보여요.</p>
         <textarea id="it" maxlength="60" placeholder="예: 분기마다 다른 팀 일 하루 체험하기">${esc(i.text||'')}</textarea><div class="cnt" id="ic">${(i.text||'').length} / 60</div>
-        <button class="pri" id="if">${i.final?'다시 확정하기':'확정하기'}</button><p class="ok" id="io">${i.final?'확정했어요. 고치면 다시 확정해 주세요':''}</p></div>`;
+        <button class="pri" id="if">${i.final?'다시 확정하기':'확정하기'}</button><p class="ok" id="io">${i.final?'확정했어요. 고치면 다시 확정해 주세요':''}</p>${dice()}</div>`;bindDice(cfg.k3);
       $('it').onfocus=()=>typing=true;$('it').onblur=()=>typing=false;
       $('it').oninput=()=>{const v=$('it').value;$('ic').textContent=v.length+' / 60';$('io').textContent='';clearTimeout(draftT);draftT=setTimeout(()=>S.set(T('ideas/'+tm),{text:v,final:false,by:pid,at:S.TS}),350)};
       $('if').onclick=async()=>{const v=$('it').value.trim();if(!v)return;clearTimeout(draftT);await S.set(T('ideas/'+tm),{text:v,final:true,by:pid,at:S.TS});$('io').textContent='확정했어요. 큰 화면에 표시됐어요'};return}
     const rec=people[(roles[tm]||{}).rec];
     app.innerHTML=`<div class="v"><div class="rd">라운드 3</div><h1>${esc(cfg.q3)}</h1><p>테이블에서 하나를 골라주세요. ${rec?esc(clean(rec.name))+'님이':'기록자가'} 입력해요.</p>
       <div class="card"><p style="font-size:12px;font-weight:700;margin-bottom:6px">우리 테이블 아이디어</p><div class="live" id="lv"></div></div>
-      <button class="ghost wide" id="take">기록자가 없으면 내가 입력할게요</button></div>`;
+      ${dice()}<button class="ghost wide" id="take">기록자가 없으면 내가 입력할게요</button></div>`;bindDice(cfg.k3);
     softIdeas();$('take').onclick=async()=>{await S.update(T('roles/'+tm),{rec:pid});};return}
   if(ph==='r3v'){
     const used=Object.values(myHearts).reduce((a,b)=>a+(+b||0),0),left=3-used;
@@ -178,7 +205,7 @@ function render(){
   if(ph==='team'){const tn=(cfg.teams||[])[state.ti||0]||'팀';
     app.innerHTML=`<div class="v mid"><div class="rd">팀별 공유</div><h1>${esc(tn)} 이야기를 듣고 있어요</h1><button class="clapBtn" id="cb" aria-label="박수 보내기">👏</button><p class="clapN">누를 때마다 큰 화면에 박수가 떠요 · 내가 보낸 박수 <b id="cn">${clapN}</b></p></div>`;
     $('cb').onclick=()=>{clapN++;$('cn').textContent=clapN;try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}if(!clapT)clapT=setTimeout(()=>{clapT=0;S.set(T('claps/'+pid),clapN)},250)};return}
-  if(ph==='end'){app.innerHTML=`<div class="v mid"><div class="big">고마워요</div><p>보낸 고마움은 행사가 끝나고 받는 사람에게 전해드릴게요</p></div>`;return}
+  if(ph==='end'){app.innerHTML=`<div class="v mid"><div class="big">고마워요</div><p>보낸 고마움은 행사가 끝나고 각 팀에 전해드릴게요</p></div>`;return}
 }
 function softIdeas(){
   if(!state||!me)return;
