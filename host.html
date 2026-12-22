@@ -83,9 +83,13 @@ aside h3{font-size:14px;color:var(--mut);font-weight:700;display:flex;justify-co
 .lr .rk{font-size:28px;font-weight:900;color:var(--g)}
 .lr .nm{font-size:24px;font-weight:800;z-index:1}
 .lr .sc{font-size:24px;font-weight:900;z-index:1}
-.lb.lead .lr{grid-template-columns:56px minmax(0,1fr) auto auto}
-.lr .dt{font-size:18px;font-weight:800;color:var(--mut);z-index:1;white-space:nowrap}
-.lr .dt b{color:var(--g)}
+.lb.lead,.lh{max-width:980px}
+.lb.lead .lr,.lh{grid-template-columns:56px minmax(0,1fr) 230px 150px}
+.lh{display:grid;gap:16px;padding:0 20px;margin-top:22px;font-size:14px;font-weight:800;color:var(--mut);letter-spacing:.04em}
+.lh span,.lb.lead .lr .sc{text-align:right}
+.lr .dt{font-size:20px;font-weight:800;color:var(--mut);z-index:1;white-space:nowrap;text-align:right;padding-right:24px;border-right:2px solid var(--ln)}
+.lr .dt b{color:var(--g);font-size:26px}
+.lb.lead .lr .sc{font-size:28px;font-variant-numeric:tabular-nums}
 .lr .bg{position:absolute;inset:0 auto 0 0;background:var(--gd);transition:width 1s}
 /* final */
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:18px;height:330px;margin-top:20px}
@@ -333,6 +337,7 @@ const next=()=>state.qi+1<bank.length?startQ(state.qi+1):S.set(R('state'),{phase
 
 /* ---------- 화면 ---------- */
 const stage=$('stage');
+const countUp=r=>{r.querySelectorAll('[data-w]').forEach(b=>setTimeout(()=>b.style.width=b.dataset.w,350));r.querySelectorAll('[data-to]').forEach(el=>{const a=+el.dataset.from||0,b=+el.dataset.to,pre=el.dataset.pre||'',d=1400;let t0=0;const f=n=>{if(!t0)t0=n+350;const k=Math.max(0,Math.min(1,(n-t0)/d)),e=1-Math.pow(1-k,3);el.textContent=pre+Math.round(a+(b-a)*e).toLocaleString();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})};
 function drawCount(){
   const n=plist().length,a=answeredCount(),e=$('cnt');
   if(e){e.textContent=`응답 ${a} / ${n}`;$('cntBar').style.width=(n?a/n*100:0)+'%'}
@@ -371,9 +376,10 @@ function render(){
   if(ph==='leader'){
     const top=state.top||[],mx=Math.max(1,...top.map(t=>t.score));
     stage.innerHTML=`<p class="note" style="margin:0">Q ${state.qi+1} / ${state.total} 종료</p><h1 style="font-size:44px;margin-top:6px">현재 순위 TOP 5</h1>
-    <div class="lb lead">${top.map((t,k)=>`<div class="lr" style="animation-delay:${k*.08}s"><span class="bg" style="width:${t.score/mx*100}%"></span><span class="rk">${k+1}</span><span class="nm">${esc(t.name)}</span><span class="dt">${t.qi!==state.qi||t.sec<0?'미응답':t.ok?`<b>+${t.pts}</b> · ${t.sec}초`:`오답 · ${t.sec}초`}</span><span class="sc">${t.score.toLocaleString()}</span></div>`).join('')}</div>
+    <div class="lh"><span></span><span></span><span>이번 문제</span><span>총점</span></div>
+    <div class="lb lead" style="margin-top:8px">${top.map((t,k)=>{const cur=t.qi===state.qi,prev=cur?t.score-t.pts:t.score;return`<div class="lr" style="animation-delay:${k*.08}s"><span class="bg" style="width:${prev/mx*100}%" data-w="${t.score/mx*100}%"></span><span class="rk">${k+1}</span><span class="nm">${esc(t.name)}</span><span class="dt">${!cur||t.sec<0?'미응답':t.ok?`<b data-to="${t.pts}" data-pre="+">+0</b> · ${t.sec}초`:`오답 · ${t.sec}초`}</span><span class="sc" data-from="${prev}" data-to="${t.score}">${prev.toLocaleString()}</span></div>`}).join('')}</div>
     <div class="ctr"><button class="pri" id="nx">${state.qi+1<bank.length?'다음 문제':'최종 결과 보기'}</button></div>`;
-    $('nx').onclick=next;return;
+    countUp(stage);$('nx').onclick=next;return;
   }
   if(ph==='final'){
     const top=state.top||[],order=[1,0,2],H=[300,230,170],C=['var(--g)','#cfcfd6','var(--c)'];
