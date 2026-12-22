@@ -36,7 +36,9 @@ body{min-height:100dvh;display:flex;flex-direction:column}
 .rank{background:var(--pn);border-radius:18px;padding:16px 22px;margin-top:10px;font-weight:800}
 .rank b{color:var(--g);font-size:28px}
 .mini{width:100%;max-width:360px;display:grid;gap:6px;margin-top:12px}
-.mini div{display:flex;justify-content:space-between;background:var(--pn);border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px}
+.mini div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--pn);border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px}
+.mini .r{font-size:13px;color:var(--mut);padding-right:12px;border-right:1px solid var(--ln);white-space:nowrap}
+.sec{color:var(--mut);margin:0;font-weight:700}
 .mini div.me{background:var(--gd);color:var(--g)}
 .badge{margin-top:6px}
 </style>
@@ -87,6 +89,8 @@ function start(){
 }
 function stop(){unsubs.forEach(u=>u());unsubs=[];ansUnsub&&ansUnsub();ansUnsub=null;ansQi=-1;cancelAnimationFrame(raf);$('meName').textContent='';$('meScore').textContent=''}
 function topbar(){if(!me)return;$('meName').textContent=me.name;$('meScore').textContent=(me.score||0).toLocaleString()+'점'}
+const countUp=r=>r.querySelectorAll('[data-to]').forEach(el=>{const b=+el.dataset.to,pre=el.dataset.pre||'',d=1200;let t0=0;const f=n=>{if(!t0)t0=n;const k=Math.min(1,(n-t0)/d),e=1-Math.pow(1-k,3);el.textContent=pre+Math.round(b*e).toLocaleString();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
+const rnd=p=>{const l=p.last;if(!l||l.qi!==state.qi||l.a<0)return'미응답';const t=l.sec>=0?` · ${l.sec}초`:'';return l.ok?`+${(l.pts||0).toLocaleString()}${t}`:`오답${t}`};
 const ranked=()=>Object.entries(players).map(([id,p])=>({id,...p})).sort((a,b)=>(b.score||0)-(a.score||0));
 const myRank=()=>ranked().findIndex(p=>p.id===pid)+1;
 const total=()=>Object.keys(players).length;
@@ -123,13 +127,13 @@ function render(){
   if(ph==='reveal'){
     const l=me.last&&me.last.qi===state.qi?me.last:{ok:false,pts:0,a:-1},q=state.q;
     app.innerHTML=`<div class="center"><div class="res ${l.ok?'ok':'no'}">${l.ok?'O':'X'}</div><h1>${l.ok?'정답!':l.a<0?'시간 초과!':'아쉬워요'}</h1>
-    <div class="pts" style="color:${l.ok?'var(--g)':'var(--mut)'}">+${(l.pts||0).toLocaleString()}</div>
-    <p>정답은 ${SH[state.correct]} ${esc(q.o[state.correct])}</p><div class="rank">지금 <b>${myRank()}</b>위 / ${total()}명</div></div>`;return;
+    <div class="pts" style="color:${l.ok?'var(--g)':'var(--mut)'}" data-to="${l.pts||0}" data-pre="+">+0</div>${l.a>=0&&l.sec>=0?`<p class="sec">${l.sec}초 만에 선택</p>`:''}
+    <p>정답은 ${SH[state.correct]} ${esc(q.o[state.correct])}</p><div class="rank">지금 <b>${myRank()}</b>위 / ${total()}명</div></div>`;countUp(app);return;
   }
   if(ph==='leader'){
     const r=ranked(),k=myRank();
     app.innerHTML=`<div class="center"><p>현재 내 순위</p><div class="pts" style="color:var(--g)">${k}위</div><p>${(me.score||0).toLocaleString()}점</p>
-    <div class="mini">${r.slice(0,5).map((p,i)=>`<div class="${p.id===pid?'me':''}"><span>${i+1}. ${esc(p.name)}</span><span>${(p.score||0).toLocaleString()}</span></div>`).join('')}</div></div>`;return;
+    <div class="mini">${r.slice(0,5).map((p,i)=>`<div class="${p.id===pid?'me':''}"><span>${i+1}. ${esc(p.name)}</span><span class="r">${rnd(p)}</span><span>${(p.score||0).toLocaleString()}</span></div>`).join('')}</div></div>`;return;
   }
   if(ph==='final'){
     const k=myRank();
