@@ -557,7 +557,7 @@ function render(){
     at(4300,()=>{$('drum').textContent='그리고 대망의 1위는…!';$('drum').classList.add('hot')});
     at(5600,()=>{pop(0);const d=$('drum');d.classList.remove('hot');d.classList.add('done');d.textContent='축하해요! 🎉';stage.classList.add('win');SFX.cymbal();SFX.fanfare()});
     at(9000,()=>SFX.bgm('lobby'));
-    at(6300,()=>{SFX.clap();setTimeout(SFX.clap,180);setTimeout(SFX.clap,360);const w=stage.clientWidth,h=stage.clientHeight;cfx.burst(w*.08,h*.75,['#21d57c','#ffd34d','#4d8dff','#ff5a5f','#ffffff'],140,1.1);cfx.burst(w*.92,h*.75,['#21d57c','#ffd34d','#4d8dff','#ff5a5f','#ffffff'],140,1.1)});
+    at(6300,()=>{const w=stage.clientWidth,h=stage.clientHeight;cfx.burst(w*.08,h*.75,['#21d57c','#ffd34d','#4d8dff','#ff5a5f','#ffffff'],140,1.1);cfx.burst(w*.92,h*.75,['#21d57c','#ffd34d','#4d8dff','#ff5a5f','#ffffff'],140,1.1)});
     at(6700,()=>$('rest').classList.add('on'));
     $('replay').onclick=()=>render();
     $('copyRes').onclick=async()=>{try{await navigator.clipboard.writeText(ranked().map((p,k)=>`${k+1}\t${p.name}\t${p.score||0}`).join('\n'));$('resMsg').textContent='복사했어요'}catch(e){$('resMsg').textContent='복사가 막혔어요'}};
