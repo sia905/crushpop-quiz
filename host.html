@@ -83,6 +83,9 @@ aside h3{font-size:14px;color:var(--mut);font-weight:700;display:flex;justify-co
 .lr .rk{font-size:28px;font-weight:900;color:var(--g)}
 .lr .nm{font-size:24px;font-weight:800;z-index:1}
 .lr .sc{font-size:24px;font-weight:900;z-index:1}
+.lb.lead .lr{grid-template-columns:56px minmax(0,1fr) auto auto}
+.lr .dt{font-size:18px;font-weight:800;color:var(--mut);z-index:1;white-space:nowrap}
+.lr .dt b{color:var(--g)}
 .lr .bg{position:absolute;inset:0 auto 0 0;background:var(--gd);transition:width 1s}
 /* final */
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:18px;height:330px;margin-top:20px}
@@ -315,15 +318,16 @@ async function reveal(){
   const dist=[0,0,0,0],up={};
   plist().forEach(p=>{
     const a=answers[p.id];let pts=0,ok=false;
-    if(a&&a.a>=0&&a.a<4){dist[a.a]++;ok=a.a===q.c;if(ok){const dt=Math.min(t,Math.max(0,((a.t||st)-st)/1000));pts=Math.round(1000*(1-dt/t/2))*(q.x2?2:1)}}
-    up[p.id+'/score']=(p.score||0)+pts;up[p.id+'/last']={qi:i,pts,ok,a:a?a.a:-1};
+    let sec=-1;
+    if(a&&a.a>=0&&a.a<4){dist[a.a]++;ok=a.a===q.c;const dt=Math.min(t,Math.max(0,((a.t||st)-st)/1000));sec=Math.round(dt*10)/10;if(ok){pts=Math.round(1000*(1-dt/t/2))*(q.x2?2:1)}}
+    up[p.id+'/score']=(p.score||0)+pts;up[p.id+'/last']={qi:i,pts,ok,a:a?a.a:-1,sec};
   });
   try{await S.update(R('players'),up)}catch(e){console.error(e)}
   try{await S.update(R('state'),{phase:'reveal',correct:q.c,dist})}catch(e){console.error(e)}
   revealing=false;
   clearTimeout(autoLb);autoLb=setTimeout(()=>{if(state.phase==='reveal'&&state.qi===i)leader()},4000);
 }
-const topN=n=>ranked().slice(0,n).map(p=>({name:p.name,score:p.score||0}));
+const topN=n=>ranked().slice(0,n).map(p=>{const l=p.last||{};return{name:p.name,score:p.score||0,qi:l.qi??-1,ok:!!l.ok,pts:l.pts||0,sec:l.sec??-1}});
 const leader=()=>{clearTimeout(autoLb);return S.update(R('state'),{phase:'leader',top:topN(5)})};
 const next=()=>state.qi+1<bank.length?startQ(state.qi+1):S.set(R('state'),{phase:'final',total:bank.length,top:topN(10)});
 
@@ -367,7 +371,7 @@ function render(){
   if(ph==='leader'){
     const top=state.top||[],mx=Math.max(1,...top.map(t=>t.score));
     stage.innerHTML=`<p class="note" style="margin:0">Q ${state.qi+1} / ${state.total} 종료</p><h1 style="font-size:44px;margin-top:6px">현재 순위 TOP 5</h1>
-    <div class="lb">${top.map((t,k)=>`<div class="lr" style="animation-delay:${k*.08}s"><span class="bg" style="width:${t.score/mx*100}%"></span><span class="rk">${k+1}</span><span class="nm">${esc(t.name)}</span><span class="sc">${t.score.toLocaleString()}</span></div>`).join('')}</div>
+    <div class="lb lead">${top.map((t,k)=>`<div class="lr" style="animation-delay:${k*.08}s"><span class="bg" style="width:${t.score/mx*100}%"></span><span class="rk">${k+1}</span><span class="nm">${esc(t.name)}</span><span class="dt">${t.qi!==state.qi||t.sec<0?'미응답':t.ok?`<b>+${t.pts}</b> · ${t.sec}초`:`오답 · ${t.sec}초`}</span><span class="sc">${t.score.toLocaleString()}</span></div>`).join('')}</div>
     <div class="ctr"><button class="pri" id="nx">${state.qi+1<bank.length?'다음 문제':'최종 결과 보기'}</button></div>`;
     $('nx').onclick=next;return;
   }
