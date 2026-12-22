@@ -121,7 +121,8 @@ aside h3{font-size:14px;color:var(--mut);font-weight:700;display:flex;justify-co
 .lb.lead .lr .sc{font-size:clamp(36px,3.2vw,52px);border-left:1px solid var(--ln);padding-left:28px}
 .gain{font-size:clamp(18px,1.5vw,24px);padding:4px 12px;border-radius:99px;background:#21d57c1f}
 .lb.lead .lr:nth-child(1){box-shadow:0 0 0 1px #ffd34d55,0 10px 40px #ffd34d14}
-#stage.fin-on{overflow:hidden}
+#stage.fin-on{overflow:hidden;contain:paint}
+html,body{overflow-x:hidden;overflow-x:clip}
 #stage>.cf,#stage>.beams{position:absolute}
 .cf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .beams{position:absolute;left:50%;bottom:-10%;width:160vmax;height:160vmax;margin-left:-80vmax;background:conic-gradient(from 150deg,transparent 0 8deg,#21d57c1a 10deg 14deg,transparent 16deg 26deg,#ffd34d14 28deg 32deg,transparent 34deg 44deg,#21d57c18 46deg 50deg,transparent 52deg 360deg);transform-origin:50% 100%;opacity:0;transition:opacity 1.4s;animation:sweep 6s ease-in-out infinite alternate;pointer-events:none;border-radius:50%}
@@ -176,7 +177,8 @@ aside h3{font-size:14px;color:var(--mut);font-weight:700;display:flex;justify-co
 .tm{font-size:13px}
 .gain{font-size:12px;padding:2px 8px}
 .shine{font-size:34px}
-#stage.fin-on{overflow:visible}
+#stage.fin-on{overflow:hidden;contain:paint}
+.beams{width:220vw;height:220vw;margin-left:-110vw;animation:none;transform:none}
 .pod{gap:8px;min-height:0;flex:none;align-items:end;margin-top:20px}
 .pc.r1.on .blk{height:150px}.pc.r2.on .blk{height:110px}.pc.r3.on .blk{height:80px}
 .av{width:46px;height:46px;font-size:22px;box-shadow:0 0 0 3px #ffffff14}
