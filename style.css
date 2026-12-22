@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--bg:#0b0b0e;--pn:#17171c;--pn2:#202027;--ln:#2c2c35;--ink:#f5f5f0;--mut:#9a9aa6;--g:#21d57c;--gd:#21d57c22;--a:#ff5a5f;--b:#4d8dff;--c:#ffb020;--d:#21d57c}
+:root{color-scheme:dark;--bg:#0b1215;--pn:#141d21;--pn2:#1b272c;--ln:#243137;--ink:#f5f5f0;--mut:#9a9aa6;--g:#21d57c;--gd:#21d57c22;--a:#ff5a5f;--b:#4d8dff;--c:#ffb020;--d:#21d57c}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard",system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
