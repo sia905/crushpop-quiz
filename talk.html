@@ -316,6 +316,7 @@ body.remote .steps button.cur{background:var(--g);color:#0b1215}
       <p>새 방을 만들면 QR이 바뀌어요. 행사 중에는 누르지 마세요.</p>
       <h2 style="margin-top:8px">혼자 테스트하기</h2>
       <div class="row"><button id="addBots">가상 참가자 20명</button><button id="botAns">지금 단계 가상 응답</button><button id="rmBots">가상 참가자 지우기</button></div>
+      <label class="row" style="gap:8px;align-items:center;font-size:14px;font-weight:700;cursor:pointer"><input type="checkbox" id="autoBot" checked style="width:18px;height:18px;accent-color:var(--g)"> 단계가 바뀌면 가상 참가자가 알아서 응답하기</label>
       <div class="row"><button id="togglePhone" class="ghost">폰 화면 미리보기</button></div>
       <div class="phone" id="phone" hidden><iframe id="phoneFrame" title="참가자 화면 미리보기"></iframe></div>
     </div>
@@ -444,7 +445,7 @@ return{burst(x,y,cols,n,sp){for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random
 /* ---------- 화면 ---------- */
 const stage=$('stage');
 function mount(){
-  const ph=state.ph;mounted=ph+'|'+(state.ti||0);lastL=-1;
+  const ph=state.ph;mounted=ph+'|'+(state.ti||0);lastL=-1;autoBots();
   if(ph==='lobby')SND.bgm('lobby');else if(ph==='r3r')SND.stopBgm(0.4);else if(ph==='end'){SND.chime();SND.bgm('lobby')}else{SND.bgm('talk');if(ph==='team')SND.pop(2);else SND.chime()}clearInterval(spotT);clearInterval(kwT);clearInterval(tmT);cfx&&cfx.stop();cfx=null;
   stage.style.overflow='';
   if(ph==='lobby'){
@@ -591,14 +592,18 @@ const BM=['출시 전날 같이 남아서 끝까지 확인해 줘서 고마웠�
 const BI=['다른 팀 일 하루 체험하기','분기마다 전사 해커톤','팀 섞어서 점심 로테이션','유저 인터뷰 같이 가기','사내 스터디 만들기'];
 $('addBots').onclick=()=>{const up={};for(let k=0;k<20;k++){const id='bot'+Math.random().toString(36).slice(2,8);up[id]={name:'(가상) '+BOTN[k%BOTN.length],t:1+(k%cfg.nt),team:cfg.teams[(k*3)%cfg.teams.length],bot:true,at:Date.now()+k}}S.update(T('people'),up)};
 $('rmBots').onclick=()=>{const up={};plist().filter(p=>p.bot).forEach(p=>up[p.id]=null);S.update(T('people'),up)};
-$('botAns').onclick=()=>{botT.forEach(clearTimeout);botT=[];const bots=plist().filter(p=>p.bot);const ph=state.ph;
+let botKey='';
+function autoBots(){if(REMOTE)return;const k=state.ph+'|'+(state.ti||0);if(k===botKey)return;botKey=k;const ab=$('autoBot');if(ab&&!ab.checked)return;if(!plist().some(p=>p.bot))return;if(['r1','r2','r3w','r3v','team'].includes(state.ph))setTimeout(botRun,1200)}
+$('botAns').onclick=()=>botRun();
+function botRun(){botT.forEach(clearTimeout);botT=[];const bots=plist().filter(p=>p.bot);const ph=state.ph;
   bots.forEach((p,k)=>botT.push(setTimeout(()=>{
     if(ph==='r1')S.set(T('words/'+p.id),{w:BW[Math.floor(Math.random()*BW.length)],t:p.t,at:S.TS});
     if(ph==='r2'&&k%3!==2)S.set(T('msgs/'+p.id+'_'+k),{m:BM[k%BM.length],team:assign[p.id]||cfg.teams[k%cfg.teams.length],t:p.t,pid:p.id,at:S.TS});
-    if(ph==='r3w'&&roles[p.t]&&roles[p.t].rec===p.id)S.set(T('ideas/'+p.t),{text:BI[(p.t-1)%BI.length],final:true,by:p.id,at:S.TS});
+    const rr=roles[p.t],noRec=!(rr&&people[rr.rec]),firstBot=bots.find(b=>b.t===p.t);
+    if(ph==='r3w'&&((rr&&rr.rec===p.id)||(noRec&&firstBot&&firstBot.id===p.id))){const full=BI[(p.t-1)%BI.length],ch=[...full];for(let n=1;n<=ch.length;n++)botT.push(setTimeout(()=>{if(state.ph==='r3w')S.set(T('ideas/'+p.t),{text:ch.slice(0,n).join(''),final:n===ch.length,by:p.id,at:S.TS})},n*160))}
     if(ph==='r3v'){const o={},opts=Object.keys(byTable()).map(Number).filter(t=>t!==p.t);for(let h=0;h<3;h++){const t=opts[Math.floor(Math.random()*opts.length)];if(t)o[t]=(o[t]||0)+1}S.set(T('hearts/'+p.id),o)}
     if(ph==='team')S.set(T('claps/'+p.id),(claps[p.id]||0)+1+Math.floor(Math.random()*3));
-  },300+k*350)))};
+  },300+k*350)))}
 $('togglePhone').onclick=()=>{const p=$('phone');p.hidden=!p.hidden;$('togglePhone').textContent=p.hidden?'폰 화면 미리보기':'미리보기 닫기';if(!p.hidden){const u=new URL('talk-play.html',location.href);u.search='?room='+room+'&preview=1';$('phoneFrame').src=u.href}};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));const a=b.dataset.v==='admin';document.body.classList.toggle('adm',a);$('admin').hidden=!a;$('play').hidden=a;$('admin').style.display=a?'grid':'none';$('play').style.display=a?'none':'flex';if(!a)mount();else fillCfg()});
 $('admin').style.display='none';
