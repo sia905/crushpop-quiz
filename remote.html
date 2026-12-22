@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0b1215">
+<title>퀴즈 리모컨</title>
+<meta name="claude:search" content="크러쉬팝 퀴즈쇼 사회자용 폰 리모컨입니다. 버튼 하나로 게임 시작, 정답 공개, 순위 보기, 다음 문제를 넘기고 응답 수와 남은 시간을 봅니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="style.css">
+<style>
+html,body{overflow-x:hidden;overflow-x:clip}
+body{min-height:100dvh;display:flex;flex-direction:column;word-break:keep-all;overflow-wrap:break-word}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;font-size:14px}
+.top .rc{color:var(--mut);font-weight:700}.top .rc b{color:var(--ink);letter-spacing:.12em;font-size:17px;margin-left:4px}
+main{flex:1;display:flex;flex-direction:column;gap:16px;padding:8px 18px 24px}
+.st{text-align:center;padding:18px 0 4px}
+.st small{display:block;color:var(--mut);font-size:14px;font-weight:700}
+.st b{display:block;font-size:32px;font-weight:900;letter-spacing:-.03em;margin:6px 0 2px}
+.st span{font-size:15px;color:var(--mut);font-weight:700}
+.meter{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.meter div{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px 16px}
+.meter small{display:block;color:var(--mut);font-size:12px;font-weight:700}
+.meter b{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}
+.meter b.low{color:var(--a)}
+.q{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px 16px;font-size:16px;font-weight:700;line-height:1.45}
+.q small{display:block;color:var(--g);font-size:12px;font-weight:800;margin-bottom:4px}
+.top3{display:flex;flex-direction:column;gap:6px}
+.top3 div{display:flex;justify-content:space-between;background:var(--pn);border-radius:12px;padding:10px 14px;font-weight:800}
+.top3 div span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#act{min-height:120px;font-size:28px;border-radius:24px;margin-top:auto}
+#act:disabled{opacity:.5}
+.err{color:var(--a);font-size:14px;text-align:center;min-height:20px}
+.join{display:grid;gap:10px;margin-top:20px}
+.join input{text-align:center;font-size:22px;font-weight:800;padding:14px}
+</style>
+</head>
+<body>
+<div class="top"><span class="brand"><b>CRUSHPOP</b> 퀴즈 리모컨</span><span class="rc">방 코드<b id="rc">----</b></span></div>
+<main id="app"></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script src="store.js"></script>
+<script>
+{
+const S=window.KQ,$=id=>document.getElementById(id),app=$('app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SH=['▲','◆','●','■'];
+let room=(new URLSearchParams(location.search).get('room')||'').replace(/\D/g,'').slice(0,4);
+let state=null,players={},answers={},unA=null,aQi=-1,unsubs=[],lock=0;
+const R=p=>`rooms/${room}${p?'/'+p:''}`;
+
+function ask(msg){
+  app.innerHTML=`<div class="st"><b>방 코드를 입력하세요</b><span>진행 화면 위쪽에 있는 4자리예요</span></div><div class="join"><input id="ri" inputmode="numeric" maxlength="4" placeholder="4자리" value="${esc(room)}"><button class="pri" id="rb">연결하기</button><div class="err">${esc(msg||'')}</div></div>`;
+  $('rb').onclick=async()=>{const r=$('ri').value.replace(/\D/g,'');if(r.length!==4)return ask('4자리를 확인해주세요');const st=await S.get(`rooms/${r}/state`);if(!st)return ask('열려 있는 방이 아니에요');room=r;history.replaceState(null,'','?room='+r);start()};
+}
+function start(){
+  $('rc').textContent=room;unsubs.forEach(u=>u());
+  unsubs=[S.on(R('state'),v=>{state=v;watch();draw()}),S.on(R('players'),v=>{players=v||{};draw()})];
+}
+function watch(){if(!state||state.phase!=='question'){unA&&unA();unA=null;aQi=-1;return}if(aQi===state.qi)return;aQi=state.qi;unA&&unA();unA=S.on(R('answers/'+state.qi),v=>{answers=v||{};draw()})}
+const n=()=>Object.keys(players).length;
+const left=()=>{if(!state||state.phase!=='question'||typeof state.startAt!=='number')return null;return Math.max(0,state.q.t-(S.now()-state.startAt)/1000)};
+function send(a){if(lock)return;lock=1;$('act').disabled=true;try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+  S.set(R('cmd'),{a,id:Math.random().toString(36).slice(2),at:S.TS}).catch(()=>{$('er').textContent='보내지 못했어요. 연결을 확인해주세요'});
+  setTimeout(()=>{lock=0;const b=$('act');if(b)b.disabled=false},1200)}
+function draw(){
+  if(!state){app.innerHTML='<div class="st"><b>진행 화면을 찾는 중…</b><span>노트북에서 퀴즈 진행 화면이 열려 있는지 확인해주세요</span></div>';return}
+  const ph=state.phase,qi=(state.qi??-1)+1,tot=state.total||0;
+  let title='',sub='',btn='',body='';
+  if(ph==='lobby'){title='대기실';sub=`${n()}명 입장`;btn='게임 시작'}
+  else if(ph==='question'){title=`문제 ${qi} / ${tot}`;sub=state.q&&state.q.x2?'점수 2배 문제':'';btn='정답 바로 공개';
+    const a=Object.keys(answers).filter(k=>players[k]).length,L=left();
+    body=`<div class="meter"><div><small>응답</small><b>${a} / ${n()}</b></div><div><small>남은 시간</small><b id="lt" class="${L!==null&&L<5?'low':''}">${L===null?'-':Math.ceil(L)}</b></div></div>
+      <div class="q"><small>지금 문제</small>${esc(state.q&&state.q.text)}</div>`}
+  else if(ph==='reveal'){title=`문제 ${qi} 정답 공개`;btn='순위 보기';
+    const c=state.correct;body=state.q&&c>=0?`<div class="q"><small>정답</small>${SH[c]} ${esc(state.q.o[c])}</div>`:'';sub='4초 뒤 순위로 자동으로 넘어가요'}
+  else if(ph==='leader'){title='현재 순위';btn=qi<tot?`다음 문제 (${qi+1}번)`:'최종 결과 보기';
+    body=`<div class="top3">${(state.top||[]).slice(0,3).map((p,i)=>`<div><span>${i+1}. ${esc(p.name)}</span><span>${(p.score||0).toLocaleString()}</span></div>`).join('')}</div>`}
+  else if(ph==='final'){title='최종 결과';sub='큰 화면에서 3위부터 공개 중이에요';btn='결과 화면 다시 재생'}
+  app.innerHTML=`<div class="st"><small>지금 화면</small><b>${title}</b><span>${sub}</span></div>${body}<button class="pri" id="act">${btn}</button><div class="err" id="er"></div>`;
+  $('act').onclick=()=>send(ph==='final'?'replay':'primary');if(lock)$('act').disabled=true;
+}
+setInterval(()=>{const e=$('lt'),L=left();if(e&&L!==null){e.textContent=Math.ceil(L);e.classList.toggle('low',L<5)}},250);
+if(room)start();else ask();
+}
+</script>
+</body>
+</html>
