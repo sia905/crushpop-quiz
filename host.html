@@ -83,13 +83,26 @@ aside h3{font-size:14px;color:var(--mut);font-weight:700;display:flex;justify-co
 .lr .rk{font-size:28px;font-weight:900;color:var(--g)}
 .lr .nm{font-size:24px;font-weight:800;z-index:1}
 .lr .sc{font-size:24px;font-weight:900;z-index:1}
-.lb.lead,.lh{max-width:980px}
-.lb.lead .lr,.lh{grid-template-columns:56px minmax(0,1fr) 230px 150px}
-.lh{display:grid;gap:16px;padding:0 20px;margin-top:22px;font-size:14px;font-weight:800;color:var(--mut);letter-spacing:.04em}
-.lh span,.lb.lead .lr .sc{text-align:right}
-.lr .dt{font-size:20px;font-weight:800;color:var(--mut);z-index:1;white-space:nowrap;text-align:right;padding-right:24px;border-right:2px solid var(--ln)}
-.lr .dt b{color:var(--g);font-size:26px}
-.lb.lead .lr .sc{font-size:28px;font-variant-numeric:tabular-nums}
+.lhd{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.lhd .qn{display:inline-block;font-size:15px;font-weight:800;color:var(--g);background:var(--gd);padding:6px 14px;border-radius:99px;margin-bottom:12px}
+.lhd h1{font-size:clamp(40px,4.4vw,64px)}
+.lh,.lb.lead .lr{grid-template-columns:84px minmax(0,1fr) minmax(220px,22%) minmax(180px,16%)}
+.lh{display:grid;gap:24px;padding:0 36px;margin-top:26px;font-size:15px;font-weight:800;color:var(--mut);letter-spacing:.06em}
+.lh span:nth-child(3){text-align:center}.lh span:last-child{text-align:right}
+.lb.lead{max-width:none;width:100%;flex:1;margin-top:10px;grid-auto-rows:minmax(76px,1fr);gap:12px}
+.lb.lead .lr{gap:24px;padding:0 36px;border-radius:22px;border:1px solid var(--ln);background:var(--pn)}
+.lb.lead .lr .bg{background:linear-gradient(90deg,#21d57c33,#21d57c10)}
+.lb.lead .rk{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:900;background:var(--pn2);color:var(--ink);z-index:1}
+.lb.lead .lr:nth-child(1) .rk{background:#ffd34d;color:#0b0b0e}
+.lb.lead .lr:nth-child(2) .rk{background:#d5dde6;color:#0b0b0e}
+.lb.lead .lr:nth-child(3) .rk{background:#e3a36b;color:#0b0b0e}
+.lb.lead .lr:nth-child(1){border-color:#ffd34d66}
+.lb.lead .nm{font-size:clamp(26px,2.4vw,36px)}
+.lr .dt{display:flex;align-items:center;justify-content:center;gap:14px;z-index:1;white-space:nowrap}
+.pill{font-size:24px;font-weight:900;padding:6px 16px;border-radius:99px;background:var(--pn2);color:var(--mut);font-variant-numeric:tabular-nums}
+.pill.ok{background:var(--g);color:#0b0b0e}.pill.no{background:#ff5a5f22;color:var(--a)}
+.tm{font-size:20px;font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}
+.lb.lead .lr .sc{text-align:right;font-size:clamp(32px,3vw,44px);font-variant-numeric:tabular-nums;padding-left:24px;border-left:2px solid var(--ln)}
 .lr .bg{position:absolute;inset:0 auto 0 0;background:var(--gd);transition:width 1s}
 /* final */
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:18px;height:330px;margin-top:20px}
@@ -375,9 +388,9 @@ function render(){
   }
   if(ph==='leader'){
     const top=state.top||[],mx=Math.max(1,...top.map(t=>t.score));
-    stage.innerHTML=`<p class="note" style="margin:0">Q ${state.qi+1} / ${state.total} 종료</p><h1 style="font-size:44px;margin-top:6px">현재 순위 TOP 5</h1>
-    <div class="lh"><span></span><span></span><span>이번 문제</span><span>총점</span></div>
-    <div class="lb lead" style="margin-top:8px">${top.map((t,k)=>{const cur=t.qi===state.qi,prev=cur?t.score-t.pts:t.score;return`<div class="lr" style="animation-delay:${k*.08}s"><span class="bg" style="width:${prev/mx*100}%" data-w="${t.score/mx*100}%"></span><span class="rk">${k+1}</span><span class="nm">${esc(t.name)}</span><span class="dt">${!cur||t.sec<0?'미응답':t.ok?`<b data-to="${t.pts}" data-pre="+">+0</b> · ${t.sec}초`:`오답 · ${t.sec}초`}</span><span class="sc" data-from="${prev}" data-to="${t.score}">${prev.toLocaleString()}</span></div>`}).join('')}</div>
+    stage.innerHTML=`<div class="lhd"><div><span class="qn">Q ${state.qi+1} / ${state.total} 종료</span><h1>현재 순위 TOP 5</h1></div></div>
+    <div class="lh"><span>순위</span><span>이름</span><span>이번 문제</span><span>총점</span></div>
+    <div class="lb lead" style="margin-top:8px">${top.map((t,k)=>{const cur=t.qi===state.qi,prev=cur?t.score-t.pts:t.score;return`<div class="lr" style="animation-delay:${k*.08}s"><span class="bg" style="width:${prev/mx*100}%" data-w="${t.score/mx*100}%"></span><span class="rk">${k+1}</span><span class="nm">${esc(t.name)}</span><span class="dt">${!cur||t.sec<0?'<span class="pill">미응답</span>':t.ok?`<span class="pill ok" data-to="${t.pts}" data-pre="+">+0</span><span class="tm">${t.sec}초</span>`:`<span class="pill no">오답</span><span class="tm">${t.sec}초</span>`}</span><span class="sc" data-from="${prev}" data-to="${t.score}">${prev.toLocaleString()}</span></div>`}).join('')}</div>
     <div class="ctr"><button class="pri" id="nx">${state.qi+1<bank.length?'다음 문제':'최종 결과 보기'}</button></div>`;
     countUp(stage);$('nx').onclick=next;return;
   }
