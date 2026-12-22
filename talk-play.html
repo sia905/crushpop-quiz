@@ -134,6 +134,7 @@ function start(){
 function stop(){unsubs.forEach(u=>u());unsubs=[];cancelAnimationFrame(raf);$('meName').textContent='';$('meTb').hidden=true}
 function top(){if(!me)return;$('meName').textContent=me.name;$('meTb').hidden=false;$('meTb').textContent='테이블 '+me.t}
 const myRole=()=>{const r=roles[me&&me.t]||{};return r.lead===pid?'lead':r.rec===pid?'rec':''};
+const isRec=()=>{const r=roles[me&&me.t]||{};return r.rec===pid};
 const leftNow=()=>{if(!state||!state.dur)return 0;if(state.paused)return state.left||0;return Math.max(0,((state.endAt||0)-S.now())/1000)};
 function timer(){const b=$('tbar');if(state&&state.dur){b.classList.add('on');const L=leftNow();$('tbi').style.width=(L/state.dur*100)+'%';b.classList.toggle('low',L<=Math.min(30,state.dur*.2))}else b.classList.remove('on');raf=requestAnimationFrame(timer)}
 
@@ -149,7 +150,7 @@ function render(){
     app.innerHTML=`<div class="v mid"><div class="rd">입장 완료</div><h1>테이블 ${tm}에 앉았어요</h1><p>진행 화면을 보면서 시작을 기다려주세요</p><div class="chips">${mates.map(p=>`<span>${esc(clean(p.name))}</span>`).join('')}</div><button class="ghost sm" id="chg">테이블 바꾸기</button></div>`;
     $('chg').onclick=()=>{stop();joinView()};return}
   if(ph==='rules'){
-    const R=role==='lead'?`<div class="card role"><p>테이블 ${tm}의</p><b>진행자예요</b><ul><li>라운드마다 첫 사람을 정하고 순서를 돌려요</li><li>1분이 넘으면 웃으면서 다음 사람에게 넘겨요</li><li>말이 적은 사람에게 먼저 물어봐 주세요</li></ul></div>`
+    const R=role==='lead'?`<div class="card role"><p>테이블 ${tm}의</p><b>진행자예요</b><ul><li>라운드마다 첫 사람을 정하고 순서를 돌려요</li><li>1분이 넘으면 웃으면서 다음 사람에게 넘겨요</li><li>말이 적은 사람에게 먼저 물어봐 주세요</li>${isRec()?'<li>라운드 3 아이디어도 이 폰으로 입력해요</li>':''}</ul></div>`
       :role==='rec'?`<div class="card role"><p>테이블 ${tm}의</p><b>기록자예요</b><ul><li>라운드 3에서 테이블이 고른 아이디어를 폰으로 입력해요</li><li>입력하는 글자가 큰 화면에 바로 보여요</li></ul></div>`
       :`<div class="card"><p>이번엔 편하게 이야기만 하면 돼요</p></div>`;
     app.innerHTML=`<div class="v"><div class="rd">시작 전에</div><h1>세 가지만 지켜요</h1><ul class="rules"><li>한 사람 1분</li><li>떠오르지 않으면 패스</li><li>다른 사람 답에 점수 매기지 않기</li></ul>${R}</div>`;return}
@@ -180,7 +181,7 @@ function render(){
     $('ms').onclick=async()=>{const m=$('m').value.trim();if(!m)return $('me').textContent='한 줄을 적어주세요';if(mine.length>=5)return;$('ms').disabled=true;const id=pid+'_'+Date.now().toString(36);const rec={m,team:pickTeam,t:tm,pid,at:Date.now()};msgs[id]=rec;typing=false;await S.set(T('msgs/'+id),{...rec,at:S.TS});const nx=order.find(t=>t!==pickTeam&&!mine.some(x=>x.team===t))||order[0];pickTeam=nx;mounted='';render()};return}
   if(ph==='r3w'){
     const i=ideas[tm]||{};
-    if(role==='rec'){
+    if(isRec()){
       app.innerHTML=`<div class="v"><div class="rd">라운드 3 · 기록자</div><h1>${esc(cfg.q3)}</h1><p>테이블이 고른 아이디어를 적어주세요. 적는 대로 큰 화면에 보여요.</p>
         <textarea id="it" maxlength="60" placeholder="예: 분기마다 다른 팀 일 하루 체험하기">${esc(i.text||'')}</textarea><div class="cnt" id="ic">${(i.text||'').length} / 60</div>
         <button class="pri" id="if">${i.final?'다시 확정하기':'확정하기'}</button><p class="ok" id="io">${i.final?'확정했어요. 고치면 다시 확정해 주세요':''}</p>${dice()}</div>`;bindDice(cfg.k3);
@@ -190,8 +191,8 @@ function render(){
     const rec=people[(roles[tm]||{}).rec];
     app.innerHTML=`<div class="v"><div class="rd">라운드 3</div><h1>${esc(cfg.q3)}</h1><p>테이블에서 하나를 골라주세요. ${rec?esc(clean(rec.name))+'님이':'기록자가'} 입력해요.</p>
       <div class="card"><p style="font-size:12px;font-weight:700;margin-bottom:6px">우리 테이블 아이디어</p><div class="live" id="lv"></div></div>
-      ${dice()}<button class="ghost wide" id="take">기록자가 없으면 내가 입력할게요</button></div>`;bindDice(cfg.k3);
-    softIdeas();$('take').onclick=async()=>{await S.update(T('roles/'+tm),{rec:pid});};return}
+      <button class="pri wide" id="take">✏️ 내가 입력할게요</button><p style="font-size:12px;text-align:center;margin-top:-4px">누르면 이 폰이 우리 테이블 기록자가 돼요</p>${dice()}</div>`;bindDice(cfg.k3);
+    softIdeas();$('take').onclick=async()=>{$('take').disabled=true;await S.update(T('roles/'+tm),{rec:pid});mounted='';render()};return}
   if(ph==='r3v'){
     const used=Object.values(myHearts).reduce((a,b)=>a+(+b||0),0),left=3-used;
     const ts=Array.from({length:cfg.nt},(_,k)=>k+1);
