@@ -94,6 +94,16 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .spot{position:relative;display:flex;flex-direction:column;justify-content:center;padding:0 4px}
 .spot q{display:block;font-size:clamp(30px,3.2vw,56px);font-weight:900;letter-spacing:-.035em;line-height:1.22;quotes:none;text-wrap:balance;animation:pop .5s both}
 .spot small{margin-top:20px;color:var(--mut);font-size:16px;font-weight:700}
+.spot small.to{margin:0 0 14px;color:var(--g);font-size:clamp(18px,1.6vw,26px);font-weight:900}
+.feed .to{display:block;color:var(--g);font-size:13px;font-weight:900;margin-bottom:4px}
+.kw{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;max-width:900px}
+.kw b{font-size:13px;color:var(--mut);font-weight:700;margin-right:4px}
+.kw span{border:1px solid var(--ln);border-radius:99px;padding:6px 14px;font-weight:800;color:var(--mut);font-size:clamp(14px,1.1vw,18px);transition:color .4s,background .4s,border-color .4s,transform .4s}
+.kw span.on{color:#0b1215;background:var(--g);border-color:var(--g);transform:translateY(-2px)}
+.tmsg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-height:0}
+.tmsg div{background:var(--pn);border:1px solid var(--ln);border-left:3px solid var(--g);border-radius:14px;padding:14px 16px;font-size:clamp(15px,1.2vw,19px);font-weight:700;line-height:1.45;animation:pop .5s both}
+.tmsg small{display:block;color:var(--mut);font-size:12px;font-weight:700;margin-top:6px}
+.tmsg p{grid-column:1/-1;margin:0;color:var(--g);font-weight:800;font-size:14px}
 .spot .bar{position:absolute;left:4px;bottom:6px;height:3px;background:var(--g);border-radius:3px;animation:fill 7s linear both}
 @keyframes fill{from{width:0}to{width:120px}}
 .feed{display:flex;flex-direction:column;gap:10px;overflow:hidden;mask-image:linear-gradient(#000 70%,transparent)}
@@ -145,7 +155,7 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .stats b{display:block;font-size:clamp(28px,2.6vw,44px);color:var(--ink);font-weight:900;font-variant-numeric:tabular-nums}
 
 /* 팀 공유 */
-.team{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:20px}
+.team{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:18px}
 .team .now{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center}
 .team .nm{font-size:clamp(64px,8vw,140px);font-weight:900;letter-spacing:-.05em;line-height:1;animation:pop .45s both}
 .team .nm small{display:block;font-size:clamp(16px,1.3vw,20px);letter-spacing:0;color:var(--g);margin-bottom:12px}
@@ -177,9 +187,37 @@ canvas.cf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .card textarea{min-height:90px;resize:vertical}
 .card .msg{font-size:13px;color:var(--g);min-height:18px}
 .danger{color:var(--a)!important}
+.tstat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tstat div{background:var(--pn2);border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.tstat div.low{color:var(--a);outline:1px solid #ff5a5f66}
+.card select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:10px 12px}
 .phone{width:320px;height:620px;border:8px solid #000;border-radius:36px;overflow:hidden;background:#000;align-self:center}
 .phone iframe{width:100%;height:100%;border:0}
 
+.rinfo{display:none}
+.hint{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--pn2);border:1px solid var(--ln);color:var(--ink);font-size:14px;font-weight:700;padding:10px 18px;border-radius:99px;z-index:30;transition:opacity .6s;pointer-events:none}
+.hint.off{opacity:0}
+@media (min-width:901px){
+  body:not(.remote):not(.adm) header{position:fixed;left:0;right:0;top:0;z-index:20;background:var(--bg);transform:translateY(-105%);transition:transform .3s}
+  body:not(.remote):not(.adm) .rail{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);transform:translateY(105%);transition:transform .3s}
+  body.ui header,body.ui .rail,body:not(.remote) .rail:focus-within,body:not(.remote) header:focus-within{transform:none!important}
+  body:not(.remote):not(.adm):not(.ui) #stage{cursor:none}
+  body:not(.remote):not(.adm) #stage{padding-bottom:28px}
+}
+body.remote header .tabs,body.remote #stage,body.remote #admin{display:none!important}
+body.remote #play{flex:1}
+body.remote .rail{flex:1;flex-direction:column;align-items:stretch;gap:16px;padding:20px;border:0}
+body.remote .rinfo{display:block;text-align:center;padding:10px 0}
+body.remote .rinfo small{display:block;color:var(--mut);font-weight:700;font-size:14px}
+body.remote .rinfo b{display:block;font-size:34px;font-weight:900;letter-spacing:-.03em;margin:6px 0}
+body.remote .rinfo span{font-size:44px;font-weight:900;color:var(--g);font-variant-numeric:tabular-nums}
+body.remote .rail .ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}
+body.remote .rail .ctl button{min-height:64px;font-size:18px}
+body.remote #nextBtn{grid-column:1/-1;order:-1;min-height:110px;font-size:28px}
+body.remote .steps{order:3;flex-wrap:wrap;flex-basis:auto;gap:6px}
+body.remote .steps button{flex:1 0 30%;min-height:44px;font-size:13px;background:var(--pn);border-radius:12px;padding:0 10px}
+body.remote .steps button::before{display:none}
+body.remote .steps button.cur{background:var(--g);color:#0b1215}
 @media (max-width:900px){
   #play,main{min-height:auto;flex:none}
   #stage{padding:20px 18px 8px;overflow:visible;flex:none;min-height:calc(100dvh - 190px)}
@@ -201,6 +239,9 @@ canvas.cf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
   .team .now{grid-template-columns:minmax(0,1fr);gap:18px}
   .team .nm{font-size:56px}
   .team .bigring{width:140px}
+  .tmsg{grid-template-columns:minmax(0,1fr)}
+  .kw span{font-size:13px;padding:5px 10px}
+  .tstat{grid-template-columns:repeat(2,minmax(0,1fr))}
   #admin{padding:18px}
   .steps button{font-size:11px}
 }
@@ -218,6 +259,7 @@ canvas.cf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
   <section id="play">
     <div id="stage" aria-live="polite"></div>
     <div class="rail">
+      <div class="rinfo" id="rinfo" aria-live="polite"><small>리모컨 · 방 코드 <span style="font-size:inherit;color:inherit" id="rcode"></span></small><b id="rstep">-</b><span id="rtime"></span></div>
       <nav class="steps" id="steps" aria-label="진행 단계"></nav>
       <div class="ctl">
         <button class="ghost" id="prevBtn" aria-label="이전 단계">이전</button>
@@ -245,14 +287,25 @@ canvas.cf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
         <label>팀당 공유 (초)<input id="dt" type="number" min="30" step="10"></label>
       </div>
       <label>팀 순서 (한 줄에 한 팀)<textarea id="teams"></textarea></label>
+      <label>라운드 1 키워드 (쉼표로 구분)<input id="k1"></label>
+      <label>라운드 2 키워드 (쉼표로 구분)<input id="k2"></label>
+      <label>라운드 3 키워드 (쉼표로 구분)<input id="k3"></label>
       <div class="row"><button class="pri" id="saveCfg">저장</button><span class="msg" id="cfgMsg"></span></div>
     </div>
     <div class="card">
       <h2>모인 내용 내보내기</h2>
-      <p>고마움 메시지는 받는 사람별로 묶여요. 행사 후 전달할 때 쓰세요.</p>
+      <p>고마움 메시지는 받는 팀별로 묶여요. 보낸 사람 이름은 빠져요. 행사 후 각 팀에 전달할 때 쓰세요.</p>
       <div class="row"><button id="expMsgs">고마움 메시지</button><button id="expWords">한 단어</button><button id="expIdeas">아이디어·하트</button></div>
       <textarea id="expOut" readonly placeholder="버튼을 누르면 여기에 정리돼요" style="min-height:180px"></textarea>
       <div class="row"><button id="copyOut">복사</button><span class="msg" id="expMsg"></span></div>
+    </div>
+    <div class="card">
+      <h2>팀별 고마움 현황</h2>
+      <p>이 숫자는 관리 탭에만 보여요. 2개보다 적은 팀은 빨간색이에요. 필요하면 운영진 이름으로 한 줄을 더해 주세요.</p>
+      <div class="tstat" id="thxStat"></div>
+      <label>받는 팀<select id="stTeam"></select></label>
+      <label>운영진 메시지<textarea id="stMsg" maxlength="80" placeholder="예: 일본 출시 때 밤늦게까지 함께해 줘서 고마워요"></textarea></label>
+      <div class="row"><button id="stAdd">운영진 이름으로 보내기</button><button id="reassign" class="ghost">고마움 팀 다시 배정</button><span class="msg" id="stInfo"></span></div>
     </div>
     <div class="card">
       <h2>진행 도구</h2>
@@ -263,6 +316,12 @@ canvas.cf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
       <div class="row"><button id="addBots">가상 참가자 20명</button><button id="botAns">지금 단계 가상 응답</button><button id="rmBots">가상 참가자 지우기</button></div>
       <div class="row"><button id="togglePhone" class="ghost">폰 화면 미리보기</button></div>
       <div class="phone" id="phone" hidden><iframe id="phoneFrame" title="참가자 화면 미리보기"></iframe></div>
+    </div>
+    <div class="card">
+      <h2>폰으로 넘기기 (리모컨)</h2>
+      <p>노트북은 화면만 띄워두고, 사회자는 폰으로 다음 단계를 넘길 수 있어요. 아래 QR을 사회자 폰으로 찍으세요. 참가자에게는 보여주지 마세요.</p>
+      <div class="row" style="align-items:center"><div class="qrw" id="rqr" style="width:150px"></div><a id="rlink" style="color:var(--g);font-weight:800;word-break:break-all"></a></div>
+      <p>진행 화면에서는 마우스를 움직일 때만 위아래 메뉴와 버튼이 나타나요. F는 전체 화면, →와 ←는 단계 이동, 스페이스는 일시정지예요.</p>
     </div>
     <div class="card">
       <h2>되돌리기 안내</h2>
@@ -285,13 +344,18 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const clean=n=>String(n||'').replace(/^\(가상\)\s*/,'');
 const newCode=()=>{let c;do{c=String(1000+Math.floor(Math.random()*9000))}while(c===ls.get('kq-room'));return c};
-let room=ls.get('kq-talk-room');if(!/^\d{4}$/.test(room||'')){room=newCode();ls.set('kq-talk-room',room)}
+const QS=new URLSearchParams(location.search),REMOTE=QS.has('remote');
+let room=(QS.get('room')||'').replace(/\D/g,'').slice(0,4)||ls.get('kq-talk-room');if(!/^\d{4}$/.test(room||'')){room=newCode()}if(!REMOTE)ls.set('kq-talk-room',room);
 const T=p=>`rooms/${room}/talk${p?'/'+p:''}`;
 
-const DEF={q1:'나의 2026을 한 단어로 말한다면?',q2:'올해 "이 사람 덕분에 살았다" 싶었던 순간은?',q3:'내년에 다른 팀과 같이 해보고 싶은 것 하나',d1:4,d2:7,d3:5,d4:2,nt:5,dt:80,teams:['기획','개발','디자인','QA','콘텐츠','마케팅','경영지원']};
+const DEF={q1:'나의 2026을 한 단어로 말한다면?',q2:'올해 다른 팀 덕분에 살았다 싶었던 순간은?',q3:'내년에 다른 팀과 같이 해보고 싶은 것 하나',d1:4,d2:7,d3:5,d4:2,nt:5,dt:80,teams:['기획','개발','디자인','QA','콘텐츠','마케팅','경영지원'],
+k1:['올해 가장 많이 한 말','가장 많이 연 툴','올해의 나를 날씨로','처음 해본 일','가장 바빴던 달','퇴근길 기분'],
+k2:['3월 웹 출시','7월 앱 출시','11월 일본 진출','12월 영어권 출시','급한 수정 부탁','입사 첫 주','같이 먹은 점심','회의 정리해 준 사람'],
+k3:['다른 팀 하루 체험','같이 점심','사내 스터디','유저 직접 만나기','해커톤','글로벌','일하는 방식 하나 바꾸기']};
+const ALL='__all';const tname=t=>t===ALL?'우리 모두':t+'팀';
 const STEPS=[['lobby','입장'],['rules','규칙·역할'],['r1','한 단어'],['r2','고마움'],['r3w','아이디어'],['r3v','하트 투표'],['r3r','결과'],['wrap','정리'],['team','팀별 공유'],['end','마무리']];
 const IDX=Object.fromEntries(STEPS.map((s,i)=>[s[0],i]));
-let cfg={...DEF},state={ph:'lobby'},people={},roles={},words={},msgs={},ideas={},hearts={},claps={},unsubs=[],tick=0,mounted='',spotI=0,spotT=0,lastClap={},lastH={},cfx=null,botT=[],clapInit=false;
+let cfg={...DEF},state={ph:'lobby'},people={},roles={},words={},msgs={},ideas={},hearts={},claps={},unsubs=[],tick=0,mounted='',spotI=0,spotT=0,lastClap={},lastH={},cfx=null,botT=[],clapInit=false,assign={},kwT=0,tmT=0,tmI=0;
 
 /* ---------- 시간 ---------- */
 const durOf=ph=>ph==='r1'?cfg.d1*60:ph==='r2'?cfg.d2*60:ph==='r3w'?cfg.d3*60:ph==='r3v'?cfg.d4*60:ph==='team'?cfg.dt:0;
@@ -314,7 +378,8 @@ function assignRoles(){
 
 /* ---------- 공통 조각 ---------- */
 const ringSVG=(cls='')=>`<div class="ring ${cls}" id="ring"><svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="44"/><circle class="fgc" id="ringFg" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="0"/></svg><b id="ringT">-</b><small id="ringS"></small></div>`;
-const head=(rd,title,sub,ring=true)=>`<div class="qhd"><div><div class="rd">${rd}</div><h1>${esc(title)}</h1>${sub?`<p>${sub}</p>`:''}</div>${ring?ringSVG():''}</div>`;
+const head=(rd,title,sub,ring=true,kw=null)=>`<div class="qhd"><div><div class="rd">${rd}</div><h1>${esc(title)}</h1>${sub?`<p>${sub}</p>`:''}${kw&&kw.length?`<div class="kw" id="kw" aria-label="대화 키워드"><b>막히면 이 중에 하나</b>${kw.map(k=>`<span>${esc(k)}</span>`).join('')}</div>`:''}</div>${ring?ringSVG():''}</div>`;
+function startKw(){clearInterval(kwT);const box=$('kw');if(!box)return;const sp=[...box.querySelectorAll('span')];let i=-1;const f=()=>{sp.forEach(x=>x.classList.remove('on'));i=(i+1)%sp.length;sp[i].classList.add('on')};f();kwT=setInterval(f,2600)}
 function drawTimer(){
   const r=$('ring');if(!r)return;const L=leftNow(),d=state.dur||1;
   $('ringT').textContent=state.dur?(L<=0?'끝':fmt(L)):'';
@@ -322,7 +387,8 @@ function drawTimer(){
   r.classList.toggle('low',L>0&&L<=Math.min(30,d*.2));r.classList.toggle('out',state.dur&&L<=0);r.classList.toggle('pz',!!state.paused);
   $('ringS').textContent=state.paused?'일시정지':'';
 }
-function loop(){drawTimer();tick=requestAnimationFrame(loop)}
+function drawRemote(){if(!REMOTE)return;const i=IDX[state.ph]??0;$('rstep').textContent=STEPS[i][1]+(state.ph==='team'?' · '+tname(cfg.teams[state.ti||0]||''):'');const L=leftNow();$('rtime').textContent=state.dur?(state.paused?'일시정지 ':'')+(L<=0?'시간 끝':fmt(L)):'';$('rcode').textContent=room}
+function loop(){drawTimer();drawRemote();tick=requestAnimationFrame(loop)}
 
 /* ---------- 워드클라우드 ---------- */
 const WCOL=['#f5f5f0','#ffd34d','#8fc1ff','#ff9a9e','#8ff0bf','#d2b8ff','#ffb877'];
@@ -368,7 +434,7 @@ return{burst(x,y,cols,n,sp){for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random
 /* ---------- 화면 ---------- */
 const stage=$('stage');
 function mount(){
-  const ph=state.ph;mounted=ph+'|'+(state.ti||0);clearInterval(spotT);cfx&&cfx.stop();cfx=null;
+  const ph=state.ph;mounted=ph+'|'+(state.ti||0);clearInterval(spotT);clearInterval(kwT);clearInterval(tmT);cfx&&cfx.stop();cfx=null;
   stage.style.overflow='';
   if(ph==='lobby'){
     stage.innerHTML=`<div class="lob"><div><h1>선 넘는<span>대화</span></h1><p class="lead">퀴즈 자리 그대로 앉아서, 폰으로 들어와 테이블 번호를 골라주세요.</p>
@@ -380,14 +446,14 @@ function mount(){
       <div class="body" style="overflow:auto"><div class="rules"><div><b>한 사람 1분</b><span>길어지면 진행자가 다음 사람에게 넘겨요</span></div><div><b>패스해도 괜찮아요</b><span>떠오르지 않으면 다음 사람 먼저</span></div><div><b>답에 점수 매기지 않기</b><span>맞는 답도 틀린 답도 없어요</span></div></div><div class="roles" id="roles"></div></div>`;
     spinRoles();
   }else if(ph==='r1'){
-    stage.innerHTML=`${head('라운드 1 · 워밍업',cfg.q1,'폰에 단어 하나를 보내고, 테이블에서 왜 그 단어인지 30초씩 이야기해요.')}<div class="body"><div class="wc" id="wc"></div><div class="cnt" id="cnt"></div></div>`;
+    stage.innerHTML=`${head('라운드 1 · 워밍업',cfg.q1,'폰에 단어 하나를 보내고, 테이블에서 왜 그 단어인지 30초씩 이야기해요.',true,cfg.k1)}<div class="body"><div class="wc" id="wc"></div><div class="cnt" id="cnt"></div></div>`;
   }else if(ph==='r2'){
-    stage.innerHTML=`${head('라운드 2 · 고마움',cfg.q2,'테이블에서 그 순간을 이야기하고, 전하고 싶은 한 줄은 폰으로 보내요. 화면에는 받는 사람 이름이 나오지 않아요.')}<div class="body"><div class="thx"><div class="spot" id="spot"></div><div class="feed" id="feed"></div></div></div>`;
+    stage.innerHTML=`${head('라운드 2 · 팀에게 고마움',cfg.q2,'폰에 배정된 팀에게 먼저 한 줄을 보내고, 더 전하고 싶은 팀이 있으면 자유롭게 보내요. 모인 메시지는 팀별 공유 때 그 팀 옆에 다시 떠요.',true,cfg.k2)}<div class="body"><div class="thx"><div class="spot" id="spot"></div><div class="feed" id="feed"></div></div></div>`;
     spotT=setInterval(()=>{spotI++;drawSpot()},7000);
   }else if(ph==='r3w'||ph==='r3v'||ph==='r3r'){
     const sub=ph==='r3w'?'테이블이 의논해서 하나를 정하면 기록자가 폰으로 입력해요. 입력하는 글자가 화면에 바로 보여요.':ph==='r3v'?'폰에서 하트 3개를 마음에 드는 아이디어에 나눠 주세요. 우리 테이블에는 줄 수 없어요.':'가장 많은 공감을 받은 아이디어예요.';
     const ttl=ph==='r3r'?'2027, 같이 해봐요':cfg.q3;
-    stage.innerHTML=`${head(ph==='r3w'?'라운드 3 · 2027':ph==='r3v'?'라운드 3 · 하트 투표':'라운드 3 · 결과',ttl,sub,ph!=='r3r')}<div class="body">${ph==='r3r'?'<div class="rev3" id="rev3"></div>':`<div class="ideas" id="ideas" style="--n:${cfg.nt}"></div>`}<canvas class="cf" id="cf"></canvas></div>`;
+    stage.innerHTML=`${head(ph==='r3w'?'라운드 3 · 2027':ph==='r3v'?'라운드 3 · 하트 투표':'라운드 3 · 결과',ttl,sub,ph!=='r3r',ph==='r3w'?cfg.k3:null)}<div class="body">${ph==='r3r'?'<div class="rev3" id="rev3"></div>':`<div class="ideas" id="ideas" style="--n:${cfg.nt}"></div>`}<canvas class="cf" id="cf"></canvas></div>`;
     cfx=confetti($('cf'));
     if(ph==='r3r')setTimeout(()=>{document.querySelectorAll('.hero .hc').forEach((w,k)=>{if(!cfx)return;const sr=$('cf').getBoundingClientRect(),r=w.getBoundingClientRect();setTimeout(()=>cfx&&cfx.burst(r.left-sr.left+r.width/2,r.top-sr.top+10,['#ffd34d','#21d57c','#ffffff','#ff5a5f'],150,2.2),k*250)})},600);
   }else if(ph==='wrap'){
@@ -396,12 +462,14 @@ function mount(){
     const tm=cfg.teams[state.ti||0]||'팀';
     stage.innerHTML=`<div class="body" style="margin:0"><div class="team"><div class="now"><div><div class="nm"><small>${(state.ti||0)+1}번째 팀 · ${cfg.teams.length}팀 중</small>${esc(tm)}</div>
       <ol><li>올해 우리 팀의 한 장면</li><li>다른 팀에 고마웠던 것 하나</li><li>2027 우리 팀 한 문장</li></ol></div>${ringSVG('bigring')}</div>
+      <div class="tmsg" id="tmsg"></div>
       <div class="tchips" id="tchips">${cfg.teams.map((t,i)=>`<button data-i="${i}" class="${i<(state.ti||0)?'done':i===(state.ti||0)?'cur':''}">${esc(t)}</button>`).join('')}</div></div></div>`;
     stage.querySelectorAll('.tchips button').forEach(b=>b.onclick=()=>go('team',{ti:+b.dataset.i}));
+    tmI=0;tmT=setInterval(()=>{tmI+=3;drawTeamMsgs()},6000);
   }else if(ph==='end'){
-    stage.innerHTML=`<div class="endS"><h1>고마워요,<br>2026</h1><p>모인 고마움 ${msgList().length}개는 행사가 끝나고 받는 사람에게 전해드릴게요.</p></div>`;
+    stage.innerHTML=`<div class="endS"><h1>고마워요,<br>2026</h1><p>팀별로 모인 고마움 ${msgList().length}개는 행사가 끝나고 각 팀에 전해드릴게요.</p></div>`;
   }
-  drawSteps();update();
+  startKw();drawSteps();update();
 }
 function drawQR(){const el=$('qr');if(!el)return;const u=new URL('talk-play.html',location.href);u.search='?room='+room;el.innerHTML='';try{new QRCode(el,{text:u.href,width:512,height:512,colorDark:'#0b1215',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){el.innerHTML='<b style="color:#000;font-size:13px">QR을 불러오지 못했어요. 방 코드를 안내해 주세요</b>'}}
 function spinRoles(){
@@ -415,7 +483,7 @@ function drawSteps(){const i=IDX[state.ph]??0;$('steps').innerHTML=STEPS.map((s,
   $('steps').querySelectorAll('button').forEach(b=>b.onclick=()=>step(b.dataset.ph));
   $('prevBtn').disabled=i===0;$('nextBtn').textContent=state.ph==='team'&&(state.ti||0)<cfg.teams.length-1?'다음 팀':state.ph==='end'?'처음으로':'다음';
   const timed=!!state.dur;$('pauseBtn').disabled=!timed;$('plusBtn').disabled=!timed;$('pauseBtn').textContent=state.paused?'계속':'일시정지';}
-async function step(ph,extra){if(ph==='rules'&&!Object.keys(roles).length)await assignRoles();if(ph==='team')extra={ti:0,...extra};await go(ph,extra)}
+async function step(ph,extra){if(ph==='rules'&&!Object.keys(roles).length)await assignRoles();if(ph==='r2'&&!Object.keys(assign).length)await assignTeams();if(ph==='team')extra={ti:0,...extra};await go(ph,extra)}
 
 function update(){
   const ph=state.ph;
@@ -426,16 +494,17 @@ function update(){
   if(ph==='r2'){drawFeed();drawSpot(true)}
   if(ph==='r3w'||ph==='r3v')drawIdeas();
   if(ph==='r3r')drawReveal();
+  if(ph==='team')drawTeamMsgs();
 }
 function drawFeed(){const f=$('feed');if(!f)return;const L=msgList().slice(-8).reverse();const have=new Set([...f.children].map(c=>c.dataset.id));
   if(!L.length){f.innerHTML='';return}
-  const html=L.map(m=>`<div data-id="${m.id}" style="${have.has(m.id)?'animation:none':''}">${esc(m.m)}<small>테이블 ${esc(m.t||'-')}</small></div>`).join('');f.innerHTML=html}
+  const html=L.map(m=>`<div data-id="${m.id}" style="${have.has(m.id)?'animation:none':''}"><b class="to">To. ${esc(tname(m.team||ALL))}</b>${esc(m.m)}</div>`).join('');f.innerHTML=html}
 let lastSpotN=0;
 function drawSpot(fromData){const sp=$('spot');if(!sp)return;const L=msgList();
   if(!L.length){sp.innerHTML=`<div class="empty" style="position:static;justify-items:start;text-align:left"><div><i>“ ”</i>첫 번째 고마움을 기다리고 있어요</div></div>`;return}
   if(fromData){if(L.length===lastSpotN)return;spotI=L.length-1;lastSpotN=L.length;clearInterval(spotT);spotT=setInterval(()=>{spotI++;drawSpot()},7000)}
   const m=L[((spotI%L.length)+L.length)%L.length];
-  sp.innerHTML=`<q>${esc(m.m)}</q><small>테이블 ${esc(m.t||'-')}에서 · 고마움 ${L.length}개</small><span class="bar"></span>`;
+  sp.innerHTML=`<small class="to">To. ${esc(tname(m.team||ALL))}</small><q>${esc(m.m)}</q><small>${m.staff?'운영진이':'테이블 '+esc(m.t||'-')+'에서'} 보냈어요</small><span class="bar"></span>`;
   document.querySelectorAll('#feed div').forEach(d=>d.classList.toggle('on',d.dataset.id===m.id));
 }
 function drawIdeas(){
@@ -458,6 +527,19 @@ function drawReveal(){const box=$('rev3');if(!box)return;const h=heartsByTable()
   const sig=JSON.stringify([win,rest,ts.map(t=>[h[t],ideas[t].text])]);if(box.dataset.sig===sig)return;box.dataset.sig=sig;
   box.innerHTML=`<div class="hero" style="--w:${win.length}">${win.map((t,k)=>`<div class="hc" style="animation-delay:${k*.15}s"><i>👑</i><small>테이블 ${t}${win.length>1?' · 공동 1위':''}</small><b>${esc(ideas[t].text)}</b><span>♥ ${h[t]}</span></div>`).join('')}</div>
     <div class="others">${rest.map((t,k)=>`<div style="animation-delay:${.6+k*.1}s"><small>테이블 ${t}</small><b>${esc(ideas[t].text)}</b><span>♥ ${h[t]}</span></div>`).join('')}</div>`}
+function drawTeamMsgs(){const box=$('tmsg');if(!box)return;const tm=cfg.teams[state.ti||0];const L=msgList().filter(m=>m.team===tm);
+  if(!L.length){box.innerHTML='';box.hidden=true;return}box.hidden=false;
+  const st=((tmI%L.length)+L.length)%L.length,show=[0,1,2].map(k=>L[(st+k)%L.length]).filter((m,i,a)=>a.indexOf(m)===i);
+  box.innerHTML=`<p>다른 팀이 ${esc(tname(tm))}에 보낸 고마움</p>`+show.map(m=>`<div>${esc(m.m)}<small>${m.staff?'운영진':'테이블 '+esc(m.t||'-')}</small></div>`).join('')}
+function assignTeams(){
+  const teams=cfg.teams,cnt=Object.fromEntries(teams.map(t=>[t,0])),a={};
+  const ps=plist().sort(()=>Math.random()-.5);
+  ps.forEach(p=>{const c=teams.filter(t=>t!==p.team);if(!c.length)return;const mn=Math.min(...c.map(t=>cnt[t]));const pick=c.filter(t=>cnt[t]===mn);const t=pick[Math.floor(Math.random()*pick.length)];cnt[t]++;a[p.id]=t});
+  return S.set(T('assign'),a);
+}
+function drawAdminThx(){const box=$('thxStat');if(!box)return;const c=Object.fromEntries(cfg.teams.map(t=>[t,0]));let all=0;msgList().forEach(m=>{if(m.team===ALL)all++;else if(c[m.team]!==undefined)c[m.team]++});
+  box.innerHTML=cfg.teams.map(t=>`<div class="${c[t]<2?'low':''}"><span>${esc(tname(t))}</span><b>${c[t]}</b></div>`).join('')+`<div><span>우리 모두</span><b>${all}</b></div>`;
+  const sel=$('stTeam');if(sel&&sel.options.length!==cfg.teams.length+1)sel.innerHTML=cfg.teams.map(t=>`<option value="${esc(t)}">${esc(tname(t))}</option>`).join('')+`<option value="${ALL}">우리 모두</option>`}
 function spawnClaps(n){const st=stage;for(let k=0;k<Math.min(n,12);k++)setTimeout(()=>{const e=document.createElement('span');e.className='clap';e.textContent=['👏','👏','👏','🎉','💚'][Math.floor(Math.random()*5)];e.style.left=(8+Math.random()*84)+'%';e.style.setProperty('--r',(Math.random()*40-20)+'deg');st.appendChild(e);setTimeout(()=>e.remove(),2300)},k*90)}
 
 /* ---------- 진행 버튼 ---------- */
@@ -468,37 +550,44 @@ $('nextBtn').onclick=()=>{const i=IDX[state.ph]??0;
 $('prevBtn').onclick=()=>{const i=IDX[state.ph]??0;if(state.ph==='team'&&(state.ti||0)>0)return go('team',{ti:state.ti-1});if(i>0)go(STEPS[i-1][0],STEPS[i-1][0]==='team'?{ti:cfg.teams.length-1}:{})};
 $('pauseBtn').onclick=()=>{if(!state.dur)return;if(state.paused)S.update(T('state'),{paused:false,endAt:S.now()+(state.left||0)*1000});else S.update(T('state'),{paused:true,left:leftNow()})};
 $('plusBtn').onclick=()=>{if(!state.dur)return;if(state.paused)S.update(T('state'),{left:(state.left||0)+30,dur:Math.max(state.dur,(state.left||0)+30)});else{const L=leftNow()+30;S.update(T('state'),{endAt:S.now()+L*1000,dur:Math.max(state.dur,L)})}};
-document.addEventListener('keydown',e=>{if($('play').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();$('nextBtn').click()}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();$('prevBtn').click()}if(e.key===' '){e.preventDefault();$('pauseBtn').click()}});
+document.addEventListener('keydown',e=>{if($('play').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();$('nextBtn').click()}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();$('prevBtn').click()}if(e.key===' '){e.preventDefault();$('pauseBtn').click()}if(e.key==='f'||e.key==='F'){e.preventDefault();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}});
+let uiT=0;const showUI=()=>{document.body.classList.add('ui');clearTimeout(uiT);uiT=setTimeout(()=>{if(!document.querySelector('header:hover,.rail:hover'))document.body.classList.remove('ui');else showUI()},2500)};
+document.addEventListener('mousemove',showUI);document.addEventListener('touchstart',showUI,{passive:true});
+if(REMOTE){document.body.classList.add('remote');document.title='리모컨 · 선 넘는 대화'}else{const h=document.createElement('div');h.className='hint';h.textContent='마우스를 움직이면 진행 버튼이 나타나요 · F 전체 화면';document.body.appendChild(h);setTimeout(()=>h.classList.add('off'),4500);setTimeout(()=>h.remove(),5200)}
 window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(update,150)});
 
 /* ---------- 관리 ---------- */
-function fillCfg(){$('q1').value=cfg.q1;$('q2').value=cfg.q2;$('q3').value=cfg.q3;$('d1').value=cfg.d1;$('d2').value=cfg.d2;$('d3').value=cfg.d3;$('d4').value=cfg.d4;$('nt').value=cfg.nt;$('dt').value=cfg.dt;$('teams').value=cfg.teams.join('\n')}
+function drawRemoteQR(){const el=$('rqr');if(!el)return;const u=new URL(location.pathname,location.href);u.search='?room='+room+'&remote=1';$('rlink').textContent=u.href;$('rlink').href=u.href;el.innerHTML='';try{new QRCode(el,{text:u.href,width:300,height:300,colorDark:'#0b1215',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
+function fillCfg(){drawRemoteQR();$('q1').value=cfg.q1;$('q2').value=cfg.q2;$('q3').value=cfg.q3;$('d1').value=cfg.d1;$('d2').value=cfg.d2;$('d3').value=cfg.d3;$('d4').value=cfg.d4;$('nt').value=cfg.nt;$('dt').value=cfg.dt;$('teams').value=cfg.teams.join('\n');$('k1').value=(cfg.k1||[]).join(', ');$('k2').value=(cfg.k2||[]).join(', ');$('k3').value=(cfg.k3||[]).join(', ');drawAdminThx()}
+const kws=id=>$(id).value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,10);
 $('saveCfg').onclick=async()=>{const n=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:d};
-  const c={q1:$('q1').value.trim()||DEF.q1,q2:$('q2').value.trim()||DEF.q2,q3:$('q3').value.trim()||DEF.q3,d1:n('d1',DEF.d1),d2:n('d2',DEF.d2),d3:n('d3',DEF.d3),d4:n('d4',DEF.d4),nt:Math.min(10,Math.max(1,Math.round(n('nt',DEF.nt)))),dt:Math.round(n('dt',DEF.dt)),teams:$('teams').value.split('\n').map(s=>s.trim()).filter(Boolean)};
+  const c={q1:$('q1').value.trim()||DEF.q1,q2:$('q2').value.trim()||DEF.q2,q3:$('q3').value.trim()||DEF.q3,d1:n('d1',DEF.d1),d2:n('d2',DEF.d2),d3:n('d3',DEF.d3),d4:n('d4',DEF.d4),nt:Math.min(10,Math.max(1,Math.round(n('nt',DEF.nt)))),dt:Math.round(n('dt',DEF.dt)),teams:$('teams').value.split('\n').map(s=>s.trim()).filter(Boolean),k1:kws('k1'),k2:kws('k2'),k3:kws('k3')};
   if(!c.teams.length)c.teams=DEF.teams;await S.set(T('cfg'),c);$('cfgMsg').textContent='저장했어요';setTimeout(()=>$('cfgMsg').textContent='',2000)};
-$('expMsgs').onclick=()=>{const g={};msgList().forEach(m=>{const k=(m.to||'').trim()||'(받는 사람 미입력)';(g[k]=g[k]||[]).push(m)});$('expOut').value=Object.entries(g).map(([k,v])=>`■ ${k}\n`+v.map(m=>`- ${m.m}  (보낸 사람: ${clean(people[m.pid]?.name||'알 수 없음')})`).join('\n')).join('\n\n')||'아직 모인 메시지가 없어요'};
+$('expMsgs').onclick=()=>{const g={};[...cfg.teams,ALL].forEach(t=>g[t]=[]);msgList().forEach(m=>{const k=m.team||ALL;(g[k]=g[k]||[]).push(m)});$('expOut').value=Object.entries(g).filter(([k,v])=>v.length).map(([k,v])=>`■ ${tname(k)} (${v.length})\n`+v.map(m=>`- ${m.m}`).join('\n')).join('\n\n')||'아직 모인 메시지가 없어요'};
 $('expWords').onclick=()=>{$('expOut').value=wordCounts().sort((a,b)=>b.c-a.c).map(w=>`${w.w}\t${w.c}`).join('\n')||'아직 모인 단어가 없어요'};
 $('expIdeas').onclick=()=>{const h=heartsByTable();$('expOut').value=Object.keys(h).map(t=>`테이블 ${t}\t♥${h[t]}\t${(ideas[t]||{}).text||'-'}`).join('\n')};
 $('copyOut').onclick=async()=>{try{await navigator.clipboard.writeText($('expOut').value);$('expMsg').textContent='복사했어요'}catch(e){$('expMsg').textContent='복사가 막혔어요. 직접 선택해 복사해주세요'}};
 $('reroll').onclick=async()=>{await assignRoles();if(state.ph==='rules')mount()};
-$('clearData').onclick=async()=>{if(!confirm('단어·메시지·아이디어·하트를 모두 지울까요? 참가자 목록은 남아요.'))return;await Promise.all(['words','msgs','ideas','hearts','claps'].map(k=>S.remove(T(k))));lastH={};lastClap={}};
+$('stAdd').onclick=async()=>{const m=$('stMsg').value.trim(),t=$('stTeam').value;if(!m)return $('stInfo').textContent='메시지를 적어주세요';await S.set(T('msgs/staff_'+Date.now().toString(36)),{m,team:t,t:'',staff:true,pid:'staff',at:S.TS});$('stMsg').value='';$('stInfo').textContent=tname(t)+'에 보냈어요';setTimeout(()=>$('stInfo').textContent='',2500)};
+$('reassign').onclick=async()=>{await assignTeams();$('stInfo').textContent='다시 배정했어요';setTimeout(()=>$('stInfo').textContent='',2500)};
+$('clearData').onclick=async()=>{if(!confirm('단어·메시지·아이디어·하트를 모두 지울까요? 참가자 목록은 남아요.'))return;await Promise.all(['words','msgs','ideas','hearts','claps','assign'].map(k=>S.remove(T(k))));lastH={};lastClap={}};
 $('newRoom').onclick=()=>{if(!confirm('새 방을 만들면 QR과 방 코드가 바뀌어요. 계속할까요?'))return;room=newCode();ls.set('kq-talk-room',room);subscribe()};
 const BOTN=['지민','서연','도윤','하준','예린','민재','수아','건우','하늘','유나','태윤','소희','정훈','아라','채원','민혁','다은','현우','하린','준호'];
 const BW=['성장','도전','버팀','몰입','첫걸음','글로벌','야근','감사','폭주','배움','팀워크','성장','도전','성장','설렘','버팀'];
-const BM=['QA 막혔을 때 같이 밤새 봐준 덕분에 배포했어요','처음 왔을 때 하나하나 알려줘서 고마워요','일본 출시 때 번역 검수 같이 해준 거 잊지 않을게요','회의 때마다 정리해줘서 덕분에 살았어요','디자인 시안 급하게 부탁했는데 바로 해줬어요','점심 같이 먹자고 먼저 말 걸어줘서 고마웠어요'];
+const BM=['출시 전날 같이 남아서 끝까지 확인해 줘서 고마웠어요','처음 왔을 때 하나하나 알려줘서 고마워요','일본 출시 때 번역 검수 같이 해준 거 잊지 않을게요','회의 때마다 정리해줘서 덕분에 살았어요','급하게 부탁했는데 바로 해줘서 고마웠어요','점심 같이 먹자고 먼저 말 걸어줘서 고마웠어요'];
 const BI=['다른 팀 일 하루 체험하기','분기마다 전사 해커톤','팀 섞어서 점심 로테이션','유저 인터뷰 같이 가기','사내 스터디 만들기'];
-$('addBots').onclick=()=>{const up={};for(let k=0;k<20;k++){const id='bot'+Math.random().toString(36).slice(2,8);up[id]={name:'(가상) '+BOTN[k%BOTN.length],t:1+(k%cfg.nt),bot:true,at:Date.now()+k}}S.update(T('people'),up)};
+$('addBots').onclick=()=>{const up={};for(let k=0;k<20;k++){const id='bot'+Math.random().toString(36).slice(2,8);up[id]={name:'(가상) '+BOTN[k%BOTN.length],t:1+(k%cfg.nt),team:cfg.teams[(k*3)%cfg.teams.length],bot:true,at:Date.now()+k}}S.update(T('people'),up)};
 $('rmBots').onclick=()=>{const up={};plist().filter(p=>p.bot).forEach(p=>up[p.id]=null);S.update(T('people'),up)};
 $('botAns').onclick=()=>{botT.forEach(clearTimeout);botT=[];const bots=plist().filter(p=>p.bot);const ph=state.ph;
   bots.forEach((p,k)=>botT.push(setTimeout(()=>{
     if(ph==='r1')S.set(T('words/'+p.id),{w:BW[Math.floor(Math.random()*BW.length)],t:p.t,at:S.TS});
-    if(ph==='r2'&&k%2===0)S.set(T('msgs/'+p.id+'_'+k),{m:BM[k%BM.length],to:'',t:p.t,pid:p.id,at:S.TS});
+    if(ph==='r2'&&k%3!==2)S.set(T('msgs/'+p.id+'_'+k),{m:BM[k%BM.length],team:assign[p.id]||cfg.teams[k%cfg.teams.length],t:p.t,pid:p.id,at:S.TS});
     if(ph==='r3w'&&roles[p.t]&&roles[p.t].rec===p.id)S.set(T('ideas/'+p.t),{text:BI[(p.t-1)%BI.length],final:true,by:p.id,at:S.TS});
     if(ph==='r3v'){const o={},opts=Object.keys(byTable()).map(Number).filter(t=>t!==p.t);for(let h=0;h<3;h++){const t=opts[Math.floor(Math.random()*opts.length)];if(t)o[t]=(o[t]||0)+1}S.set(T('hearts/'+p.id),o)}
     if(ph==='team')S.set(T('claps/'+p.id),(claps[p.id]||0)+1+Math.floor(Math.random()*3));
   },300+k*350)))};
 $('togglePhone').onclick=()=>{const p=$('phone');p.hidden=!p.hidden;$('togglePhone').textContent=p.hidden?'폰 화면 미리보기':'미리보기 닫기';if(!p.hidden){const u=new URL('talk-play.html',location.href);u.search='?room='+room+'&preview=1';$('phoneFrame').src=u.href}};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));const a=b.dataset.v==='admin';$('admin').hidden=!a;$('play').hidden=a;$('admin').style.display=a?'grid':'none';$('play').style.display=a?'none':'flex';if(!a)mount();else fillCfg()});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));const a=b.dataset.v==='admin';document.body.classList.toggle('adm',a);$('admin').hidden=!a;$('play').hidden=a;$('admin').style.display=a?'grid':'none';$('play').style.display=a?'none':'flex';if(!a)mount();else fillCfg()});
 $('admin').style.display='none';
 
 /* ---------- 구독 ---------- */
@@ -510,8 +599,9 @@ function subscribe(){
     S.on(T('state'),v=>{if(!v){S.set(T('state'),{ph:'lobby'});return}const prev=mounted;state=v;first=false;const key=v.ph+'|'+(v.ti||0);if(key!==prev)mount();else{drawSteps()}}),
     S.on(T('people'),v=>{people=v||{};update()}),
     S.on(T('roles'),v=>{roles=v||{}}),
+    S.on(T('assign'),v=>{assign=v||{}}),
     S.on(T('words'),v=>{words=v||{};if(state.ph==='r1'||state.ph==='wrap')update()}),
-    S.on(T('msgs'),v=>{msgs=v||{};if(state.ph==='r2')update()}),
+    S.on(T('msgs'),v=>{msgs=v||{};if(state.ph==='r2'||state.ph==='team')update();drawAdminThx()}),
     S.on(T('ideas'),v=>{ideas=v||{};if(state.ph&&state.ph.startsWith('r3'))update()}),
     S.on(T('hearts'),v=>{hearts=v||{};if(state.ph&&state.ph.startsWith('r3'))update()}),
     S.on(T('claps'),v=>{const nv=v||{};if(clapInit){let d=0;for(const k in nv)d+=Math.max(0,(+nv[k]||0)-(+lastClap[k]||0));if(state.ph==='team'&&d)spawnClaps(d)}clapInit=true;claps=nv;lastClap={...nv}})
