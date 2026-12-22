@@ -48,7 +48,12 @@ aside h3{font-size:14px;color:var(--mut);font-weight:700;display:flex;justify-co
 .qrbox{background:#fff;border-radius:24px;padding:18px;aspect-ratio:1;display:grid;place-items:center}
 .qrbox img,.qrbox canvas{width:100%!important;height:auto!important}
 .join h1{font-size:clamp(56px,7vw,112px);line-height:1.02;letter-spacing:-.04em}
-.join .url{font-size:14px;color:var(--mut);word-break:break-all}
+.join .url{display:none}
+#stage .lobby{--h:min(52vh,30vw);grid-template-columns:auto minmax(0,1fr) auto!important;gap:clamp(28px,4vw,64px);align-items:center}
+#stage .qrbox{width:var(--h);height:var(--h);padding:calc(var(--h)*.06);aspect-ratio:auto;border-radius:calc(var(--h)*.08)}
+#stage .qrbox img,#stage .qrbox canvas{width:100%!important;height:100%!important;image-rendering:pixelated}
+#stage .charbox{width:calc(var(--h)*.75);height:var(--h);aspect-ratio:auto;border-radius:calc(var(--h)*.08)}
+@media(max-width:900px){#stage .lobby{--h:min(72vw,360px);grid-template-columns:minmax(0,1fr)!important;justify-items:center}#stage .join{text-align:center}#stage .roomline,#stage .cntline,#stage .names{justify-content:center}}
 .big{font-size:clamp(64px,10vw,120px);font-weight:900;color:var(--g);line-height:1}
 /* question */
 .qtop{display:flex;align-items:center;gap:12px}
@@ -332,9 +337,9 @@ function render(){
   if(ph==='lobby'){
     const n=plist().length;
     if(!stage.querySelector('.lobby')||qrFor!==room){
-      stage.innerHTML=`<div class="lobby"><div class="qrbox" id="qr"></div><div class="join"><p class="eyebrow">휴대폰 카메라로 QR을 찍어 참여하세요</p><h1>크러쉬팝<br><em>퀴즈쇼</em></h1><div class="roomline"><span class="rc">방 코드<b>${room}</b></span><span class="url" id="url"></span></div><div class="cntline"><span class="big" id="lobbyN">0</span><span>명 참여 중</span></div><div class="names" id="lobbyNames"></div></div></div>
+      stage.innerHTML=`<div class="lobby"><div class="qrbox" id="qr"></div><div class="join"><p class="eyebrow">휴대폰 카메라로 QR을 찍어 참여하세요</p><h1>크러쉬팝<br><em>퀴즈쇼</em></h1><div class="roomline"><span class="rc">방 코드<b>${room}</b></span></div><div class="cntline"><span class="big" id="lobbyN">0</span><span>명 참여 중</span></div><div class="names" id="lobbyNames"></div></div></div>
       <div class="ctr"><button class="pri" id="go">게임 시작 · ${bank.length}문제</button></div>`;
-      const url=playerURL();$('url').textContent=url;qrFor=room;
+      const url=playerURL();qrFor=room;
       try{new QRCode($('qr'),{text:url,width:512,height:512,colorDark:'#0b0b0e',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qr').innerHTML='<b style="color:#000">QR을 불러오지 못했어요</b>'}
       $('go').onclick=()=>startQ(0);
     }
