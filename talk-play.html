@@ -12,6 +12,7 @@
 html,body{overflow-x:hidden;overflow-x:clip}
 body{min-height:100dvh;display:flex;flex-direction:column;word-break:keep-all;overflow-wrap:break-word}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px 10px;font-size:14px}
+.top .brand{white-space:nowrap;flex:none;font-size:13px}
 .top .me{font-weight:800;display:flex;gap:6px;align-items:center;min-width:0}
 .top .me span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top .tb{flex:none;font-size:12px;font-weight:900;background:var(--gd);color:var(--g);border-radius:99px;padding:3px 9px}
@@ -154,7 +155,7 @@ function render(){
     app.innerHTML=`<div class="v"><div class="rd">시작 전에</div><h1>세 가지만 지켜요</h1><ul class="rules"><li>한 사람 1분</li><li>떠오르지 않으면 패스</li><li>다른 사람 답에 점수 매기지 않기</li></ul>${R}</div>`;return}
   if(ph==='r1'){
     const w=myWord&&myWord.w;
-    if(w&&!state._edit){app.innerHTML=`<div class="v mid"><div class="rd">라운드 1</div><p>내가 보낸 단어</p><div class="big">${esc(w)}</div><p>화면에서 찾아보세요. 테이블에서 왜 이 단어인지 이야기해요.</p><button class="ghost sm" id="ed">단어 바꾸기</button></div>`;$('ed').onclick=()=>{myWord=null;mounted='';render()};return}
+    if(w&&!state._edit){app.innerHTML=`<div class="v mid"><div class="rd">라운드 1</div><p>내가 보낸 단어</p><div class="big" style="font-size:${Math.min(44,Math.floor(300/[...w].length))}px">${esc(w)}</div><p>화면에서 찾아보세요. 테이블에서 왜 이 단어인지 이야기해요.</p><button class="ghost sm" id="ed">단어 바꾸기</button></div>`;$('ed').onclick=()=>{myWord=null;mounted='';render()};return}
     app.innerHTML=`<div class="v"><div class="rd">라운드 1 · 한 단어</div><h1>${esc(cfg.q1)}</h1><input id="w" maxlength="10" placeholder="단어 하나 (10자 이내)" enterkeyhint="send" autocomplete="off"><div class="err" id="we"></div><button class="pri" id="ws">보내기</button>${dice()}</div>`;bindDice(cfg.k1);
     const send=async()=>{const v=$('w').value.trim().replace(/\s+/g,' ');if(!v)return $('we').textContent='단어를 입력해주세요';$('ws').disabled=true;await S.set(T('words/'+pid),{w:v,t:tm,at:S.TS});myWord={w:v};mounted='';render()};
     $('ws').onclick=send;$('w').onkeydown=e=>{if(e.key==='Enter')send()};return}
