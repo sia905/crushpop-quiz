@@ -92,12 +92,13 @@ function topbar(){if(!me)return;$('meName').textContent=me.name;$('meScore').tex
 const countUp=r=>r.querySelectorAll('[data-to]').forEach(el=>{const b=+el.dataset.to,pre=el.dataset.pre||'',d=1200;let t0=0;const f=n=>{if(!t0)t0=n;const k=Math.min(1,(n-t0)/d),e=1-Math.pow(1-k,3);el.textContent=pre+Math.round(b*e).toLocaleString();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
 const rnd=p=>{const l=p.last;if(!l||l.qi!==state.qi||l.a<0)return'미응답';const t=l.sec>=0?` · ${l.sec}초`:'';return l.ok?`+${(l.pts||0).toLocaleString()}${t}`:`오답${t}`};
 const ranked=()=>Object.entries(players).map(([id,p])=>({id,...p})).sort((a,b)=>(b.score||0)-(a.score||0));
+const ak=()=>state?state.qi+'@'+state.startAt:'';
 const myRank=()=>ranked().findIndex(p=>p.id===pid)+1;
 const total=()=>Object.keys(players).length;
 
 function watchAns(qi){
   if(ansQi===qi)return;ansQi=qi;ansUnsub&&ansUnsub();
-  ansUnsub=S.on(`rooms/${room}/answers/${qi}`,v=>{ansCount=v?Object.keys(v).length:0;if(v&&v[pid])answered[qi]=true;const e=$('wc');if(e)e.textContent=`${ansCount} / ${total()}명 제출`;else if(state&&state.phase==='question'&&answered[qi])render()});
+  ansUnsub=S.on(`rooms/${room}/answers/${qi}`,v=>{ansCount=v?Object.keys(v).length:0;if(v&&v[pid]&&state&&state.qi===qi)answered[ak()]=true;const e=$('wc');if(e)e.textContent=`${ansCount} / ${total()}명 제출`;else if(state&&state.phase==='question'&&state.qi===qi&&answered[ak()])render()});
 }
 
 function render(){
@@ -110,13 +111,13 @@ function render(){
   }
   if(ph==='question'){
     const q=state.q,qi=state.qi;watchAns(qi);
-    if(answered[qi]){
+    if(answered[ak()]){
       app.innerHTML=`<div class="center"><div class="dots"><i></i><i></i><i></i></div><h1>제출 완료!</h1><p>다른 사람을 기다리는 중이에요</p><p id="wc" style="color:var(--g);font-weight:800">${ansCount} / ${total()}명 제출</p></div>`;return;
     }
     app.innerHTML=`<div class="qh"><span>Q ${qi+1} / ${state.total}${q.x2?' · 점수 2배':''}</span><span id="tl">${q.t}</span></div><div class="tbar"><i id="tb" style="width:100%"></i></div>
     <div class="qt">${esc(q.text)}</div><div class="grid">${q.o.map((o,j)=>`<button class="opt${j}" data-a="${j}"><span class="shape">${SH[j]}</span><span>${esc(o)}</span></button>`).join('')}</div>`;
     app.querySelectorAll('.grid button').forEach(b=>b.onclick=async()=>{
-      if(answered[qi])return;answered[qi]=true;app.querySelectorAll('.grid button').forEach(x=>x.disabled=true);
+      if(answered[ak()])return;answered[ak()]=true;app.querySelectorAll('.grid button').forEach(x=>x.disabled=true);
       try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
       await S.set(`rooms/${room}/answers/${qi}/${pid}`,{a:+b.dataset.a,t:S.TS});render();
     });
