@@ -198,7 +198,7 @@ function render(){render0();drawTurn()}
 function render0(){
   if(!state){app.innerHTML='<div class="v mid"><p>방이 닫혔어요</p></div>';return}
   if(!me)return;
-  const ph=state.ph,key=ph+'|'+(state.ti||0);
+  const ph=state.ph,key=ph+'|'+(state.ti||0)+(ph==='img'?'|'+(state.at?1:0):'');
   if(key===mounted)return;mounted=key;
   const tm=me.t,role=myRole(),TB='<div id="turn"></div>';fuI=Math.floor(Math.random()*6);
   if(ph==='lobby'){const mates=Object.values(people).filter(p=>p.t===tm);
@@ -272,8 +272,8 @@ function render0(){
     app.innerHTML=`<div class="v mid">${head}<button class="clapBtn" id="cb" aria-label="박수 보내기">👏</button><p class="clapN">누를 때마다 큰 화면에 박수가 떠요 · 내가 보낸 박수 <b id="cn">${clapN}</b></p></div>`;
     $('cb').onclick=()=>{clapN++;$('cn').textContent=clapN;try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}if(!clapT)clapT=setTimeout(()=>{clapT=0;S.set(T('claps/'+pid),clapN)},250)};return}
   if(ph==='img'){const L=cfg.ig||[],ti=Math.min(state.ti||0,L.length-1);
-    app.innerHTML=`<div class="v mid"><div class="rd">이미지 게임 · ${ti+1} / ${L.length}</div><h1 style="font-size:26px">${esc(L[ti]||'')}</h1><div class="cd" id="igc"><b id="igN">…</b></div><p>셋을 세면 우리 테이블에서 가장 어울리는 사람을 동시에 가리켜요 👉</p></div>`;
-    const at=state.at||0;let lastT='';const loop=()=>{const e=$('igN');if(!e||state.ph!=='img')return;const s=(S.now()-at)/1000;const t=s<2?'준비':s<5?String(3-Math.floor(s-2)):'👉';if(t!==lastT){lastT=t;e.textContent=t;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');if(t==='👉')try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(x){}}if(s<6)raf=requestAnimationFrame(loop)};loop();return}
+    app.innerHTML=`<div class="v mid"><div class="rd">이미지 게임 · ${ti+1} / ${L.length}</div><h1 style="font-size:26px">${esc(L[ti]||'')}</h1><div class="cd" id="igc"><b id="igN">준비</b></div><p>${state.at?'셋을 세면 우리 테이블에서 가장 어울리는 사람을 동시에 가리켜요 👉':'사회자가 질문을 읽어줄 거예요. 누가 어울릴지 생각해 보세요 🤔'}</p></div>`;
+    if(!state.at)return;const at=state.at;let lastT='';const loop=()=>{const e=$('igN');if(!e||state.ph!=='img')return;const s=(S.now()-at)/1000;const t=s<.3?'준비':s<3.3?String(3-Math.floor(s-.3)):'👉';if(t!==lastT){lastT=t;e.textContent=t;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');if(t==='👉')try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(x){}}if(s<4.5)raf=requestAnimationFrame(loop)};loop();return}
   if(ph==='end'){app.innerHTML=`<div class="v mid"><div class="big">고마워요</div><p>오늘 나눈 이야기와 제안은 필립에게 전해드릴게요</p></div>`;return}
 }
 function softIdeas(){
