@@ -116,7 +116,7 @@ const DEF={q1:'올해 가장 기억에 남는 하루는? 그날을 한 단어로
 k1:['올해 가장 많이 한 말','가장 많이 연 툴','올해의 나를 날씨로','처음 해본 일','가장 바빴던 달','퇴근길 기분'],
 k2:['3월 웹 출시','7월 앱 출시','11월 일본 진출','12월 영어권 출시','급한 수정 부탁','입사 첫 주','같이 먹은 점심','회의 정리해 준 사람'],
 k3:['회의 줄이기','팀 섞인 점심','사내 스터디','유연근무','장비 · 툴','사내 행사','공간 · 휴게실','필립과 커피챗'],
-ig:['2027년에 제일 먼저 유명해질 것 같은 사람','무인도에 딱 한 명 데려간다면','회식 때 마지막까지 남아 있을 것 같은 사람','몰래 엄청난 취미가 있을 것 같은 사람','좀비 사태에서 끝까지 살아남을 것 같은 사람','갑자기 유튜버가 돼도 이상하지 않을 사람','오늘 이 테이블에서 제일 잘 들어준 사람','내년에 꼭 같이 일해보고 싶은 사람']};
+ig:['2027년에 제일 먼저 유명해질 것 같은 사람','무인도에 딱 한 명 데려간다면','회식 때 마지막까지 남아 있을 것 같은 사람','몰래 엄청난 취미가 있을 것 같은 사람','좀비 사태에서 끝까지 살아남을 것 같은 사람','갑자기 유튜버가 돼도 이상하지 않을 사람','오늘 이 테이블에서 제일 잘 들어준 사람','올해 이 사람 없었으면 큰일 났다']};
 const CATS=[['work','일하는 방식','회의, 협업, 툴'],['culture','우리 문화','행사, 복지, 공간'],['ask','필립에게 요청','대표에게 직접 바라는 것']];
 const FU={r1:['그 하루, 누구와 함께였어요?','그날 끝나고 무슨 생각이 들었어요?','1월의 나였다면 어떤 단어를 골랐을까요?','올해 가장 의외였던 순간은?','그때로 돌아가면 다르게 해볼 것 하나는?','그 단어를 고른 진짜 이유가 따로 있나요?'],
 r2:['그때 무슨 일이 있었어요? 장면으로 말해주세요','그 팀한테 직접 고맙다고 말해본 적 있어요?','그 도움이 없었다면 어떻게 됐을까요?','반대로 우리가 그 팀을 도운 순간은?','그 팀이 모르는 우리 팀의 고생은?','그 사람 이름, 지금 불러봐도 될까요?'],
@@ -274,7 +274,7 @@ function render0(){
   if(ph==='img'){const L=cfg.ig||[],ti=Math.min(state.ti||0,L.length-1);
     app.innerHTML=`<div class="v mid"><div class="rd">이미지 게임 · ${ti+1} / ${L.length}</div><h1 style="font-size:26px">${esc(L[ti]||'')}</h1><div class="cd" id="igc"><b id="igN">준비</b></div><p>${state.at?'셋을 세면 우리 테이블에서 가장 어울리는 사람을 동시에 가리켜요 👉':'사회자가 질문을 읽어줄 거예요. 누가 어울릴지 생각해 보세요 🤔'}</p></div>`;
     if(!state.at)return;const at=state.at;let lastT='';const loop=()=>{const e=$('igN');if(!e||state.ph!=='img')return;const s=(S.now()-at)/1000;const t=s<.3?'준비':s<3.3?String(3-Math.floor(s-.3)):'👉';if(t!==lastT){lastT=t;e.textContent=t;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');if(t==='👉')try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(x){}}if(s<4.5)raf=requestAnimationFrame(loop)};loop();return}
-  if(ph==='end'){app.innerHTML=`<div class="v mid"><div class="big">고마워요</div><p>오늘 나눈 이야기와 제안은 필립에게 전해드릴게요</p></div>`;return}
+  if(ph==='end'){app.innerHTML=`<div class="v mid"><div class="big">고마워요</div><p>오늘 나눈 제안은 필립에게 전해드릴게요. 이제 큰 화면에서 2026을 숫자로 볼게요 👀</p></div>`;return}
 }
 function softIdeas(){
   if(!state||!me)return;
