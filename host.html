@@ -163,13 +163,17 @@ html,body{overflow-x:hidden;overflow-x:clip}
 .fctl{position:relative;z-index:6;display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:14px}
 .fctl .ghost{opacity:.7}.fctl .ghost:hover{opacity:1}
 /* 최종: 시상대 + 4~30위 */
-.fbody{position:relative;z-index:2;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,3vw,48px);width:100%;max-width:1600px;margin:14px auto 0}
-.fbody.solo{grid-template-columns:minmax(0,1fr);max-width:1100px}
-.fbody .pod{margin:0;max-width:none;min-height:0;height:100%}
+.fbody{position:relative;z-index:2;flex:1;min-height:0;display:flex;gap:0;width:100%;max-width:1600px;margin:14px auto 0;transition:gap .9s cubic-bezier(.2,.8,.2,1)}
+.fbody .pod{flex:1 1 0;margin:0 auto;max-width:1100px;min-height:0;height:100%;transition:max-width .9s cubic-bezier(.2,.8,.2,1)}
 .fbody .pc .blk{padding-top:clamp(10px,1.4vh,16px)}
-.fbody .rest{margin:0;max-width:none;align-self:end;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:repeat(var(--r),auto);grid-auto-flow:column;gap:clamp(6px,.9vh,10px) 10px;max-height:100%;overflow:hidden}
-.fbody .rr{padding:clamp(6px,1vh,11px) 14px;border-radius:12px;font-size:clamp(14px,1.15vw,18px);grid-template-columns:28px minmax(0,1fr) auto;opacity:0;transform:translateX(16px);transition:opacity .4s,transform .4s}
+.restW{flex:0 0 0;min-width:0;min-height:0;opacity:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;transition:flex-basis .9s cubic-bezier(.2,.8,.2,1),opacity .5s .5s}
+.fbody.split{gap:clamp(24px,3vw,48px)}.fbody.split .pod{max-width:54%}.fbody.split .restW{flex-basis:46%;opacity:1}
+.fbody .rest{margin:0;max-width:none;opacity:1;transform:none;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-auto-rows:auto;gap:clamp(6px,.9vh,10px) 10px;max-height:calc(100dvh - 300px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#2b3a40 transparent;padding-right:2px}
+.fbody .rr{padding:clamp(6px,1vh,11px) 14px;border-radius:12px;font-size:clamp(14px,1.15vw,18px);grid-template-columns:30px minmax(0,1fr) auto;opacity:0;transform:translateX(16px);transition:opacity .4s,transform .4s}
 .fbody .rest.on .rr{opacity:1;transform:none}
+.fbody .rr .nm{display:flex;align-items:center;gap:6px;overflow:visible;min-width:0}.fbody .rr .nm b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+.rr .tag{flex:none;font-style:normal;font-size:.72em;font-weight:900;color:#0b1215;background:#ff9f43;border-radius:99px;padding:2px 8px}
+.rr.lucky{border-color:#ff9f4377;background:#ff9f4314}
 /* 휴대폰에서 진행 화면 볼 때 */
 @media (max-width:760px){
 .lh{display:none}
@@ -196,9 +200,10 @@ html,body{overflow-x:hidden;overflow-x:clip}
 .pc .who{gap:4px;margin-bottom:8px}
 .pc .blk{font-size:34px;border-radius:14px 14px 0 0;padding-top:8px}
 .rest{grid-template-columns:minmax(0,1fr)}
-.fbody{display:flex;flex-direction:column;flex:none;gap:16px}
-.fbody .pod{height:auto}
-.fbody .rest{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;grid-auto-flow:row;align-self:stretch}
+.fbody,.fbody.split{display:flex;flex-direction:column;flex:none;gap:16px}
+.fbody .pod,.fbody.split .pod{height:auto;max-width:none;width:100%}
+.restW,.fbody.split .restW{flex:none}
+.fbody .rest{grid-template-columns:minmax(0,1fr)!important;max-height:none}
 #stage.fin-on{overflow:auto}
 .rr{padding:10px 14px}
 .fctl{flex-wrap:wrap}
@@ -504,7 +509,7 @@ async function reveal(){
 }
 const topN=n=>ranked().slice(0,n).map(p=>{const l=p.last||{};return{name:p.name,score:p.score||0,qi:l.qi??-1,ok:!!l.ok,pts:l.pts||0,sec:l.sec??-1}});
 const leader=()=>{clearTimeout(autoLb);if(state.qi+1>=bank.length)return next();return S.update(R('state'),{phase:'leader',top:topN(5)})};
-const next=()=>state.qi+1<bank.length?startQ(state.qi+1):S.set(R('state'),{phase:'final',total:bank.length,top:topN(30)});
+const next=()=>state.qi+1<bank.length?startQ(state.qi+1):S.set(R('state'),{phase:'final',total:bank.length,top:topN(100)});
 
 /* ---------- 다음 동작 (키보드·리모컨 공용) ---------- */
 function primary(){const ph=state.phase;
@@ -586,11 +591,12 @@ function render(){
     stopFin();
     const top=state.top||[],M=['#ffd34d','#d5dde6','#e3a36b'],order=[1,0,2],H=['calc(100% - 250px)','calc((100% - 250px) * .7)','calc((100% - 250px) * .45)'];
     const ini=n=>[...String(n).replace(/^\(가상\)\s*/,'')][0]||'?';
+    const rk=ranked().map(p=>({name:p.name,score:p.score||0})),all=rk.length>=top.length?rk:top;
     stage.classList.add('fin-on');
     stage.innerHTML=`<canvas class="cf" id="cf"></canvas><div class="beams"></div>
     <div class="fhd"><span class="qn">FINAL · ${state.total}문제 종료</span><h1 class="shine">올해의 퀴즈왕</h1><p class="drum" id="drum">3위부터 공개합니다</p></div>
-    <div class="fbody${top.length>3?'':' solo'}"><div class="pod">${order.map(k=>{const t=top[k];if(!t)return'<div class="pc"></div>';return`<div class="pc r${k+1}" id="pc${k}"><div class="who"><span class="crown">👑</span><span class="av" style="background:${M[k]}">${esc(ini(t.name))}</span><b class="nm">${esc(t.name)}</b><span class="sc" data-to="${t.score}">0</span></div><div class="blk" style="--h:${H[k]};--m:${M[k]}"><span>${k+1}</span></div></div>`}).join('')}</div>
-    ${(()=>{const L=top.slice(3,30),c=Math.max(1,Math.min(3,Math.ceil(L.length/9))),r=Math.max(1,Math.ceil(L.length/c));return `<div class="rest" id="rest" style="--c:${c};--r:${r}">${L.map((t,i)=>`<div class="rr" style="transition-delay:${(i*.03).toFixed(2)}s"><span class="rk">${i+4}</span><span class="nm">${esc(t.name)}</span><span class="sc">${t.score.toLocaleString()}</span></div>`).join('')}</div>`})()}</div>
+    <div class="fbody" id="fbody"><div class="pod">${order.map(k=>{const t=top[k];if(!t)return'<div class="pc"></div>';return`<div class="pc r${k+1}" id="pc${k}"><div class="who"><span class="crown">👑</span><span class="av" style="background:${M[k]}">${esc(ini(t.name))}</span><b class="nm">${esc(t.name)}</b><span class="sc" data-to="${t.score}">0</span></div><div class="blk" style="--h:${H[k]};--m:${M[k]}"><span>${k+1}</span></div></div>`}).join('')}</div>
+    ${(()=>{const R=all.slice(3),n=R.length,c=Math.max(1,Math.min(3,Math.ceil(n/10)));return n?`<div class="restW"><div class="rest" id="rest" style="--c:${c}">${(()=>{const rows=Math.ceil(n/c),cells=[];for(let i=0;i<n;i++){const col=Math.floor(i/rows),row=i%rows;cells.push([i,col,row])}return cells.map(([i,col,row])=>{const t=R[i],rk=i+4,lucky=n+3>=6&&i>=n-3;return `<div class="rr${lucky?' lucky':''}" style="grid-column:${col+1};grid-row:${row+1};transition-delay:${(i*.025).toFixed(3)}s"><span class="rk">${rk}</span><span class="nm"><b>${esc(t.name)}</b>${lucky?'<i class="tag">아차상</i>':''}</span><span class="sc">${(t.score||0).toLocaleString()}</span></div>`}).join('')})()}</div></div>`:''})()}</div>
     <div class="fctl"><span class="note" id="resMsg"></span><button class="sm ghost" id="replay">다시 보기</button><button class="sm ghost" id="copyRes">결과 복사</button><button class="sm ghost" id="again">점수 초기화</button></div>`;
     cfx=confetti($('cf'));
     const at=(d,f)=>finT.push(setTimeout(f,d));
@@ -602,7 +608,7 @@ function render(){
     at(5600,()=>{pop(0);const d=$('drum');d.classList.remove('hot');d.classList.add('done');d.textContent='축하해요! 🎉';stage.classList.add('win');SFX.cymbal();SFX.fanfare()});
     at(9000,()=>SFX.bgm('lobby'));
     at(6300,()=>{const w=stage.clientWidth,h=stage.clientHeight;cfx.burst(w*.08,h*.75,['#21d57c','#ffd34d','#4d8dff','#ff5a5f','#ffffff'],140,1.1);cfx.burst(w*.92,h*.75,['#21d57c','#ffd34d','#4d8dff','#ff5a5f','#ffffff'],140,1.1)});
-    at(6700,()=>$('rest').classList.add('on'));
+    at(6900,()=>{const f=$('fbody');if(f&&$('rest'))f.classList.add('split')});at(7700,()=>{const r=$('rest');if(r)r.classList.add('on')});
     $('replay').onclick=()=>render();
     $('copyRes').onclick=async()=>{try{await navigator.clipboard.writeText(ranked().map((p,k)=>`${k+1}\t${p.name}\t${p.score||0}`).join('\n'));$('resMsg').textContent='복사했어요'}catch(e){$('resMsg').textContent='복사가 막혔어요'}};
     $('again').onclick=resetScores;
