@@ -767,19 +767,20 @@ function mount(){
     const L=cfg.ig||[],ti=Math.min(state.ti||0,L.length-1);
     stage.innerHTML=`<div class="igS"><div class="igTop"><span>이미지 게임 · 테이블 안에서</span><b>${ti+1} / ${L.length}</b></div>
       <div class="igQ" id="igQ"><small>우리 테이블에서</small><h1>${esc(L[ti]||'')}</h1></div>
-      <div class="igC"><div class="cd" id="igc"><b id="igN">준비</b></div><p>셋을 세면 모두 동시에 한 사람을 가리켜요 👉 가장 많이 지목된 사람이 한마디!</p></div>
+      <div class="igC"><div class="cd" id="igc"><b id="igN">준비</b></div><p>사회자가 질문을 읽고 시작을 누르면 3·2·1! 모두 동시에 한 사람을 가리켜요 👉 가장 많이 지목된 사람이 한마디!</p></div>
       <canvas class="cf" id="cf"></canvas></div>`;
-    cfx=confetti($('cf'));igRun();
+    cfx=confetti($('cf'));igAt=-1;igRun();
   }else if(ph==='end'){
     stage.innerHTML=`<div class="endS"><h1>고마워요,<br>2026</h1><p>오늘 나눈 이야기와 테이블 제안 ${Object.values(ideas).filter(i=>i&&i.text).length}개는 필립에게 전해드릴게요.</p></div>`;
   }
   startKw();drawSteps();update();
 }
 let igT=[];
-function igRun(){igT.forEach(clearTimeout);igT=[];const at=state.at||S.now(),base=Math.max(0,(at-S.now()));const set=(ms,f)=>igT.push(setTimeout(f,Math.max(0,base+ms)));
+let igAt=-1;
+function igRun(){if(!state.at){igT.forEach(clearTimeout);igT=[];igAt=0;const e=$('igN');if(e)e.textContent='준비';return}if(igAt===state.at)return;igAt=state.at;igT.forEach(clearTimeout);igT=[];const at=state.at,base=Math.max(0,(at-S.now()));const set=(ms,f)=>igT.push(setTimeout(f,Math.max(0,base+ms)));
   const n=t=>{const e=$('igN');if(!e)return;e.textContent=t;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')};
-  set(2000,()=>{n('3');SND.tick(false)});set(3000,()=>{n('2');SND.tick(false)});set(4000,()=>{n('1');SND.tick(true)});
-  set(5000,()=>{n('👉');SND.cymbal();SND.pop(5);const q=$('igQ');q&&q.classList.add('go');if(cfx){const w=stage.clientWidth,h=stage.clientHeight;cfx.burst(w*.5,h*.45,['#21d57c','#bfff00','#ffffff'],120,1.8)}})}
+  set(300,()=>{n('3');SND.tick(false)});set(1300,()=>{n('2');SND.tick(false)});set(2300,()=>{n('1');SND.tick(true)});
+  set(3300,()=>{n('👉');SND.cymbal();SND.pop(5);const q=$('igQ');q&&q.classList.add('go');if(cfx){const w=stage.clientWidth,h=stage.clientHeight;cfx.burst(w*.5,h*.45,['#21d57c','#bfff00','#ffffff'],120,1.8)}})}
 function drawLeads(){const box=$('leads');if(!box)return;const bt=byTable(),N=+cfg.nt||5;let html='';
   for(let t=1;t<=N;t++){const ld=(roles[t]||{}).lead,lp=ld&&people[ld];html+=`<div class="ld ${lp?'on':''}"><small>테이블 ${t}</small>${lp?`<b>🙋 ${esc(clean(lp.name))}</b>`:`<b class="wait">아직 없어요</b>`}<span>${(bt[t]||[]).length}명</span></div>`}
   box.innerHTML=`<h4>테이블별 진행자</h4><div class="lds">${html}</div>`}
@@ -814,9 +815,9 @@ function spinRoles(){
 }
 function drawSteps(){const i=IDX[state.ph]??0;$('steps').innerHTML=STEPS.map((s,k)=>`<button data-ph="${s[0]}" class="${k<i?'done':k===i?'cur':''}" ${k===i?'aria-current="step"':''}>${s[1]}</button>`).join('');
   $('steps').querySelectorAll('button').forEach(b=>b.onclick=()=>step(b.dataset.ph));
-  $('prevBtn').disabled=i===0;$('nextBtn').textContent=state.ph==='team'&&(state.ti||0)<cfg.teams.length+1?(slideOf((state.ti||0)+1)==='final'?'피날레':'다음 시상'):state.ph==='img'?((state.ti||0)<(cfg.ig||[]).length-1?'다음 질문':'마무리'):state.ph==='end'?'처음으로':'다음';
+  $('prevBtn').disabled=i===0;$('nextBtn').textContent=state.ph==='team'&&(state.ti||0)<cfg.teams.length+1?(slideOf((state.ti||0)+1)==='final'?'피날레':'다음 시상'):state.ph==='img'?(!state.at?'▶ 3·2·1 시작':(state.ti||0)<(cfg.ig||[]).length-1?'다음 질문':'마무리'):state.ph==='end'?'처음으로':'다음';
   const timed=!!state.dur;$('pauseBtn').disabled=!timed;$('plusBtn').disabled=!timed;$('pauseBtn').textContent=state.paused?'계속':'일시정지';}
-async function step(ph,extra){if(ph==='team')extra={ti:0,...extra};if(ph==='img')extra={ti:0,at:S.now(),...extra};await go(ph,extra)}
+async function step(ph,extra){if(ph==='team')extra={ti:0,...extra};if(ph==='img')extra={ti:0,at:0,...extra};await go(ph,extra)}
 
 function update(){
   const ph=state.ph;
@@ -890,10 +891,11 @@ function spawnClaps(n){const st=stage;softSnd(SND.clap);for(let k=0;k<Math.min(n
 /* ---------- 진행 버튼 ---------- */
 $('nextBtn').onclick=()=>{const i=IDX[state.ph]??0;
   if(state.ph==='team'&&(state.ti||0)<cfg.teams.length+1)return go('team',{ti:(state.ti||0)+1});
-  if(state.ph==='img'&&(state.ti||0)<(cfg.ig||[]).length-1)return go('img',{ti:(state.ti||0)+1,at:S.now()});
+  if(state.ph==='img'&&!state.at)return S.update(T('state'),{at:S.now()});
+  if(state.ph==='img'&&(state.ti||0)<(cfg.ig||[]).length-1)return go('img',{ti:(state.ti||0)+1,at:0});
   if(state.ph==='end')return go('lobby');
   step(STEPS[Math.min(i+1,STEPS.length-1)][0])};
-$('prevBtn').onclick=()=>{const i=IDX[state.ph]??0;if(state.ph==='img'&&(state.ti||0)>0)return go('img',{ti:state.ti-1,at:S.now()});if(state.ph==='team'&&(state.ti||0)>0)return go('team',{ti:state.ti-1});if(i>0)go(STEPS[i-1][0],STEPS[i-1][0]==='team'?{ti:cfg.teams.length+1}:{})};
+$('prevBtn').onclick=()=>{const i=IDX[state.ph]??0;if(state.ph==='img'&&(state.ti||0)>0)return go('img',{ti:state.ti-1,at:0});if(state.ph==='team'&&(state.ti||0)>0)return go('team',{ti:state.ti-1});if(i>0)go(STEPS[i-1][0],STEPS[i-1][0]==='team'?{ti:cfg.teams.length+1}:{})};
 $('pauseBtn').onclick=()=>{if(!state.dur)return;if(state.paused)S.update(T('state'),{paused:false,endAt:S.now()+(state.left||0)*1000});else S.update(T('state'),{paused:true,left:leftNow()})};
 $('plusBtn').onclick=()=>{if(!state.dur)return;if(state.paused)S.update(T('state'),{left:(state.left||0)+30,dur:Math.max(state.dur,(state.left||0)+30)});else{const L=leftNow()+30;S.update(T('state'),{endAt:S.now()+L*1000,dur:Math.max(state.dur,L)})}};
 document.addEventListener('keydown',e=>{if($('play').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();$('nextBtn').click()}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();$('prevBtn').click()}if(e.key===' '){e.preventDefault();$('pauseBtn').click()}if(e.key==='f'||e.key==='F'){e.preventDefault();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}});
@@ -948,7 +950,7 @@ function subscribe(){
   let first=true;
   unsubs=[
     S.on(T('cfg'),v=>{cfg={...DEF,...(v||{})};if(!Array.isArray(cfg.teams)||!cfg.teams.length)cfg.teams=DEF.teams;if(!$('admin').hidden)fillCfg();if(!first)mount()}),
-    S.on(T('state'),v=>{if(!v){S.set(T('state'),{ph:'lobby'});return}const prev=mounted;state=v;first=false;const key=v.ph+'|'+(v.ti||0);if(key!==prev)mount();else{drawSteps()}}),
+    S.on(T('state'),v=>{if(!v){S.set(T('state'),{ph:'lobby'});return}const prev=mounted;state=v;first=false;const key=v.ph+'|'+(v.ti||0);if(key!==prev)mount();else{drawSteps();if(v.ph==='img')igRun()}}),
     S.on(T('people'),v=>{people=v||{};update();if(state&&state.ph)autoBots()}),
     S.on(T('roles'),v=>{roles=v||{};if(state.ph==='rules')drawLeads()}),
     S.on(T('assign'),v=>{assign=v||{}}),
