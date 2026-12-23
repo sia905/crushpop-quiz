@@ -432,6 +432,14 @@ body.remote .steps button.cur{background:var(--g);color:#0b1215}
 .igS .cd b{font-size:clamp(44px,5vw,84px);font-weight:900;color:var(--g);line-height:1}
 .igS .cd b.pop{animation:cdPop .5s cubic-bezier(.2,1.6,.3,1)}@keyframes cdPop{from{transform:scale(1.6);opacity:.3}}
 .igS .cf{position:absolute;inset:0;pointer-events:none}
+.bridgeS{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:16px}
+.bridgeS .wcBox{position:relative}
+.brg{display:flex;align-items:center;gap:20px;justify-content:center;font-size:clamp(20px,2vw,34px);font-weight:900;padding:8px 0 4px}
+.brg span{color:var(--mut)}.brg b{color:var(--g)}
+.brg i{flex:0 1 160px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--ln),var(--g));position:relative;transform-origin:left;animation:brgGrow 1.4s .6s cubic-bezier(.2,.8,.2,1) both}
+.brg i::after{content:"";position:absolute;right:-2px;top:50%;width:12px;height:12px;border-top:4px solid var(--g);border-right:4px solid var(--g);transform:translateY(-50%) rotate(45deg)}
+.brg b{animation:brgIn .6s 1.6s both}
+@keyframes brgGrow{from{transform:scaleX(0)}}@keyframes brgIn{from{opacity:0;transform:translateX(-12px)}}
 </style>
 </head>
 <body>
@@ -542,10 +550,10 @@ const DEF={q1:'올해 가장 기억에 남는 하루는? 그날을 한 단어로
 k1:['올해 가장 많이 한 말','가장 많이 연 툴','올해의 나를 날씨로','처음 해본 일','가장 바빴던 달','퇴근길 기분'],
 k2:['3월 웹 출시','7월 앱 출시','11월 일본 진출','12월 영어권 출시','급한 수정 부탁','입사 첫 주','같이 먹은 점심','회의 정리해 준 사람'],
 k3:['회의 줄이기','팀 섞인 점심','사내 스터디','유연근무','장비 · 툴','사내 행사','공간 · 휴게실','필립과 커피챗'],
-ig:['2027년에 제일 먼저 유명해질 것 같은 사람','무인도에 딱 한 명 데려간다면','회식 때 마지막까지 남아 있을 것 같은 사람','몰래 엄청난 취미가 있을 것 같은 사람','좀비 사태에서 끝까지 살아남을 것 같은 사람','갑자기 유튜버가 돼도 이상하지 않을 사람','오늘 이 테이블에서 제일 잘 들어준 사람','내년에 꼭 같이 일해보고 싶은 사람']};
+ig:['2027년에 제일 먼저 유명해질 것 같은 사람','무인도에 딱 한 명 데려간다면','회식 때 마지막까지 남아 있을 것 같은 사람','몰래 엄청난 취미가 있을 것 같은 사람','좀비 사태에서 끝까지 살아남을 것 같은 사람','갑자기 유튜버가 돼도 이상하지 않을 사람','오늘 이 테이블에서 제일 잘 들어준 사람','올해 이 사람 없었으면 큰일 났다']};
 const CATN={work:'일하는 방식',culture:'우리 문화',ask:'필립에게 요청'};
 const ALL='__all';const tname=t=>t===ALL?'우리 모두':t+'팀';
-const STEPS=[['lobby','입장'],['rules','진행자 정하기'],['r1','한 단어'],['r3w','2027 제안'],['r3v','하트 투표'],['r3r','결과'],['img','이미지 게임'],['end','마무리']];
+const STEPS=[['lobby','입장'],['rules','진행자 정하기'],['r1','한 단어'],['r3w','2027 제안'],['r3v','하트 투표'],['r3r','결과'],['img','이미지 게임'],['end','결산으로']];
 const IDX=Object.fromEntries(STEPS.map((s,i)=>[s[0],i]));
 let cfg={...DEF},state={ph:'lobby'},people={},roles={},words={},msgs={},ideas={},hearts={},claps={},unsubs=[],tick=0,mounted='',spotI=0,spotT=0,lastClap={},lastH={},cfx=null,botT=[],clapInit=false,assign={},kwT=0,tmT=0,tmI=0;
 
@@ -771,7 +779,8 @@ function mount(){
       <canvas class="cf" id="cf"></canvas></div>`;
     cfx=confetti($('cf'));igAt=-1;igRun();
   }else if(ph==='end'){
-    stage.innerHTML=`<div class="endS"><h1>고마워요,<br>2026</h1><p>오늘 나눈 이야기와 테이블 제안 ${Object.values(ideas).filter(i=>i&&i.text).length}개는 필립에게 전해드릴게요.</p></div>`;
+    const top3=wordCounts().sort((a,b)=>b.c-a.c).slice(0,2).map(w=>`'${esc(w.w)}'`).join(', ');
+    stage.innerHTML=`${head('선 넘는 대화 · 마무리','우리가 말한 2026',top3?`오늘 가장 많이 나온 단어는 ${top3}. 정말 그랬는지 확인해 볼까요?`:'',false)}<div class="body"><div class="bridgeS"><div class="wcBox"><div class="wc" id="wc"></div></div><div class="brg"><span>우리가 말한 2026</span><i aria-hidden="true"></i><b>이제, 숫자가 말하는 2026</b></div></div></div>`;
   }
   startKw();drawSteps();update();
 }
@@ -823,7 +832,7 @@ function update(){
   const ph=state.ph;
   if(ph==='lobby')drawFloor();
   if(ph==='rules')drawLeads();
-  if(ph==='r1'||ph==='wrap'){const b=$('wc');if(b)cloud(b);drawRank();const c=$('cnt');if(c)c.innerHTML=`<b>${Object.keys(words).length}</b> / ${plist().length}명 보냄`;
+  if(ph==='r1'||ph==='wrap'||ph==='end'){const b=$('wc');if(b)cloud(b);drawRank();const c=$('cnt');if(c)c.innerHTML=`<b>${Object.keys(words).length}</b> / ${plist().length}명 보냄`;
     const st=$('stats');if(st){const hc=Object.values(heartsByTable()).reduce((a,b)=>a+b,0);st.innerHTML=`<div><b>${plist().length}</b>명 참여</div><div><b>${wordCounts().length}</b>개 단어</div><div><b>${msgList().length}</b>개 고마움</div><div><b>${Object.values(ideas).filter(i=>i&&i.text).length}</b>개 아이디어</div><div><b>${hc}</b>개 하트</div>`}}
   if(ph==='r2'){drawSpot(true);drawFeed()}
   if(ph==='r3w'||ph==='r3v')drawIdeas();
@@ -954,7 +963,7 @@ function subscribe(){
     S.on(T('people'),v=>{people=v||{};update();if(state&&state.ph)autoBots()}),
     S.on(T('roles'),v=>{roles=v||{};if(state.ph==='rules')drawLeads()}),
     S.on(T('assign'),v=>{assign=v||{}}),
-    S.on(T('words'),v=>{const n0=Object.keys(words).length;words=v||{};if(state.ph==='r1'&&Object.keys(words).length>n0&&clapInit)softSnd(SND.soft);if(state.ph==='r1'||state.ph==='wrap')update()}),
+    S.on(T('words'),v=>{const n0=Object.keys(words).length;words=v||{};if(state.ph==='r1'&&Object.keys(words).length>n0&&clapInit)softSnd(SND.soft);if(state.ph==='r1'||state.ph==='wrap'||state.ph==='end')update()}),
     S.on(T('msgs'),v=>{const n0=Object.keys(msgs).length;msgs=v||{};if(state.ph==='r2'&&Object.keys(msgs).length>n0&&clapInit)softSnd(SND.soft);if(state.ph==='r2'||state.ph==='team')update();drawAdminThx()}),
     S.on(T('ideas'),v=>{ideas=v||{};if(state.ph&&state.ph.startsWith('r3'))update()}),
     S.on(T('hearts'),v=>{hearts=v||{};if(state.ph&&state.ph.startsWith('r3'))update()}),
