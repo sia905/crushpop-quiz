@@ -162,6 +162,14 @@ html,body{overflow-x:hidden;overflow-x:clip}
 .rr .rk{color:var(--mut)}.rr .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr .sc{font-variant-numeric:tabular-nums}
 .fctl{position:relative;z-index:6;display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:14px}
 .fctl .ghost{opacity:.7}.fctl .ghost:hover{opacity:1}
+/* 최종: 시상대 + 4~30위 */
+.fbody{position:relative;z-index:2;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,3vw,48px);width:100%;max-width:1600px;margin:14px auto 0}
+.fbody.solo{grid-template-columns:minmax(0,1fr);max-width:1100px}
+.fbody .pod{margin:0;max-width:none;min-height:0;height:100%}
+.fbody .pc .blk{padding-top:clamp(10px,1.4vh,16px)}
+.fbody .rest{margin:0;max-width:none;align-self:end;grid-template-columns:repeat(var(--c),minmax(0,1fr));grid-template-rows:repeat(var(--r),auto);grid-auto-flow:column;gap:clamp(6px,.9vh,10px) 10px;max-height:100%;overflow:hidden}
+.fbody .rr{padding:clamp(6px,1vh,11px) 14px;border-radius:12px;font-size:clamp(14px,1.15vw,18px);grid-template-columns:28px minmax(0,1fr) auto;opacity:0;transform:translateX(16px);transition:opacity .4s,transform .4s}
+.fbody .rest.on .rr{opacity:1;transform:none}
 /* 휴대폰에서 진행 화면 볼 때 */
 @media (max-width:760px){
 .lh{display:none}
@@ -188,6 +196,10 @@ html,body{overflow-x:hidden;overflow-x:clip}
 .pc .who{gap:4px;margin-bottom:8px}
 .pc .blk{font-size:34px;border-radius:14px 14px 0 0;padding-top:8px}
 .rest{grid-template-columns:minmax(0,1fr)}
+.fbody{display:flex;flex-direction:column;flex:none;gap:16px}
+.fbody .pod{height:auto}
+.fbody .rest{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;grid-auto-flow:row;align-self:stretch}
+#stage.fin-on{overflow:auto}
 .rr{padding:10px 14px}
 .fctl{flex-wrap:wrap}
 }
@@ -304,7 +316,7 @@ body:not(.edit):not(.ui) .autobar button{opacity:0;pointer-events:none}
       </div>
       <div class="card tools">
         <h3>순위 화면 자동 넘김</h3>
-        <p class="note">순위가 나온 뒤 아무도 누르지 않으면 정해진 시간 뒤 다음 문제로 넘어가요. 마지막 문제는 순위 없이, 정답 공개 뒤 "시상식 시작"을 누르면 바로 시상 화면으로 가요.</p>
+        <p class="note">순위가 나온 뒤 아무도 누르지 않으면 정해진 시간 뒤 다음 문제로 넘어가요. 마지막 문제는 순위 없이, 정답 공개 4초 뒤 바로 시상 화면으로 가요.</p>
         <select id="autoNx" aria-label="자동 넘김 시간"><option value="0">자동 넘김 끄기</option><option value="4">4초 뒤 (순위가 다 나오고 2초)</option><option value="5">5초 뒤</option><option value="8">8초 뒤</option><option value="10">10초 뒤</option><option value="15">15초 뒤</option></select>
       </div>
     </div>
@@ -488,11 +500,11 @@ async function reveal(){
   try{await S.update(R('players'),up)}catch(e){console.error(e)}
   try{await S.update(R('state'),{phase:'reveal',correct:q.c,dist})}catch(e){console.error(e)}
   revealing=false;
-  clearTimeout(autoLb);autoLb=setTimeout(()=>{if(state.phase==='reveal'&&state.qi===i&&i+1<bank.length)leader()},4000);
+  clearTimeout(autoLb);autoLb=setTimeout(()=>{if(state.phase==='reveal'&&state.qi===i)leader()},4000);
 }
 const topN=n=>ranked().slice(0,n).map(p=>{const l=p.last||{};return{name:p.name,score:p.score||0,qi:l.qi??-1,ok:!!l.ok,pts:l.pts||0,sec:l.sec??-1}});
 const leader=()=>{clearTimeout(autoLb);if(state.qi+1>=bank.length)return next();return S.update(R('state'),{phase:'leader',top:topN(5)})};
-const next=()=>state.qi+1<bank.length?startQ(state.qi+1):S.set(R('state'),{phase:'final',total:bank.length,top:topN(10)});
+const next=()=>state.qi+1<bank.length?startQ(state.qi+1):S.set(R('state'),{phase:'final',total:bank.length,top:topN(30)});
 
 /* ---------- 다음 동작 (키보드·리모컨 공용) ---------- */
 function primary(){const ph=state.phase;
@@ -577,8 +589,8 @@ function render(){
     stage.classList.add('fin-on');
     stage.innerHTML=`<canvas class="cf" id="cf"></canvas><div class="beams"></div>
     <div class="fhd"><span class="qn">FINAL · ${state.total}문제 종료</span><h1 class="shine">올해의 퀴즈왕</h1><p class="drum" id="drum">3위부터 공개합니다</p></div>
-    <div class="pod">${order.map(k=>{const t=top[k];if(!t)return'<div class="pc"></div>';return`<div class="pc r${k+1}" id="pc${k}"><div class="who"><span class="crown">👑</span><span class="av" style="background:${M[k]}">${esc(ini(t.name))}</span><b class="nm">${esc(t.name)}</b><span class="sc" data-to="${t.score}">0</span></div><div class="blk" style="--h:${H[k]};--m:${M[k]}"><span>${k+1}</span></div></div>`}).join('')}</div>
-    <div class="rest" id="rest">${top.slice(3).map((t,i)=>`<div class="rr"><span class="rk">${i+4}</span><span class="nm">${esc(t.name)}</span><span class="sc">${t.score.toLocaleString()}</span></div>`).join('')}</div>
+    <div class="fbody${top.length>3?'':' solo'}"><div class="pod">${order.map(k=>{const t=top[k];if(!t)return'<div class="pc"></div>';return`<div class="pc r${k+1}" id="pc${k}"><div class="who"><span class="crown">👑</span><span class="av" style="background:${M[k]}">${esc(ini(t.name))}</span><b class="nm">${esc(t.name)}</b><span class="sc" data-to="${t.score}">0</span></div><div class="blk" style="--h:${H[k]};--m:${M[k]}"><span>${k+1}</span></div></div>`}).join('')}</div>
+    ${(()=>{const L=top.slice(3,30),c=Math.max(1,Math.min(3,Math.ceil(L.length/9))),r=Math.max(1,Math.ceil(L.length/c));return `<div class="rest" id="rest" style="--c:${c};--r:${r}">${L.map((t,i)=>`<div class="rr" style="transition-delay:${(i*.03).toFixed(2)}s"><span class="rk">${i+4}</span><span class="nm">${esc(t.name)}</span><span class="sc">${t.score.toLocaleString()}</span></div>`).join('')}</div>`})()}</div>
     <div class="fctl"><span class="note" id="resMsg"></span><button class="sm ghost" id="replay">다시 보기</button><button class="sm ghost" id="copyRes">결과 복사</button><button class="sm ghost" id="again">점수 초기화</button></div>`;
     cfx=confetti($('cf'));
     const at=(d,f)=>finT.push(setTimeout(f,d));
