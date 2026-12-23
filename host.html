@@ -242,6 +242,20 @@ details.bulk summary{cursor:pointer;font-weight:800}
 .rq .qrw{background:#fff;border-radius:12px;padding:8px;width:120px;height:120px;flex:none}
 .rq .qrw img,.rq .qrw canvas{width:100%!important;height:100%!important}
 .rq a{color:var(--g);font-weight:800;font-size:13px;word-break:break-all}
+.qimg{display:flex;justify-content:center;margin:-8px 0 18px;min-height:0}
+.qimg img{max-width:100%;max-height:34vh;border-radius:18px;object-fit:contain;background:var(--pn);box-shadow:0 10px 40px #0006}
+#stage.hasimg .qtext{margin:14px 0 16px;font-size:clamp(26px,3vw,48px)}
+@media (min-width:901px){#stage.hasimg .opts{max-height:32vh;grid-auto-rows:minmax(64px,1fr)}#stage.hasimg .opt{font-size:clamp(20px,1.9vw,32px);padding:14px 24px}}
+.qc .im{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qc .im img{height:64px;max-width:120px;border-radius:10px;object-fit:cover;border:1px solid var(--ln)}
+.qc .im .note{font-size:12px}
+.btnlike{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:12px;border:1px solid var(--ln);font-weight:800;font-size:13px;color:var(--ink)}
+.autobar{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin-top:10px;font-size:14px;font-weight:700;color:var(--mut)}
+.autobar .bar{width:160px;height:6px;border-radius:9px;background:var(--pn2);overflow:hidden}
+.autobar .bar i{display:block;height:100%;width:100%;background:var(--g);transform-origin:left;animation:shrink var(--d) linear forwards}
+.autobar.paused .bar i{animation-play-state:paused;background:var(--mut)}
+@keyframes shrink{to{transform:scaleX(0)}}
+body:not(.edit):not(.ui) .autobar button{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -287,6 +301,11 @@ details.bulk summary{cursor:pointer;font-weight:800}
         <p class="note">사회자 폰으로 아래 QR을 찍으면 "다음" 버튼 하나로 게임 시작, 정답 공개, 순위, 다음 문제를 넘길 수 있어요. 참가자에게는 보여주지 마세요.</p>
         <div class="rq"><div class="qrw" id="rqr"></div><a id="rlink"></a></div>
         <p class="note">진행 화면에서는 마우스를 움직일 때만 메뉴와 버튼이 보여요. 키보드: → 또는 스페이스 다음, F 전체 화면.</p>
+      </div>
+      <div class="card tools">
+        <h3>순위 화면 자동 넘김</h3>
+        <p class="note">순위가 나온 뒤 아무도 누르지 않으면 정해진 시간 뒤 다음 문제로 넘어가요. 마지막 문제 뒤 최종 결과는 직접 눌러야 나와요.</p>
+        <select id="autoNx" aria-label="자동 넘김 시간"><option value="0">자동 넘김 끄기</option><option value="5">5초 뒤</option><option value="8">8초 뒤</option><option value="10">10초 뒤</option><option value="15">15초 뒤</option></select>
       </div>
     </div>
     <h2 style="font-size:26px">문제 관리</h2>
@@ -344,7 +363,8 @@ const SAMPLE=[
 ].map((r,i)=>({q:r[0],o:r.slice(1,5),c:r[5],t:20,x2:i>=18}));
 let bank;try{bank=JSON.parse(ls.get('kq-bank'))}catch(e){}
 if(!Array.isArray(bank)||!bank.length)bank=SAMPLE.map(x=>JSON.parse(JSON.stringify(x)));
-const saveBank=()=>{ls.set('kq-bank',JSON.stringify(bank));$('qTotal').textContent=`총 ${bank.length}문제`+(bank.length>20?' · 20문제 권장':'')};
+function loadImg(file){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const M=1280;if(w>M||h>M){const k=M/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);let qv=.8,u=c.toDataURL('image/jpeg',qv);while(u.length>280000&&qv>.4){qv-=.1;u=c.toDataURL('image/jpeg',qv)}ok(u)};im.src=r.result};r.readAsDataURL(file)})}
+const saveBank=()=>{try{localStorage.setItem('kq-bank',JSON.stringify(bank))}catch(e){alert('이미지가 너무 많아 브라우저에 저장하지 못했어요. 이미지 수를 줄여주세요.')}$('qTotal').textContent=`총 ${bank.length}문제`+(bank.length>20?' · 20문제 권장':'')};
 
 function drawEditor(){
   $('qList').innerHTML=bank.map((q,i)=>`<div class="qc" data-i="${i}">
@@ -356,12 +376,14 @@ function drawEditor(){
     <button class="sm ghost" data-act="down" ${i<bank.length-1?'':'disabled'} aria-label="아래로">↓</button>
     <button class="sm ghost" data-act="del">삭제</button></div>
    <textarea data-f="q" rows="2" aria-label="질문">${esc(q.q)}</textarea>
+   <div class="im">${q.img?`<img src="${q.img}" alt="문제 이미지">`:''}<label class="sm ghost btnlike" style="cursor:pointer">${q.img?'이미지 바꾸기':'🖼 이미지 넣기'}<input type="file" accept="image/*" data-f="img" hidden></label>${q.img?'<button class="sm ghost" data-act="noimg">이미지 빼기</button>':'<span class="note">사진, 캡처, 로고 맞히기 같은 이미지 문제를 낼 수 있어요</span>'}</div>
    <div class="os">${q.o.map((o,j)=>`<div class="o ${q.c===j?'ok':''}"><span class="lt" style="background:${COL[j]}">${LT[j]}</span><input type="text" data-f="o${j}" value="${esc(o)}" aria-label="보기 ${LT[j]}"><label><input type="radio" name="c${i}" data-f="c" value="${j}" ${q.c===j?'checked':''}>정답</label></div>`).join('')}</div>
   </div>`).join('');
   saveBank();
 }
 $('qList').addEventListener('input',e=>{
   const el=e.target,card=el.closest('.qc');if(!card)return;const q=bank[+card.dataset.i],f=el.dataset.f;
+  if(f==='img'){const fl=el.files&&el.files[0];if(fl)loadImg(fl).then(u=>{q.img=u;drawEditor()}).catch(()=>alert('이미지를 읽지 못했어요'));return}
   if(f==='q')q.q=el.value;else if(f==='t')q.t=+el.value;else if(f==='x2')q.x2=el.checked;
   else if(f==='c'){q.c=+el.value;card.querySelectorAll('.o').forEach((o,j)=>o.classList.toggle('ok',j===q.c))}
   else if(f&&f[0]==='o')q.o[+f[1]]=el.value;
@@ -369,6 +391,7 @@ $('qList').addEventListener('input',e=>{
 });
 $('qList').addEventListener('click',e=>{
   const b=e.target.closest('button[data-act]');if(!b)return;const i=+b.closest('.qc').dataset.i,a=b.dataset.act;
+  if(a==='noimg'){delete bank[i].img}
   if(a==='del'){if(bank.length<=1)return;bank.splice(i,1)}
   if(a==='up'&&i>0)[bank[i-1],bank[i]]=[bank[i],bank[i-1]];
   if(a==='down'&&i<bank.length-1)[bank[i+1],bank[i]]=[bank[i],bank[i+1]];
@@ -382,7 +405,8 @@ $('cpy').onclick=async()=>{try{await navigator.clipboard.writeText($('bulk').val
 $('imp').onclick=()=>{
   const rows=$('bulk').value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a.length>=6&&/^[ABCD]$/i.test(a[5]));
   if(!rows.length){$('bulkMsg').textContent='형식에 맞는 줄이 없어요';return}
-  bank=rows.map(a=>({q:a[0],o:a.slice(1,5),c:LT.indexOf(a[5].toUpperCase()),t:+a[6]||20,x2:/2/.test(a[7]||'')}));
+  const oldImg=Object.fromEntries(bank.filter(x=>x.img).map(x=>[x.q,x.img]));
+  bank=rows.map(a=>({q:a[0],o:a.slice(1,5),c:LT.indexOf(a[5].toUpperCase()),t:+a[6]||20,x2:/2/.test(a[7]||''),...(oldImg[a[0]]?{img:oldImg[a[0]]}:{})}));
   drawEditor();$('bulkMsg').textContent=`${bank.length}문제로 바꿨어요`;
 };
 
@@ -428,7 +452,8 @@ async function startQ(i){
   const q=bank[i];if(!q)return;
   clearBots();revealing=false;unsubA&&unsubA();unsubA=null;aQi=-1;answers={};
   await S.remove(R('answers/'+i));
-  await S.set(R('state'),{phase:'question',qi:i,total:bank.length,q:{text:q.q,o:q.o,x2:!!q.x2,t:+q.t||20},startAt:S.TS});
+  await S.set(R('qimg'),q.img?{qi:i,src:q.img}:null);
+  await S.set(R('state'),{phase:'question',qi:i,total:bank.length,q:{text:q.q,o:q.o,x2:!!q.x2,t:+q.t||20,img:!!q.img},startAt:S.TS});
   qStart=performance.now();
   watchAnswers(i);
   botsAnswer(i,{...q,t:+q.t||20});
@@ -493,14 +518,14 @@ function drawCount(){
   if(e){e.textContent=`응답 ${a} / ${n}`;$('cntBar').style.width=(n?a/n*100:0)+'%'}
 }
 let qrFor='';
-let lastSec=-1,sndKey='';
+let lastSec=-1,sndKey='',autoKey='',autoNxT=0,autoEnd=0,autoLeft=0,autoPaused=false;
 function sound(){const ph=state.phase,k=ph+'|'+(state.qi??'');if(k===sndKey)return;const prev=sndKey;sndKey=k;
   if(ph==='lobby')SFX.bgm('lobby');
   else if(ph==='question'){lastSec=-1;SFX.bgm('think');if(state.qi===0)SFX.start();else SFX.pop(2)}
   else if(ph==='reveal'){SFX.stopBgm(0.25);SFX.ding()}
   else if(ph==='leader'){SFX.whoosh();SFX.bgm('lobby')}}
 function render(){
-  const ph=state.phase;sound();
+  const ph=state.phase;sound();if(ph!=='leader'){clearTimeout(autoNxT);autoKey='';autoPaused=false}
   if(ph!=='question')cancelAnimationFrame(raf);
   if(ph!=='lobby')stage.classList.remove('lb-on');
   if(ph!=='final')stopFin();
@@ -523,10 +548,11 @@ function render(){
     const q=state.q,rv=ph==='reveal',d=state.dist||[0,0,0,0],mx=Math.max(1,...d);
     stage.innerHTML=`<div class="qtop"><span class="n">Q ${state.qi+1} / ${state.total}</span>${q.x2?'<span class="x2">점수 2배</span>':''}
       <div class="ring">${rv?'':`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--pn2)" stroke-width="10"/><circle id="ringC" cx="50" cy="50" r="44" fill="none" stroke="var(--g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5"/></svg><b id="ringB">${q.t}</b>`}</div></div>
-      <div class="qtext">${esc(q.text)}</div>
+      <div class="qtext">${esc(q.text)}</div>${q.img?`<div class="qimg"><img id="qimgEl" alt="문제 이미지" src="${(bank[state.qi]&&bank[state.qi].img)||''}"></div>`:''}
       <div class="opts">${q.o.map((o,j)=>`<div class="opt opt${j} ${rv?(j===state.correct?'win':'dim'):''}"><span class="shape">${SH[j]}</span><span>${esc(o)}</span>${rv?`<span class="cnt">${d[j]}</span><span class="fill" style="width:${d[j]/mx*100}%"></span>`:''}</div>`).join('')}</div>
       ${rv?'':`<div class="prog"><span id="cnt"></span><span class="bar"><i id="cntBar"></i></span></div>`}
       <div class="ctr">${rv?`<button class="pri" id="toLeader">순위 보기</button>`:`<button id="force">정답 바로 공개</button>`}</div>`;
+    stage.classList.toggle('hasimg',!!q.img);if(q.img&&!(bank[state.qi]&&bank[state.qi].img))S.get(R('qimg')).then(v=>{const e=$('qimgEl');if(e&&v&&v.qi===state.qi)e.src=v.src});
     if(rv)$('toLeader').onclick=leader;else{$('force').onclick=reveal;drawCount();cancelAnimationFrame(raf);tick()}
     return;
   }
@@ -536,7 +562,13 @@ function render(){
     <div class="lh"><span>순위</span><span>이름</span><span>이번 문제</span><span>총점</span></div>
     <div class="lb lead" style="margin-top:8px">${top.map((t,k)=>{const cur=t.qi===state.qi,prev=cur?t.score-t.pts:t.score;return`<div class="lr" style="animation-delay:${k*.08}s"><span class="bg" style="width:${prev/mx*100}%" data-w="${t.score/mx*100}%"></span><span class="rk">${k+1}</span><span class="nm">${esc(t.name)}</span><span class="dt">${!cur||t.sec<0?'<span class="pill">미응답</span>':t.ok?`<span class="pill ok">${t.sec}초</span>`:`<span class="pill no">오답</span><span class="tm">${t.sec}초</span>`}</span><span class="sc">${cur&&t.pts>0?`<em class="gain">+${t.pts.toLocaleString()}</em>`:''}<b data-from="${prev}" data-to="${t.score}">${prev.toLocaleString()}</b></span></div>`}).join('')}</div>
     `;
-    countUp(stage);$('nx').onclick=next;return;
+    countUp(stage);$('nx').onclick=next;
+    const A=+(ls.get('kq-auto')??8),k='lb|'+state.qi;
+    if(A>0&&state.qi+1<bank.length){const lbEl=stage.querySelector('.lhd');lbEl.insertAdjacentHTML('afterend',`<div class="autobar" id="ab" style="--d:${A}s"><span id="abT">${A}초 뒤 다음 문제</span><span class="bar"><i></i></span><button class="sm ghost" id="abP">멈추기</button></div>`);
+      if(autoKey!==k){autoKey=k;clearTimeout(autoNxT);autoEnd=Date.now()+A*1000;autoNxT=setTimeout(()=>{if(state.phase==='leader'&&state.qi+1<bank.length&&autoKey===k)next()},A*1000)}
+      const tk=()=>{const e=$('abT');if(!e||autoKey!==k)return;if(autoPaused){e.textContent='자동 넘김 멈춤';return}e.textContent=Math.max(0,Math.ceil((autoEnd-Date.now())/1000))+'초 뒤 다음 문제';setTimeout(tk,250)};tk();
+      $('abP').onclick=()=>{autoPaused=!autoPaused;$('ab').classList.toggle('paused',autoPaused);$('abP').textContent=autoPaused?'다시 켜기':'멈추기';if(autoPaused){clearTimeout(autoNxT);autoLeft=autoEnd-Date.now()}else{autoEnd=Date.now()+autoLeft;autoNxT=setTimeout(()=>{if(state.phase==='leader'&&autoKey===k)next()},autoLeft);tk()}}}
+    return;
   }
   if(ph==='final'){
     stopFin();
@@ -592,6 +624,7 @@ const fb=S.mode==='firebase';
 $('mode').className='badge'+(fb?' on':'');$('mode').lastElementChild.textContent=fb?'Firebase 연결됨':'데모 모드';
 $('modeNote').textContent=fb?'참가자는 어떤 기기에서든 QR로 접속할 수 있어요.':'데모 모드: 이 브라우저 안에서만 연결돼요. 실제 행사 전에 config.js에 Firebase 설정값을 넣으세요. 가상 참가자와 폰 미리보기로 혼자 테스트할 수 있어요.';
 drawEditor();subscribe();
+{const sel=$('autoNx');sel.value=String(ls.get('kq-auto')??8);sel.onchange=()=>ls.set('kq-auto',sel.value)}
 {const hd=document.querySelector('header'),tb=hd.querySelector('.tabs');const b=SFX.button(hd);hd.insertBefore(b,tb)}
 }
 </script>
