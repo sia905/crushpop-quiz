@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#0b1215">
 <title>선 넘는 대화</title>
-<meta name="claude:search" content="크러쉬팝 연말 행사 테이블 토크의 참가자 휴대폰 화면입니다. 테이블 번호를 고르고, 한 단어와 고마움 메시지를 보내고, 테이블 아이디어를 입력하고, 다른 테이블 아이디어에 하트를 줍니다.">
+<meta name="claude:search" content="크러쉬팝 연말 행사 테이블 토크의 참가자 휴대폰 화면입니다. 자리를 자동으로 배정받고, 진행자를 자원하고, 한 단어를 보내고, 테이블 2027 제안을 적고, 다른 테이블 제안에 하트를 줍니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="style.css">
 <style>
@@ -84,6 +84,15 @@ button.pri,button.wide{min-height:56px;font-size:17px;width:100%}
 .fu p{color:var(--ink);font-size:17px;font-weight:800;line-height:1.45;margin:0;word-break:keep-all}
 .fu .sm{justify-self:start}
 .lnk{background:none;border:0;color:var(--mut);font-size:12px;font-weight:700;text-decoration:underline;padding:2px 0 6px;min-height:0;justify-self:start;cursor:pointer}
+.cats{display:grid;gap:8px}
+.cats button{display:flex;justify-content:space-between;align-items:center;text-align:left;background:var(--pn);border:1px solid var(--ln);color:var(--ink);border-radius:14px;padding:12px 14px;min-height:0}
+.cats button b{font-size:15px}.cats button small{font-size:12px;color:var(--mut);font-weight:700}
+.cats button[aria-pressed=true]{border-color:var(--g);background:#21d57c1f}
+.fl{display:grid;gap:6px;font-size:13px;font-weight:800;color:var(--mut)}.fl small{font-weight:700}
+.cd{display:grid;place-items:center;width:180px;height:180px;margin:10px auto;border-radius:50%;border:4px solid var(--g);background:#21d57c14}
+.cd b{font-size:72px;font-weight:900;line-height:1;color:var(--g)}
+.cd b.pop{animation:cdPop .5s cubic-bezier(.2,1.6,.3,1)}
+@keyframes cdPop{from{transform:scale(1.6);opacity:.3}}
 </style>
 </head>
 <body>
@@ -103,14 +112,16 @@ const clean=n=>String(n||'').replace(/^\(가상\)\s*/,'');
 const qs=new URLSearchParams(location.search),preview=qs.has('preview');
 let room=(qs.get('room')||'').replace(/\D/g,'').slice(0,4);
 const T=p=>`rooms/${room}/talk${p?'/'+p:''}`;
-const DEF={q1:'올해 가장 기억에 남는 하루는? 그날을 한 단어로 하면?',q2:'올해 다른 팀 덕분에 살았던 순간, 그때 무슨 일이 있었나요?',q3:'내년에 다른 팀과 선 넘어서 같이 해보고 싶은 일은?',st:60,nt:5,teams:['기획','개발','디자인','QA','콘텐츠','마케팅','경영지원'],
+const DEF={q1:'올해 가장 기억에 남는 하루는? 그날을 한 단어로 하면?',q2:'올해 다른 팀 덕분에 살았던 순간, 그때 무슨 일이 있었나요?',q3:'2027년, 회사에 딱 하나 제안한다면?',st:60,nt:5,teams:['기획','개발','디자인','QA','콘텐츠','마케팅','경영지원'],
 k1:['올해 가장 많이 한 말','가장 많이 연 툴','올해의 나를 날씨로','처음 해본 일','가장 바빴던 달','퇴근길 기분'],
 k2:['3월 웹 출시','7월 앱 출시','11월 일본 진출','12월 영어권 출시','급한 수정 부탁','입사 첫 주','같이 먹은 점심','회의 정리해 준 사람'],
-k3:['다른 팀 하루 체험','같이 점심','사내 스터디','유저 직접 만나기','해커톤','글로벌','일하는 방식 하나 바꾸기']};
+k3:['회의 줄이기','팀 섞인 점심','사내 스터디','유연근무','장비 · 툴','사내 행사','공간 · 휴게실','필립과 커피챗'],
+ig:['2027년에 제일 먼저 유명해질 것 같은 사람','무인도에 딱 한 명 데려간다면','회식 때 마지막까지 남아 있을 것 같은 사람','몰래 엄청난 취미가 있을 것 같은 사람','좀비 사태에서 끝까지 살아남을 것 같은 사람','갑자기 유튜버가 돼도 이상하지 않을 사람','오늘 이 테이블에서 제일 잘 들어준 사람','내년에 꼭 같이 일해보고 싶은 사람']};
+const CATS=[['work','일하는 방식','회의, 협업, 툴'],['culture','우리 문화','행사, 복지, 공간'],['ask','필립에게 요청','대표에게 직접 바라는 것']];
 const FU={r1:['그 하루, 누구와 함께였어요?','그날 끝나고 무슨 생각이 들었어요?','1월의 나였다면 어떤 단어를 골랐을까요?','올해 가장 의외였던 순간은?','그때로 돌아가면 다르게 해볼 것 하나는?','그 단어를 고른 진짜 이유가 따로 있나요?'],
 r2:['그때 무슨 일이 있었어요? 장면으로 말해주세요','그 팀한테 직접 고맙다고 말해본 적 있어요?','그 도움이 없었다면 어떻게 됐을까요?','반대로 우리가 그 팀을 도운 순간은?','그 팀이 모르는 우리 팀의 고생은?','그 사람 이름, 지금 불러봐도 될까요?'],
-r3w:['그걸 하면 제일 먼저 뭐가 달라질까요?','첫 한 걸음은 뭐부터 하면 될까요?','어느 팀이 같이 하면 좋을까요?','안 될 이유가 있다면 어떻게 넘을까요?','1월 첫 주에 바로 해볼 수 있는 작은 버전은?','이걸 하면 누가 제일 좋아할까요?']};
-const HOW={r1:'한 사람씩 그 하루 이야기를 먼저 하고, 마지막에 단어로 정리해요',r2:'누구 덕분이었는지, 그때 어떤 장면이었는지 이야기해요',r3w:'돌아가며 하나씩 던지고, 테이블이 하나를 골라요'};
+r3w:['지금 일하면서 제일 불편한 건 뭐예요?','그게 바뀌면 내 일주일이 어떻게 달라져요?','회사가 해줘야 할 것과 우리가 할 수 있는 건?','1월에 바로 해볼 수 있는 작은 버전은?','필립이 "좋아요" 하려면 뭐가 필요할까요?','다른 팀도 좋아할까요? 누가 제일 반길까요?']};
+const HOW={r1:'한 사람씩 그 하루 이야기를 먼저 하고, 마지막에 단어로 정리해요',r2:'누구 덕분이었는지, 그때 어떤 장면이었는지 이야기해요',r3w:'한 사람씩 바라는 걸 하나씩 말하고, 테이블이 하나를 골라 진행자가 적어요'};
 const ALL='__all';const tname=t=>t===ALL?'우리 모두':t+'팀';
 let turns={},fuI=0,overBuzz='',awards={},pid=null,me=null,cfg={...DEF},state=null,people={},roles={},myWord=null,myMsgs={},ideas={},myHearts={},raf=0,unsubs=[],mounted='',draftT=0,clapN=0,clapT=0,typing=false,msgs={},myAssign=null,pickTeam=null;
 
@@ -158,7 +169,7 @@ function start(){
 function stop(){unsubs.forEach(u=>u());unsubs=[];cancelAnimationFrame(raf);$('meName').textContent='';$('meTb').hidden=true}
 function top(){if(!me)return;$('meName').textContent=me.name;$('meTb').hidden=false;$('meTb').textContent='테이블 '+me.t}
 const myRole=()=>{const r=roles[me&&me.t]||{};return r.lead===pid?'lead':r.rec===pid?'rec':''};
-const isRec=()=>{const r=roles[me&&me.t]||{};return r.rec===pid};
+const isRec=()=>amLead();
 const leftNow=()=>{if(!state||!state.dur)return 0;if(state.paused)return state.left||0;return Math.max(0,((state.endAt||0)-S.now())/1000)};
 function timer(){const b=$('tbar');if(state&&state.dur){b.classList.add('on');const L=leftNow();$('tbi').style.width=(L/state.dur*100)+'%';b.classList.toggle('low',L<=Math.min(30,state.dur*.2))}else b.classList.remove('on');tickTurn();raf=requestAnimationFrame(timer)}
 
@@ -193,10 +204,13 @@ function render0(){
   if(ph==='lobby'){const mates=Object.values(people).filter(p=>p.t===tm);
     app.innerHTML=`<div class="v mid"><div class="rd">내 자리</div><div class="seat"><small>테이블</small><b>${tm}</b></div><h1>테이블 ${tm}에 앉아주세요</h1><p>다른 팀 사람들과 섞어 앉도록 정했어요</p><div class="chips">${mates.map(p=>`<span>${esc(clean(p.name))}${p.team?` · ${esc(p.team)}`:''}</span>`).join('')}</div><p style="font-size:12px">자리를 꼭 바꿔야 하면 진행자에게 말해주세요</p></div>`;return}
   if(ph==='rules'){
-    const R=role==='lead'?`<div class="card role"><p>테이블 ${tm}의</p><b>진행자예요</b><ul><li>폰에 말할 순서가 떠요. 한 명씩 \"다음 사람\"으로 넘겨요</li><li>한 사람이 말을 마치면 폰의 꼬리 질문을 하나 읽어줘요</li><li>1분이 넘으면 웃으면서 다음 사람에게 넘겨요</li>${isRec()?'<li>라운드 3 아이디어도 이 폰으로 입력해요</li>':''}</ul></div>`
-      :role==='rec'?`<div class="card role"><p>테이블 ${tm}의</p><b>기록자예요</b><ul><li>라운드 3에서 테이블이 고른 아이디어를 폰으로 입력해요</li><li>입력하는 글자가 큰 화면에 바로 보여요</li></ul></div>`
-      :`<div class="card"><p>이번엔 편하게 이야기만 하면 돼요</p></div>`;
-    app.innerHTML=`<div class="v"><div class="rd">시작 전에</div><h1>세 가지만 지켜요</h1><ul class="rules"><li>한 사람 1분, 폰에 뜨는 순서대로</li><li>형용사보다 장면으로 말하기</li><li>떠오르지 않으면 패스</li><li>다른 사람 답에 점수 매기지 않기</li></ul>${R}</div>`;return}
+    const ld=(roles[tm]||{}).lead,lp=ld&&people[ld],mine=ld===pid;
+    const R=mine?`<div class="card role"><p>테이블 ${tm}의</p><b>진행자예요 🙌</b><ul><li>폰에 뜨는 순서대로 "다음 사람"을 눌러 넘겨요</li><li>말이 끝나면 폰의 꼬리 질문을 하나 읽어줘요</li><li>라운드 2에서 테이블이 고른 제안을 이 폰으로 적어요</li></ul><button class="ghost sm" id="quit">진행자 그만두기</button></div>`
+      :lp?`<div class="card"><p>우리 테이블 진행자</p><b style="font-size:22px">${esc(clean(lp.name))}님</b><p style="margin-top:6px">편하게 이야기만 하면 돼요</p></div>`
+      :`<div class="card role" style="text-align:center"><p>테이블 ${tm}에 아직 진행자가 없어요</p><b style="font-size:20px">순서만 넘겨주면 되는 쉬운 역할이에요</b><button class="pri wide" id="vol" style="margin-top:12px">🙋 내가 진행자 할게요</button></div>`;
+    app.innerHTML=`<div class="v"><div class="rd">시작 전에</div><h1>테이블마다 진행자 한 명</h1><ul class="rules"><li>한 사람 1분, 폰에 뜨는 순서대로</li><li>형용사보다 장면으로 말하기</li><li>떠오르지 않으면 패스</li></ul>${R}</div>`;
+    if($('vol'))$('vol').onclick=async()=>{$('vol').disabled=true;const cur=await S.get(T('roles/'+tm));if(cur&&cur.lead&&people[cur.lead]&&cur.lead!==pid){roles[tm]=cur;mounted='';render();return}await S.set(T('roles/'+tm),{lead:pid,at:S.TS});try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}};
+    if($('quit'))$('quit').onclick=()=>S.remove(T('roles/'+tm));return}
   if(ph==='r1'){
     const w=myWord&&myWord.w;
     if(w&&!state._edit){app.innerHTML=`<div class="v mid"><div class="rd">라운드 1</div>${TB}<p>내가 보낸 단어</p><div class="big" style="font-size:${Math.min(44,Math.floor(300/[...w].length))}px">${esc(w)}</div><p>화면에서 찾아보세요. 테이블에서 왜 이 단어인지 이야기해요.</p><button class="ghost sm" id="ed">단어 바꾸기</button></div>`;$('ed').onclick=()=>{myWord=null;mounted='';render()};return}
@@ -225,23 +239,26 @@ function render0(){
   if(ph==='r3w'){
     const i=ideas[tm]||{};
     if(isRec()){
-      app.innerHTML=`<div class="v"><div class="rd">라운드 3 · 기록자</div>${TB}<h1>${esc(cfg.q3)}</h1><p>테이블이 고른 아이디어를 적어주세요. 적는 대로 큰 화면에 보여요.</p>
-        <textarea id="it" maxlength="60" placeholder="예: 분기마다 다른 팀 일 하루 체험하기">${esc(i.text||'')}</textarea><div class="cnt" id="ic">${(i.text||'').length} / 60</div>
+      app.innerHTML=`<div class="v"><div class="rd">라운드 2 · 진행자</div>${TB}<h1>${esc(cfg.q3)}</h1><p>테이블이 고른 제안을 적어주세요. 적는 대로 큰 화면에 보여요.</p>
+        <div class="cats" role="radiogroup" aria-label="제안 종류">${CATS.map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${i.cat===c[0]}"><b>${c[1]}</b><small>${c[2]}</small></button>`).join('')}</div>
+        <label class="fl">제안 한 줄<textarea id="it" maxlength="50" rows="2" placeholder="예: 매주 수요일은 회의 없는 날로">${esc(i.text||'')}</textarea></label><div class="cnt" id="ic">${(i.text||'').length} / 50</div>
+        <label class="fl">왜 필요해요? <small>(선택)</small><input id="iw" maxlength="40" placeholder="예: 집중해서 일할 시간이 부족해요" value="${esc(i.why||'')}"></label>
         <button class="pri" id="if">${i.final?'다시 확정하기':'확정하기'}</button><p class="ok" id="io">${i.final?'확정했어요. 고치면 다시 확정해 주세요':''}</p>${dice()}</div>`;bindDice(cfg.k3);
-      $('it').onfocus=()=>typing=true;$('it').onblur=()=>typing=false;
-      $('it').oninput=()=>{const v=$('it').value;$('ic').textContent=v.length+' / 60';$('io').textContent='';clearTimeout(draftT);draftT=setTimeout(()=>S.set(T('ideas/'+tm),{text:v,final:false,by:pid,at:S.TS}),350)};
-      $('if').onclick=async()=>{const v=$('it').value.trim();if(!v)return;clearTimeout(draftT);await S.set(T('ideas/'+tm),{text:v,final:true,by:pid,at:S.TS});$('io').textContent='확정했어요. 큰 화면에 표시됐어요'};return}
-    const rec=people[(roles[tm]||{}).rec];
-    app.innerHTML=`<div class="v"><div class="rd">라운드 3</div>${TB}<h1>${esc(cfg.q3)}</h1><p class="how">${HOW.r3w}</p><p>테이블에서 하나를 골라주세요. ${rec?esc(clean(rec.name))+'님이':'기록자가'} 입력해요.</p>
-      <div class="card"><p style="font-size:12px;font-weight:700;margin-bottom:6px">우리 테이블 아이디어</p><div class="live" id="lv"></div></div>
-      <button class="pri wide" id="take">✏️ 내가 입력할게요</button><p style="font-size:12px;text-align:center;margin-top:-4px">누르면 이 폰이 우리 테이블 기록자가 돼요</p>${dice()}</div>`;bindDice(cfg.k3);
-    softIdeas();$('take').onclick=async()=>{$('take').disabled=true;await S.update(T('roles/'+tm),{rec:pid});mounted='';render()};return}
+      let cat=i.cat||'';
+      const save=fin=>S.set(T('ideas/'+tm),{text:$('it').value,why:$('iw').value,cat,final:!!fin,by:pid,at:S.TS});
+      app.querySelectorAll('.cats button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;app.querySelectorAll('.cats button').forEach(x=>x.setAttribute('aria-pressed',x===b));save(false)});
+      ['it','iw'].forEach(id=>{$(id).onfocus=()=>typing=true;$(id).onblur=()=>typing=false;$(id).oninput=()=>{$('ic').textContent=$('it').value.length+' / 50';$('io').textContent='';clearTimeout(draftT);draftT=setTimeout(()=>save(false),350)}});
+      $('if').onclick=async()=>{if(!$('it').value.trim())return;clearTimeout(draftT);await save(true);$('io').textContent='확정했어요. 큰 화면에 표시됐어요'};return}
+    const lp=people[(roles[tm]||{}).lead];
+    app.innerHTML=`<div class="v"><div class="rd">라운드 2 · 2027 제안</div>${TB}<h1>${esc(cfg.q3)}</h1><p class="how">${HOW.r3w}</p><p>${lp?esc(clean(lp.name))+'님이':'진행자가'} 적어요.</p>
+      <div class="card"><p style="font-size:12px;font-weight:700;margin-bottom:6px">우리 테이블 제안</p><div class="live" id="lv"></div></div>${dice()}</div>`;bindDice(cfg.k3);
+    softIdeas();return}
   if(ph==='r3v'){
     const used=Object.values(myHearts).reduce((a,b)=>a+(+b||0),0),left=3-used;
     const ts=Array.from({length:cfg.nt},(_,k)=>k+1);
-    app.innerHTML=`<div class="v"><div class="rd">라운드 3 · 하트 투표</div><h1>마음에 드는 아이디어에 하트를 주세요</h1>
+    app.innerHTML=`<div class="v"><div class="rd">라운드 2 · 하트 투표</div><h1>공감 가는 제안에 하트를 주세요</h1>
       <div class="hearts" aria-label="남은 하트 ${left}개">${[0,1,2].map(k=>`<i class="${k<used?'used':''}">♥</i>`).join('')}</div>
-      <div class="vote">${ts.map(t=>{const i=ideas[t]||{},mine=t===me.t,n=+myHearts[t]||0;return`<button data-t="${t}" class="${n?'has':''} ${mine?'mine':''}" ${mine||!i.text?'disabled':''}><small>테이블 ${t}${mine?' · 우리 테이블':''}</small><span>${esc(i.text||'아이디어 없음')}</span><b>${n?'♥'.repeat(n):''}</b></button>`}).join('')}</div>
+      <div class="vote">${ts.map(t=>{const i=ideas[t]||{},mine=t===me.t,n=+myHearts[t]||0;return`<button data-t="${t}" class="${n?'has':''} ${mine?'mine':''}" ${mine||!i.text?'disabled':''}><small>테이블 ${t}${mine?' · 우리 테이블':''}</small><span>${esc(i.text||'제안 없음')}</span><b>${n?'♥'.repeat(n):''}</b></button>`}).join('')}</div>
       <button class="ghost wide" id="rs" ${used?'':'disabled'}>하트 다시 고르기</button></div>`;
     app.querySelectorAll('.vote button').forEach(b=>b.onclick=()=>{if(left<=0)return;const t=b.dataset.t,o={...myHearts};o[t]=(+o[t]||0)+1;try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}S.set(T('hearts/'+pid),o)});
     $('rs').onclick=()=>S.remove(T('hearts/'+pid));return}
@@ -254,11 +271,14 @@ function render0(){
       :`<div class="rd">2026 팀 어워즈 · ${ti} / ${N}</div><h1>${esc(tn)}팀</h1>${aw?`<div class="awP">🏆 ${esc(aw.title)}</div>`:''}<p>${mine?'우리 팀 차례예요! 대표 한 분이 수상 소감 한마디 해주세요':'축하의 박수를 보내주세요'}</p>`;
     app.innerHTML=`<div class="v mid">${head}<button class="clapBtn" id="cb" aria-label="박수 보내기">👏</button><p class="clapN">누를 때마다 큰 화면에 박수가 떠요 · 내가 보낸 박수 <b id="cn">${clapN}</b></p></div>`;
     $('cb').onclick=()=>{clapN++;$('cn').textContent=clapN;try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}if(!clapT)clapT=setTimeout(()=>{clapT=0;S.set(T('claps/'+pid),clapN)},250)};return}
-  if(ph==='end'){app.innerHTML=`<div class="v mid"><div class="big">고마워요</div><p>보낸 고마움은 행사가 끝나고 각 팀에 전해드릴게요</p></div>`;return}
+  if(ph==='img'){const L=cfg.ig||[],ti=Math.min(state.ti||0,L.length-1);
+    app.innerHTML=`<div class="v mid"><div class="rd">이미지 게임 · ${ti+1} / ${L.length}</div><h1 style="font-size:26px">${esc(L[ti]||'')}</h1><div class="cd" id="igc"><b id="igN">…</b></div><p>셋을 세면 우리 테이블에서 가장 어울리는 사람을 동시에 가리켜요 👉</p></div>`;
+    const at=state.at||0;let lastT='';const loop=()=>{const e=$('igN');if(!e||state.ph!=='img')return;const s=(S.now()-at)/1000;const t=s<2?'준비':s<5?String(3-Math.floor(s-2)):'👉';if(t!==lastT){lastT=t;e.textContent=t;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');if(t==='👉')try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(x){}}if(s<6)raf=requestAnimationFrame(loop)};loop();return}
+  if(ph==='end'){app.innerHTML=`<div class="v mid"><div class="big">고마워요</div><p>오늘 나눈 이야기와 제안은 필립에게 전해드릴게요</p></div>`;return}
 }
 function softIdeas(){
   if(!state||!me)return;
-  if(state.ph==='r3w'){const lv=$('lv');if(lv){const i=ideas[me.t]||{};lv.classList.toggle('wait',!i.text);lv.textContent=i.text||'아직 입력 전이에요';if(i.final)lv.insertAdjacentHTML('beforeend','<p class="ok" style="font-size:13px;margin-top:8px">확정했어요</p>')}}
+  if(state.ph==='r3w'){const lv=$('lv');if(lv){const i=ideas[me.t]||{};lv.classList.toggle('wait',!i.text);lv.textContent=i.text||'아직 입력 전이에요';if(i.why)lv.insertAdjacentHTML('beforeend',`<small style="display:block;margin-top:6px;color:var(--mut)">왜: ${esc(i.why)}</small>`);if(i.final)lv.insertAdjacentHTML('beforeend','<p class="ok" style="font-size:13px;margin-top:8px">확정했어요</p>')}}
   if(state.ph==='r3v'&&!document.querySelector('.vote button:active')){mounted='';render()}
 }
 
