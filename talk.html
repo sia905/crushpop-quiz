@@ -189,7 +189,7 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .awWhy{margin-top:clamp(10px,1.6vh,18px);font-size:clamp(16px,1.35vw,22px);font-weight:700;color:#c9d3d1;opacity:0}
 .aw.on .awWhy{animation:fadeUp .6s .5s both}
 .aw.on .seal .core{fill:#21d57c1a}
-.awQuotes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;border-top:1px solid var(--ln);padding-top:clamp(14px,2.2vh,26px)}
+.awQuotes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0}
 .awQuotes figure{margin:0;padding:0 clamp(16px,2vw,32px);opacity:0}
 .awQuotes figure+figure{border-left:1px solid var(--ln)}
 .aw.on .awQuotes figure{animation:fadeUp .6s both}
@@ -225,6 +225,14 @@ body.ui .awNav,body.adm .awNav{opacity:1}
 .amap .mid2{fill:var(--mut);font-weight:800;font-size:20px;text-anchor:middle}
 @keyframes draw{to{stroke-dashoffset:0}}
 .amap.fin .mapBg{position:absolute;inset:4% 3% 16%;opacity:.3}
+.amap .seat{stroke:#ffffff;stroke-opacity:.18;stroke-width:1.4;stroke-dasharray:4 7;opacity:0;animation:fadeIn .6s forwards}
+.amap.fin .seat{animation:none;opacity:1}
+.legend{display:flex;justify-content:center;gap:28px;font-size:clamp(13px,1vw,15px);font-weight:700;color:var(--mut)}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend i{display:inline-block;width:28px;height:0;border-top:2px solid var(--g)}
+.legend i.ls{border-top:2px dashed #ffffff55}
+.awQ{display:grid;gap:clamp(10px,1.4vh,16px);border-top:1px solid var(--ln);padding-top:clamp(12px,1.8vh,22px)}
+.awQh{font-size:clamp(13px,1vw,15px);font-weight:800;color:var(--mut);padding:0 clamp(16px,2vw,32px)}
 .amap.fin .edge{animation:none;stroke-dashoffset:0;opacity:.8}
 .amap.fin .node{animation:none;opacity:1}
 .amap.fin .node rect{stroke:var(--g)}
@@ -241,6 +249,8 @@ body.ui .awNav,body.adm .awNav{opacity:1}
   .awIn{padding:8px 0 16px;grid-template-rows:auto auto auto}
   .awName{font-size:clamp(36px,11vw,60px);white-space:normal}
   .awQuotes{grid-auto-flow:row;gap:16px}
+  .awQh{padding:0}
+  .legend{flex-direction:column;align-items:center;gap:6px}
   .awQuotes figure{padding:0}.awQuotes figure+figure{border-left:0;border-top:1px solid var(--ln);padding-top:16px}
   .awMeta{top:0;right:0}
   .amap svg.map{height:300px}
@@ -559,21 +569,25 @@ function computeAwards(){
     const from=[...new Set(R.map(m=>m.staff?null:pT(m.pid)).filter(x=>x&&x!==t))];
     const tabs=[...new Set(plist().filter(p=>p.team===t).map(p=>p.t))].sort((a,b)=>a-b);
     const idea=tabs.map(n=>ideas[n]&&ideas[n].text?{t:n,text:ideas[n].text}:null).filter(Boolean).slice(0,2);
-    out[t]={title,why,ms,from,words:tw,idea,ti:ti+1};
+    const mates=[...new Set(plist().filter(p=>tabs.includes(p.t)&&p.team&&p.team!==t).map(p=>p.team))];
+    out[t]={title,why,ms,from,words:tw,idea,mates,ti:ti+1};
   });
   return out;
 }
+function seatEdges(){const by={};plist().forEach(p=>{if(!p.team||!p.t)return;(by[p.t]=by[p.t]||new Set()).add(p.team)});const set=new Map();Object.values(by).forEach(ts=>{const a=[...ts];for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const k=[a[i],a[j]].sort().join('|');if(!set.has(k))set.set(k,[a[i],a[j]])}});return [...set.values()]}
+function linesN(){const k=new Set();[...edgesOf(),...seatEdges()].forEach(([a,b])=>k.add([a,b].sort().join('|')));return k.size}
 function edgesOf(){const pT=id=>(people[id]||{}).team,set=new Map();msgList().forEach(m=>{const a=m.staff?null:pT(m.pid),b=m.team;if(!a||!b||b===ALL||a===b)return;const k=a+'>'+b;if(!set.has(k))set.set(k,[a,b])});return [...set.values()]}
 function sealSVG(id){return `<svg viewBox="0 0 200 200"><defs><path id="${id}" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0"/></defs><circle class="ringO" cx="100" cy="100" r="96"/><g class="rot"><text><textPath href="#${id}" startOffset="0">2026 CRUSHPOP TEAM AWARDS · 2026 CRUSHPOP TEAM AWARDS ·</textPath></text></g><circle class="core" cx="100" cy="100" r="66"/></svg>`}
 function mapSVG(fin,midN){
   const T2=cfg.teams,n=T2.length,W=1000,H=560,cx=W/2,cy=H/2,rx=410,ry=215,P={};
   T2.forEach((t,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;P[t]=[cx+rx*Math.cos(a),cy+ry*Math.sin(a)]});
   const E=edgesOf();let paths='';
+  seatEdges().forEach(([a,b],i)=>{if(!P[a]||!P[b])return;const[x1,y1]=P[a],[x2,y2]=P[b];paths+=`<line class="seat" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" style="animation-delay:${fin?0:(.2+i*.04).toFixed(2)}s"/>`});
   E.forEach(([a,b],i)=>{if(!P[a]||!P[b])return;const[x1,y1]=P[a],[x2,y2]=P[b];const mx=(x1+x2)/2,my=(y1+y2)/2,qx=mx+(cx-mx)*.55,qy=my+(cy-my)*.55;const d=`M${x1.toFixed(1)},${y1.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`;const len=Math.hypot(x2-x1,y2-y1)*1.2+40,dl=fin?0:(.6+i*Math.min(.32,6/Math.max(1,E.length)));
     paths+=`<path class="edge" d="${d}" style="--len:${len.toFixed(0)};animation-delay:${dl.toFixed(2)}s"/>`+(fin?'':`<circle class="dot" r="4.5" opacity="0"><animate attributeName="opacity" values="0;1;1;0" dur="1.2s" begin="${dl.toFixed(2)}s" fill="freeze"/><animateMotion dur="1.2s" begin="${dl.toFixed(2)}s" fill="freeze" path="${d}"/></circle>`)});
   const nodes=T2.map((t,i)=>{const w=Math.max(96,[...t].length*26+44);return `<g class="node" style="animation-delay:${(i*.07).toFixed(2)}s"><rect x="${(P[t][0]-w/2).toFixed(1)}" y="${(P[t][1]-28).toFixed(1)}" width="${w}" height="56" rx="28"/><text x="${P[t][0].toFixed(1)}" y="${P[t][1].toFixed(1)}">${esc(t)}</text></g>`}).join('');
-  const mid=fin?'':`<text class="mid1" id="mN" x="${cx}" y="${cy-6}">0</text><text class="mid2" x="${cx}" y="${cy+48}">개의 고마움이 오갔어요</text>`;
-  return {svg:`<svg class="map" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${paths}${nodes}${mid}</svg>`,count:E.length};
+  const mid=fin?'':`<text class="mid1" id="mN" x="${cx}" y="${cy-6}">0</text><text class="mid2" x="${cx}" y="${cy+48}">개의 선을 넘었어요</text>`;
+  return {lines:linesN(),svg:`<svg class="map" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${paths}${nodes}${mid}</svg>`,count:E.length};
 }
 function countUp(el,to,ms=1400){if(!el)return;const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/ms);el.textContent=Math.round(to*(1-Math.pow(1-k,3))).toLocaleString();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 let awTimers=[];
@@ -585,20 +599,20 @@ function mountAwards(){
   const msgsN=msgList().length;
   if(kind==='map'){
     const m=mapSVG(false);
-    stage.innerHTML=`<div class="amap"><div class="awIn"><h1><small>2026 팀 어워즈</small>올해, 우리 사이를 오간 고마움</h1><div>${m.svg}</div><div></div></div>${nav}</div>`;
-    countUp($('mN'),msgsN,2600);
+    stage.innerHTML=`<div class="amap"><div class="awIn"><h1><small>2026 팀 어워즈 · 선 넘는 대화 결산</small>오늘, 우리가 넘은 선</h1><div>${m.svg}</div><div class="legend"><span><i class="lg"></i>라운드 2에서 고마움을 보낸 선</span><span><i class="ls"></i>오늘 같은 테이블에서 대화한 선</span></div></div>${nav}</div>`;
+    countUp($('mN'),m.lines,2600);
     for(let k=0;k<Math.min(m.count,10);k++)awTimers.push(setTimeout(()=>SND.soft(),600+k*Math.min(320,6000/Math.max(1,m.count))));
   }else if(kind==='team'){
-    const t=cfg.teams[ti-1],a=A[t]||{title:'',why:'',ms:[],from:[],words:[],idea:[]};
+    const t=cfg.teams[ti-1],a={ms:[],from:[],words:[],idea:[],mates:[],...(A[t]||{title:'',why:''})};
     const quotes=a.ms.length?a.ms.map((m,i)=>`<figure style="animation-delay:${(.8+i*.22).toFixed(2)}s"><blockquote>${esc(m.m)}</blockquote><figcaption>${esc(m.from)}에서</figcaption></figure>`).join('')
       :`<figure style="animation-delay:.8s"><blockquote>말로 다 못한 고마움은 지금 박수로 전해주세요</blockquote><figcaption>모두에게서</figcaption></figure>`;
-    const foot=[a.words.length?`<span><i>올해의 단어</i><b>${a.words.slice(0,5).map(esc).join(' · ')}</b></span>`:'',a.idea.length?`<span><i>2027 아이디어</i><b>${esc(a.idea[0].text)}</b></span>`:'',a.from.length?`<span><i>고마움을 보낸 팀</i><b>${a.from.map(f=>esc(f)).join(' · ')}</b></span>`:''].join('');
+    const foot=[a.words.length?`<span><i>라운드 1 · 올해의 한 단어</i><b>${a.words.slice(0,5).map(esc).join(' · ')}</b></span>`:'',a.idea.length?`<span><i>라운드 3 · 함께 해보고 싶은 일</i><b>${esc(a.idea[0].text)}</b></span>`:'',a.mates.length?`<span><i>오늘 선을 넘어 대화한 팀</i><b>${a.mates.map(f=>esc(f)).join(' · ')}</b></span>`:''].join('');
     stage.innerHTML=`<div class="aw" id="awc"><div class="awMeta"><span>${ti} / ${N}</span>${ringSVG()}</div><div class="awIn">
       <div class="awHero"><div class="seal">${sealSVG('sp'+ti)}<b>${esc(t)}<small>팀</small></b></div>
         <div class="awFor">${esc(tname(t))}에게 드리는 상</div>
         <div class="awName" id="awn"><span class="drum">두구두구두구</span></div>
         <div class="awWhy">${esc(a.why)}</div></div>
-      <div class="awQuotes">${quotes}</div>
+      <div class="awQ"><div class="awQh">라운드 2 · ${a.from.length?esc(a.from.map(f=>tname(f)).join(', '))+'이 보낸 고마움':'다른 팀이 보낸 고마움'}</div><div class="awQuotes">${quotes}</div></div>
       <div class="awFoot">${foot}</div></div>${nav}</div>`;
     SND.drumroll(1.4);
     awTimers.push(setTimeout(()=>{const c=$('awc'),nm=$('awn');if(!c||!nm)return;
@@ -608,11 +622,11 @@ function mountAwards(){
   }else{
     const m=mapSVG(true),wN=Object.keys(words||{}).length,idN=Object.values(ideas||{}).filter(x=>x&&x.text).length,hN=Object.values(hearts||{}).reduce((s,o)=>s+Object.values(o||{}).reduce((a,b)=>a+(+b||0),0),0);
     stage.innerHTML=`<div class="amap fin aw" id="awc"><div class="mapBg">${m.svg}</div><div class="awIn" style="grid-template-rows:minmax(0,1fr) auto">
-      <div class="finC"><div class="awFor">2026, 함께한 모두에게</div><div class="awName" id="awn"><span class="drum">두구두구두구</span></div></div>
-      <div class="stats"><div><b id="f1">0</b><span>명이 함께했고</span></div><div><b id="f2">0</b><span>개의 고마움</span></div><div><b id="f3">0</b><span>개의 단어</span></div><div><b id="f4">0</b><span>개의 아이디어</span></div><div><b id="f5">0</b><span>개의 하트</span></div></div></div>${nav}</div>`;
+      <div class="finC"><div class="awFor">오늘 선을 넘어 대화한 모두에게</div><div class="awName" id="awn"><span class="drum">두구두구두구</span></div></div>
+      <div class="stats"><div><b id="f1">0</b><span>명이 함께했고</span></div><div><b id="f2">0</b><span>개의 고마움</span></div><div><b id="f3">0</b><span>개의 선을 넘었고</span></div><div><b id="f4">0</b><span>개의 아이디어</span></div><div><b id="f5">0</b><span>개의 하트</span></div></div></div>${nav}</div>`;
     SND.drumroll(1.2);
     awTimers.push(setTimeout(()=>{const nm=$('awn');if(nm)nm.innerHTML=[...'우리 모두 상'].map((ch,i)=>`<span class="ch" style="animation-delay:${(i*.06).toFixed(2)}s">${ch===' '?'&nbsp;':esc(ch)}</span>`).join('');
-      $('awc')&&$('awc').classList.add('on');SND.cymbal();SND.fanfare();countUp($('f1'),plist().length);countUp($('f2'),msgsN);countUp($('f3'),wN);countUp($('f4'),idN);countUp($('f5'),hN);
+      $('awc')&&$('awc').classList.add('on');SND.cymbal();SND.fanfare();countUp($('f1'),plist().length);countUp($('f2'),msgsN);countUp($('f3'),m.lines);countUp($('f4'),idN);countUp($('f5'),hN);
       if(cfx){const w=stage.clientWidth,h=stage.clientHeight;[.2,.5,.8].forEach((x,k)=>awTimers.push(setTimeout(()=>cfx&&cfx.burst(w*x,h*.3,['#ffd34d','#21d57c','#4d8dff','#ff5a5f','#ffffff'],150,2),k*250)))}},1250));
   }
   stage.firstElementChild.insertAdjacentHTML('beforeend','<canvas class="cf" id="cf"></canvas>');cfx=confetti($('cf'));
