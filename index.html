@@ -72,6 +72,11 @@ body{min-height:100dvh;display:flex;flex-direction:column}
 .grid button{min-height:84px}
 }
 .qimgP{display:flex;justify-content:center;margin:4px 0 12px}.qimgP img{max-width:100%;max-height:26vh;border-radius:14px;object-fit:contain;background:var(--pn)}
+.cd{display:grid;place-items:center;width:200px;height:200px;margin:14px auto;border-radius:50%;border:4px solid var(--g);background:#21d57c14}
+.cd small{font-size:14px;font-weight:800;color:var(--mut);margin-bottom:-28px}
+.cd b{font-size:96px;font-weight:900;line-height:1;color:var(--g)}
+.cd b.pop{animation:cdPop .5s cubic-bezier(.2,1.6,.3,1)}
+@keyframes cdPop{from{transform:scale(1.6);opacity:.3}}
 </style>
 </head>
 <body>
@@ -91,7 +96,7 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 const qs=new URLSearchParams(location.search),preview=qs.has('preview');
 let qimgCache=null;
 let room=(qs.get('room')||'').replace(/\D/g,'').slice(0,4);
-let pid=null,me=null,state=null,players={},answered={},unsubs=[],raf=0,ansCount=0,ansUnsub=null,ansQi=-1;
+let nextInfo=null,pid=null,me=null,state=null,players={},answered={},unsubs=[],raf=0,ansCount=0,ansUnsub=null,ansQi=-1;
 
 function joinView(msg){
   app.innerHTML=`<div class="center"><h1>크러쉬팝 퀴즈쇼</h1><p>방 코드와 이름을 입력하고 들어오세요</p>
@@ -116,7 +121,8 @@ function start(){
   unsubs.forEach(u=>u());
   unsubs=[
     S.on(`rooms/${room}/players`,v=>{players=v||{};const was=me;me=players[pid]||null;if(was&&!me){stop();joinView('진행자가 내보냈어요. 다시 입장할 수 있어요');return}topbar();if(state&&(state.phase!=='question'||!was))render()}),
-    S.on(`rooms/${room}/state`,v=>{state=v;render()})
+    S.on(`rooms/${room}/state`,v=>{state=v;render()}),
+    S.on(`rooms/${room}/next`,v=>{nextInfo=v||null})
   ];
 }
 function stop(){unsubs.forEach(u=>u());unsubs=[];ansUnsub&&ansUnsub();ansUnsub=null;ansQi=-1;cancelAnimationFrame(raf);$('meName').textContent='';$('meScore').textContent=''}
@@ -164,16 +170,20 @@ function render(){
     const l=me.last&&me.last.qi===state.qi?me.last:{ok:false,pts:0,a:-1},q=state.q;
     app.innerHTML=`<div class="center"><div class="res ${l.ok?'ok':'no'}">${l.ok?'O':'X'}</div><h1>${l.ok?'정답!':l.a<0?'시간 초과!':'아쉬워요'}</h1>
     <div class="pts" style="color:${l.ok?'var(--g)':'var(--mut)'}" data-to="${l.pts||0}" data-pre="+">+0</div>${l.a>=0&&l.sec>=0?`<p class="sec">${l.sec}초 만에 선택</p>`:''}
-    <p>정답은 ${SH[state.correct]} ${esc(q.o[state.correct])}</p><div class="rank">지금 <b>${myRank()}</b>위 / ${total()}명</div></div>`;countUp(app);return;
+    <p>정답은 ${SH[state.correct]} ${esc(q.o[state.correct])}</p><div class="rank">내 점수 <b>${(me.score||0).toLocaleString()}</b>점</div></div>`;countUp(app);return;
   }
   if(ph==='leader'){
-    const r=ranked(),k=myRank();
-    app.innerHTML=`<div class="center"><p>현재 내 순위</p><div class="pts" style="color:var(--g)">${k}위</div><p>${(me.score||0).toLocaleString()}점</p>
-    <div class="mini">${r.slice(0,5).map((p,i)=>`<div class="${p.id===pid?'me':''}"><span class="k">${i+1}</span><span class="n">${esc(p.name)}</span>${tot(p)}${rnd(p)}</div>`).join('')}</div></div>`;countUp(app);return;
+    const last=state.qi+1>=(state.total||0);
+    app.innerHTML=`<div class="center"><p>큰 화면에서 순위를 확인하세요</p><div class="cd" id="cd" aria-live="polite"><small>${last?'곧 최종 결과가 나와요':'다음 문제까지'}</small><b id="cdN">${last?'🏁':'…'}</b></div><div class="rank">내 점수 <b>${(me.score||0).toLocaleString()}</b>점</div></div>`;
+    if(!last){let lastN='';const loop=()=>{const e=$('cdN');if(!e||state.phase!=='leader')return;const n=nextInfo&&nextInfo.qi===state.qi&&nextInfo.at?Math.ceil((nextInfo.at-S.now())/1000):null;
+      const t=n===null?'…':n>3?'곧':String(Math.max(1,n));if(t!==lastN){lastN=t;e.textContent=t;e.classList.remove('pop');void e.offsetWidth;if(/\d/.test(t)){e.classList.add('pop');try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}}}
+      raf=requestAnimationFrame(loop)};loop()}
+    return;
   }
   if(ph==='final'){
     const k=myRank();
-    app.innerHTML=`<div class="center"><p>최종 순위</p><div class="pts" style="font-size:64px;color:${k<=3?'var(--g)':'var(--ink)'}">${k}위</div><h1>${k===1?'우승을 축하해요!':k<=3?'상금 획득!':'수고했어요!'}</h1><p>${(me.score||0).toLocaleString()}점 · ${total()}명 중</p></div>`;return;
+    app.innerHTML=k<=3?`<div class="center"><p>최종 순위</p><div class="pts" style="font-size:64px;color:var(--g)">${k}위</div><h1>${k===1?'우승을 축하해요!':'상금 획득!'}</h1><p>${(me.score||0).toLocaleString()}점</p></div>`
+      :`<div class="center"><p>게임 끝!</p><h1>수고했어요!</h1><p>최종 점수 ${(me.score||0).toLocaleString()}점</p><p>큰 화면에서 우승자를 확인하세요</p></div>`;return;
   }
 }
 
