@@ -304,7 +304,7 @@ body:not(.edit):not(.ui) .autobar button{opacity:0;pointer-events:none}
       </div>
       <div class="card tools">
         <h3>순위 화면 자동 넘김</h3>
-        <p class="note">순위가 나온 뒤 아무도 누르지 않으면 정해진 시간 뒤 다음 문제로 넘어가요. 마지막 문제 뒤 최종 결과는 직접 눌러야 나와요.</p>
+        <p class="note">순위가 나온 뒤 아무도 누르지 않으면 정해진 시간 뒤 다음 문제로 넘어가요. 마지막 문제는 순위 없이, 정답 공개 뒤 "시상식 시작"을 누르면 바로 시상 화면으로 가요.</p>
         <select id="autoNx" aria-label="자동 넘김 시간"><option value="0">자동 넘김 끄기</option><option value="4">4초 뒤 (순위가 다 나오고 2초)</option><option value="5">5초 뒤</option><option value="8">8초 뒤</option><option value="10">10초 뒤</option><option value="15">15초 뒤</option></select>
       </div>
     </div>
@@ -488,10 +488,10 @@ async function reveal(){
   try{await S.update(R('players'),up)}catch(e){console.error(e)}
   try{await S.update(R('state'),{phase:'reveal',correct:q.c,dist})}catch(e){console.error(e)}
   revealing=false;
-  clearTimeout(autoLb);autoLb=setTimeout(()=>{if(state.phase==='reveal'&&state.qi===i)leader()},4000);
+  clearTimeout(autoLb);autoLb=setTimeout(()=>{if(state.phase==='reveal'&&state.qi===i&&i+1<bank.length)leader()},4000);
 }
 const topN=n=>ranked().slice(0,n).map(p=>{const l=p.last||{};return{name:p.name,score:p.score||0,qi:l.qi??-1,ok:!!l.ok,pts:l.pts||0,sec:l.sec??-1}});
-const leader=()=>{clearTimeout(autoLb);return S.update(R('state'),{phase:'leader',top:topN(5)})};
+const leader=()=>{clearTimeout(autoLb);if(state.qi+1>=bank.length)return next();return S.update(R('state'),{phase:'leader',top:topN(5)})};
 const next=()=>state.qi+1<bank.length?startQ(state.qi+1):S.set(R('state'),{phase:'final',total:bank.length,top:topN(10)});
 
 /* ---------- 다음 동작 (키보드·리모컨 공용) ---------- */
@@ -551,7 +551,7 @@ function render(){
       <div class="qtext">${esc(q.text)}</div>${q.img?`<div class="qimg"><img id="qimgEl" alt="문제 이미지" src="${(bank[state.qi]&&bank[state.qi].img)||''}"></div>`:''}
       <div class="opts">${q.o.map((o,j)=>`<div class="opt opt${j} ${rv?(j===state.correct?'win':'dim'):''}"><span class="shape">${SH[j]}</span><span>${esc(o)}</span>${rv?`<span class="cnt">${d[j]}</span><span class="fill" style="width:${d[j]/mx*100}%"></span>`:''}</div>`).join('')}</div>
       ${rv?'':`<div class="prog"><span id="cnt"></span><span class="bar"><i id="cntBar"></i></span></div>`}
-      <div class="ctr">${rv?`<button class="pri" id="toLeader">순위 보기</button>`:`<button id="force">정답 바로 공개</button>`}</div>`;
+      <div class="ctr">${rv?`<button class="pri" id="toLeader">${state.qi+1<bank.length?'순위 보기':'🏆 시상식 시작'}</button>`:`<button id="force">정답 바로 공개</button>`}</div>`;
     stage.classList.toggle('hasimg',!!q.img);if(q.img&&!(bank[state.qi]&&bank[state.qi].img))S.get(R('qimg')).then(v=>{const e=$('qimgEl');if(e&&v&&v.qi===state.qi)e.src=v.src});
     if(rv)$('toLeader').onclick=leader;else{$('force').onclick=reveal;drawCount();cancelAnimationFrame(raf);tick()}
     return;
