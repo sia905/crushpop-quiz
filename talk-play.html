@@ -187,13 +187,11 @@ function drawTurn(){const box=$('turn');if(!box||!me||!state)return;const ph=sta
   box.innerHTML=`<div class="turn lead"><div class="th"><small>진행자 카드${c.on?` · ${c.i+1} / ${c.o.length}${c.lap?` · ${c.lap+1}바퀴`:''}`:''}</small><em id="tt"></em></div>
     <b class="who">${c.on?(c.sp.id===pid?'내 차례예요':nm(c.sp)+'님 차례'):`${c.o.length}명이 돌아가며 말해요`}</b>
     ${next.length?`<p class="nx">다음: ${next.map(nm).join(' → ')}</p>`:''}
-    <button class="pri" id="tn">${c.on?'다음 사람 →':'▶ 첫 사람부터 시작'}</button>
+    <button class="pri" id="tn" ${state.wait&&!c.on?'disabled':''}>${c.on?'다음 사람 →':state.wait?'사회자가 시작하면 눌러주세요':'▶ 첫 사람부터 시작'}</button>
     <div class="fu"><small>꼬리 질문 · 한 사람이 말을 마치면 읽어주세요</small><p id="fuT">${esc(list[fuI%list.length])}</p><button class="ghost sm" id="fuN" type="button">다른 질문 🔄</button></div></div>`;
   $('tn').onclick=async()=>{$('tn').disabled=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}fuI++;await S.set(T('turn/'+me.t),{ph,i:c.on?c.n+1:0,at:S.TS})};
   $('fuN').onclick=()=>{fuI++;$('fuT').textContent=list[fuI%list.length]}}
-function tickTurn(){const e=$('tt');if(!e||!me||!state)return;const c=curTurn();if(!c.on||!c.at){e.textContent='';return}
-  const st=+(cfg.st||60),el=(S.now()-c.at)/1000,r=Math.round(st-el),a=Math.abs(r);e.textContent=(r<0?'+':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0');e.classList.toggle('over',r<0);
-  const k=me.t+'|'+c.n;if(r<0&&overBuzz!==k&&amLead()){overBuzz=k;try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(x){}}}
+function tickTurn(){const e=$('tt');if(e&&e.textContent)e.textContent=''}
 function render(){render0();drawTurn()}
 function render0(){
   if(!state){app.innerHTML='<div class="v mid"><p>방이 닫혔어요</p></div>';return}
@@ -208,7 +206,7 @@ function render0(){
     const R=mine?`<div class="card role"><p>테이블 ${tm}의</p><b>진행자예요 🙌</b><ul><li>폰에 뜨는 순서대로 "다음 사람"을 눌러 넘겨요</li><li>말이 끝나면 폰의 꼬리 질문을 하나 읽어줘요</li><li>라운드 2에서 테이블이 고른 제안을 이 폰으로 적어요</li></ul><button class="ghost sm" id="quit">진행자 그만두기</button></div>`
       :lp?`<div class="card"><p>우리 테이블 진행자</p><b style="font-size:22px">${esc(clean(lp.name))}님</b><p style="margin-top:6px">편하게 이야기만 하면 돼요</p></div>`
       :`<div class="card role" style="text-align:center"><p>테이블 ${tm}에 아직 진행자가 없어요</p><b style="font-size:20px">순서만 넘겨주면 되는 쉬운 역할이에요</b><button class="pri wide" id="vol" style="margin-top:12px">🙋 내가 진행자 할게요</button></div>`;
-    app.innerHTML=`<div class="v"><div class="rd">시작 전에</div><h1>테이블마다 진행자 한 명</h1><ul class="rules"><li>한 사람 1분, 폰에 뜨는 순서대로</li><li>형용사보다 장면으로 말하기</li><li>떠오르지 않으면 패스</li></ul>${R}</div>`;
+    app.innerHTML=`<div class="v"><div class="rd">시작 전에</div><h1>테이블마다 진행자 한 명</h1><ul class="rules"><li>폰에 뜨는 순서대로 한 사람씩</li><li>형용사보다 장면으로 말하기</li><li>떠오르지 않으면 패스</li></ul>${R}</div>`;
     if($('vol'))$('vol').onclick=async()=>{$('vol').disabled=true;const cur=await S.get(T('roles/'+tm));if(cur&&cur.lead&&people[cur.lead]&&cur.lead!==pid){roles[tm]=cur;mounted='';render();return}await S.set(T('roles/'+tm),{lead:pid,at:S.TS});try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}};
     if($('quit'))$('quit').onclick=()=>S.remove(T('roles/'+tm));return}
   if(ph==='r1'){
