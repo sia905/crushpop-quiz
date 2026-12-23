@@ -222,9 +222,11 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .ideas.rev .idea.win h3{color:#ffd34d}
 
 /* 정리 */
-.wrapS{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.wrapS{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) clamp(76px,10vh,104px);gap:14px}
 .wrapS .wcBox{position:relative}
-.stats{display:flex;gap:clamp(18px,3vw,56px);padding-top:14px}
+.stats{display:flex;align-items:center;gap:0;border-top:1px solid var(--ln);padding-top:14px}
+.stats div+div{border-left:1px solid var(--ln)}
+.stats div{padding:0 clamp(18px,2.6vw,44px)}.stats div:first-child{padding-left:0}
 .stats div{font-size:15px;color:var(--mut);font-weight:700}
 .stats b{display:block;font-size:clamp(28px,2.6vw,44px);color:var(--ink);font-weight:900;font-variant-numeric:tabular-nums}
 
@@ -311,11 +313,11 @@ body.ui .awNav,body.adm .awNav{opacity:1}
 .finC{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .finC .seal{width:clamp(170px,17vw,250px)}
 .finC .awName{font-size:clamp(64px,8.4vw,150px)}
-.stats{display:flex;justify-content:center;flex-wrap:wrap;gap:0}
-.stats div{text-align:center;padding:0 clamp(18px,2.6vw,44px)}
-.stats div+div{border-left:1px solid var(--ln)}
-.stats b{display:block;font-size:clamp(32px,3.2vw,56px);font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.03em}
-.stats span{font-size:clamp(13px,1vw,16px);font-weight:700;color:var(--mut)}
+.amap .stats{display:flex;justify-content:center;flex-wrap:wrap;gap:0}
+.amap .stats div{text-align:center;padding:0 clamp(18px,2.6vw,44px)}
+.amap .stats div+div{border-left:1px solid var(--ln)}
+.amap .stats b{display:block;font-size:clamp(32px,3.2vw,56px);font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.03em}
+.amap .stats span{font-size:clamp(13px,1vw,16px);font-weight:700;color:var(--mut)}
 @media (max-width:900px){
   .aw,.amap{position:relative;inset:auto;min-height:calc(100dvh - 190px)}
   .awIn{padding:8px 0 16px;grid-template-rows:auto auto auto}
@@ -326,7 +328,7 @@ body.ui .awNav,body.adm .awNav{opacity:1}
   .awQuotes figure{padding:0}.awQuotes figure+figure{border-left:0;border-top:1px solid var(--ln);padding-top:16px}
   .awMeta{top:0;right:0}
   .amap svg.map{height:300px}
-  .stats div{padding:8px 14px}.stats div+div{border-left:0}
+  .amap .stats div{padding:8px 14px}.amap .stats div+div{border-left:0}
 }
 @media (prefers-reduced-motion:reduce){.seal .rot,.awName .drum{animation:none}.amap .edge{animation-duration:.01s}}
 .tchips{display:flex;flex-wrap:wrap;gap:8px}
