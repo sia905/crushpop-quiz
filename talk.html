@@ -152,7 +152,7 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 
 /* 워드클라우드 */
 .wc{position:absolute;inset:0}
-.wc span{position:absolute;left:0;top:0;font-weight:900;letter-spacing:-.03em;line-height:1;white-space:nowrap;transition:transform .7s cubic-bezier(.2,.9,.2,1),font-size .7s cubic-bezier(.2,.9,.2,1),opacity .4s;will-change:transform}
+.wc span{position:absolute;left:0;top:0;font-weight:900;letter-spacing:-.03em;line-height:1;white-space:nowrap;transform-origin:0 0;transition:transform .7s cubic-bezier(.2,.9,.2,1),font-size .7s cubic-bezier(.2,.9,.2,1),opacity .4s;will-change:transform}
 .wc span.new{animation:wIn .6s cubic-bezier(.2,1.4,.3,1) both}
 .wc span sup{font-size:.32em;font-weight:800;color:var(--mut);margin-left:.12em;vertical-align:.9em;letter-spacing:0}
 .wc span.top{text-shadow:0 0 .35em #21d57c55}
@@ -562,21 +562,24 @@ function drawRemote(){if(!REMOTE)return;const i=IDX[state.ph]??0;$('rstep').text
 function loop(){drawTimer();drawRemote();tick=requestAnimationFrame(loop)}
 
 /* ---------- 워드클라우드 ---------- */
-const WCOL=['#f5f5f0','#ffd34d','#8fc1ff','#ff9a9e','#8ff0bf','#d2b8ff','#ffb877','#9fe7ff'];
+const WCOL=['#f4f4ee','#7fe3b0','#bfff00','#21d57c','#ffd34d','#b6c2c5','#9ff5c9','#e8f7a0'];
 const MW=new Map();
 function mw(box,txt){if(MW.has(txt))return MW.get(txt);if(!measEl||!measEl.isConnected){measEl=document.createElement('span');measEl.style.cssText='position:absolute;left:-9999px;top:0;font-weight:900;letter-spacing:-.03em;line-height:1;white-space:nowrap;visibility:hidden;font-size:100px';document.body.appendChild(measEl)}measEl.textContent=txt;const r=[measEl.offsetWidth,measEl.offsetHeight];if(r[0])MW.set(txt,r);return r}
 let measEl=null;
+const wHash=w=>{let h=7;for(const c of w)h=(h*31+c.codePointAt(0))>>>0;return h};
+// 단어를 가로·세로로 촘촘히 쌓아요 (가운데부터 바깥으로)
 function layout(list,W,H,K,maxc){
   const placed=[],cx=W/2,cy=H/2,ar=W/H;
-  for(const it of list){
-    const rel=Math.pow(it.c/maxc,.75),fs=K*(.34+.66*rel),m=it.m,w=m[0]*fs/100+fs*.28+(it.c>1?fs*.42:0),h=m[1]*fs/100+fs*.12;
+  for(let i=0;i<list.length;i++){const it=list[i];
+    const fs=K*(.26+.74*Math.pow(it.c/maxc,.85)),tw=it.m[0]*fs/100,rot=i>=3&&wHash(it.w)%10<3&&tw<H*.95;
+    const pad=Math.max(2,fs*.05),bw=tw+pad,bh=fs*.9+pad,w=rot?bh:bw,h=rot?bw:bh;
     if(w>W||h>H)return null;
-    let p=null;const step=Math.max(2,fs*.08);
-    for(let t=0;t<2400;t+=.18){const r=step*t*.35,x=cx+r*Math.cos(t)*ar*.9-w/2,y=cy+r*Math.sin(t)-h/2;
-      if(r>Math.hypot(W,H))break;if(x<0||y<0||x+w>W||y+h>H)continue;
+    let p=null;const step=Math.max(1.5,fs*.05);
+    for(let t=0;t<6000;t+=.12){const r=step*t*.22,x=cx+r*Math.cos(t)*ar-w/2,y=cy+r*Math.sin(t)-h/2;
+      if(r*Math.min(1,ar)>Math.hypot(W,H))break;if(x<0||y<0||x+w>W||y+h>H)continue;
       let ok=true;for(const q of placed){if(x<q.x+q.w&&q.x<x+w&&y<q.y+q.h&&q.y<y+h){ok=false;break}}
       if(ok){p={x,y,w,h};break}}
-    if(!p)return null;placed.push({...p,it,fs});
+    if(!p)return null;placed.push({...p,it,fs,rot,tw,pad});
   }
   return placed;
 }
@@ -587,18 +590,18 @@ function cloud(box){
   box.querySelector('.empty')?.remove();
   list.forEach(it=>it.m=mw(box,it.w));
   const maxc=list[0].c;
-  // 상자를 최대한 채우는 크기를 찾아요
-  let lo=8,hi=Math.min(H*.62,W*.3),best=null;
-  for(let k=0;k<9;k++){const mid=(lo+hi)/2,pl=layout(list,W,H,mid,maxc);if(pl){best=pl;lo=mid}else hi=mid}
+  // 정해진 상자 안을 최대한 채우는 크기를 찾아요
+  let lo=6,hi=Math.min(H*.85,W*.4),best=null;
+  for(let k=0;k<11;k++){const mid=(lo+hi)/2,pl=layout(list,W,H,mid,maxc);if(pl){best=pl;lo=mid}else hi=mid}
   if(!best)best=layout(list,W,H,lo,maxc)||[];
-  // 묶음 전체를 가운데로
   if(best.length){const x0=Math.min(...best.map(p=>p.x)),x1=Math.max(...best.map(p=>p.x+p.w)),y0=Math.min(...best.map(p=>p.y)),y1=Math.max(...best.map(p=>p.y+p.h));const dx=(W-(x1+x0))/2,dy=(H-(y1+y0))/2;best.forEach(p=>{p.x+=dx;p.y+=dy})}
   const seen=new Set();
   best.forEach((p,i)=>{const key='w_'+p.it.w.toLowerCase();seen.add(key);let el=box.querySelector(`[data-k="${CSS.escape(key)}"]`);
-    if(!el){el=document.createElement('span');el.dataset.k=key;el.className='new';el.style.transform=`translate(${p.x+p.fs*.14}px,${p.y+p.fs*.06}px)`;box.appendChild(el)}
-    el.innerHTML=`${esc(p.it.w)}${p.it.c>1?`<sup>${p.it.c}</sup>`:''}`;
-    el.style.fontSize=p.fs+'px';el.style.color=i===0?'var(--g)':WCOL[i%WCOL.length];el.classList.toggle('top',i===0);el.style.opacity=String(.72+.28*Math.sqrt(p.it.c/maxc));
-    el.style.transform=`translate(${p.x+p.fs*.14}px,${p.y+p.fs*.06}px)`;el.title=`${p.it.w} · ${p.it.c}명`});
+    const tf=p.rot?`translate(${(p.x+p.pad/2-p.fs*.05).toFixed(1)}px,${(p.y+p.h-p.pad/2).toFixed(1)}px) rotate(-90deg)`:`translate(${(p.x+p.pad/2).toFixed(1)}px,${(p.y+p.pad/2-p.fs*.05).toFixed(1)}px)`;
+    if(!el){el=document.createElement('span');el.dataset.k=key;el.className='new';el.style.transform=tf;box.appendChild(el)}
+    el.textContent=p.it.w;
+    el.style.fontSize=p.fs.toFixed(1)+'px';el.style.color=i===0?'var(--g)':WCOL[(wHash(p.it.w)%(WCOL.length-1))+1];el.classList.toggle('top',i===0);el.style.opacity=String(.62+.38*Math.sqrt(p.it.c/maxc));
+    el.style.transform=tf;el.title=`${p.it.w} · ${p.it.c}명`});
   box.querySelectorAll('span[data-k]').forEach(el=>{if(!seen.has(el.dataset.k))el.remove()});
 }
 try{document.fonts&&document.fonts.addEventListener('loadingdone',()=>{MW.clear();update()})}catch(e){}
