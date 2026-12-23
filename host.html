@@ -233,7 +233,7 @@ details.bulk summary{cursor:pointer;font-weight:800}
 .hint.off{opacity:0}
 @media all{
   body:not(.edit) header{position:fixed;left:0;right:0;top:0;z-index:20;background:var(--bg);transform:translateY(-105%);transition:transform .3s}
-  body.ui:not(.edit) header,body:not(.edit) header:focus-within{transform:none}
+  body.ui:not(.edit) header,body:not(.edit) header:has(:focus-visible){transform:none}
   body:not(.edit) #stage .ctr,body:not(.edit) #nx,body:not(.edit) .fctl{transition:opacity .3s}
   body:not(.edit):not(.ui) #stage .ctr,body:not(.edit):not(.ui) #nx,body:not(.edit):not(.ui) .fctl{opacity:0;pointer-events:none}
   body:not(.edit):not(.ui) #stage{cursor:none}
@@ -616,7 +616,7 @@ function drawRemoteQR(){const el=$('rqr');if(!el)return;const u=new URL('remote.
 document.addEventListener('keydown',e=>{if(document.body.classList.contains('edit')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)return;
   if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();primary()}
   if(e.key==='f'||e.key==='F'){e.preventDefault();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}});
-let uiT=0;const showUI=()=>{document.body.classList.add('ui');clearTimeout(uiT);uiT=setTimeout(()=>{if(Date.now()-lastTouch<3000||!document.querySelector('header:hover,.ctr:hover,#nx:hover,.fctl:hover'))document.body.classList.remove('ui');else showUI()},2500)};
+let uiT=0;const showUI=()=>{document.body.classList.add('ui');clearTimeout(uiT);uiT=setTimeout(()=>document.body.classList.remove('ui'),3000)};
 let lastTouch=0;document.addEventListener('mousemove',()=>{if(Date.now()-lastTouch>800)showUI()});document.addEventListener('touchstart',()=>{lastTouch=Date.now();showUI()},{passive:true});
 {const h=document.createElement('div');h.className='hint';h.textContent=(matchMedia('(pointer:coarse)').matches?'화면을 탭하면 버튼이 잠깐 나타나요':'화면을 한 번 클릭하면 소리가 켜져요 · → 다음 · F 전체 화면 · M 소리');document.body.appendChild(h);setTimeout(()=>h.classList.add('off'),4500);setTimeout(()=>h.remove(),5200)}
 
