@@ -444,7 +444,7 @@ let room=(QS.get('room')||'').replace(/\D/g,'').slice(0,4)||ls.get('kq-talk-room
 const T=p=>`rooms/${room}/talk${p?'/'+p:''}`;
 const SND=REMOTE||!window.SFX?new Proxy({},{get:()=>()=>{}}):window.SFX;let lastL=-1,sndAt=0;const softSnd=f=>{const n=Date.now();if(n-sndAt<140)return;sndAt=n;f()};
 
-const DEF={q1:'나의 2026을 한 단어로 말한다면?',q2:'올해 다른 팀 덕분에 살았다 싶었던 순간은?',q3:'내년에 다른 팀과 같이 해보고 싶은 것 하나',d1:4,d2:7,d3:5,d4:2,nt:5,dt:50,teams:['기획','개발','디자인','QA','콘텐츠','마케팅','경영지원'],
+const DEF={q1:'올해 가장 기억에 남는 하루는? 그날을 한 단어로 하면?',q2:'올해 다른 팀 덕분에 살았던 순간, 그때 무슨 일이 있었나요?',q3:'내년에 다른 팀과 선 넘어서 같이 해보고 싶은 일은?',st:60,d1:4,d2:7,d3:5,d4:2,nt:5,dt:50,teams:['기획','개발','디자인','QA','콘텐츠','마케팅','경영지원'],
 k1:['올해 가장 많이 한 말','가장 많이 연 툴','올해의 나를 날씨로','처음 해본 일','가장 바빴던 달','퇴근길 기분'],
 k2:['3월 웹 출시','7월 앱 출시','11월 일본 진출','12월 영어권 출시','급한 수정 부탁','입사 첫 주','같이 먹은 점심','회의 정리해 준 사람'],
 k3:['다른 팀 하루 체험','같이 점심','사내 스터디','유저 직접 만나기','해커톤','글로벌','일하는 방식 하나 바꾸기']};
@@ -642,16 +642,16 @@ function mount(){
       <div class="tbls" id="tbls"></div></div>`;
     drawQR();
   }else if(ph==='rules'){
-    stage.innerHTML=`${head('20분 · 3라운드','테이블마다 진행자와 기록자를 뽑았어요','이름이 불린 두 사람이 테이블을 이끌어요. 진행자는 순서를 돌리고, 기록자는 라운드 3에서 테이블 아이디어를 폰으로 입력해요.',false)}
-      <div class="body" style="overflow:auto"><div class="rules"><div><b>한 사람 1분</b><span>길어지면 진행자가 다음 사람에게 넘겨요</span></div><div><b>패스해도 괜찮아요</b><span>떠오르지 않으면 다음 사람 먼저</span></div><div><b>답에 점수 매기지 않기</b><span>맞는 답도 틀린 답도 없어요</span></div></div><div class="roles" id="roles"></div></div>`;
+    stage.innerHTML=`${head('20분 · 3라운드','테이블마다 진행자와 기록자를 뽑았어요','진행자 폰에는 말할 순서와 꼬리 질문 카드가 떠요. 기록자는 라운드 3에서 테이블 아이디어를 폰으로 입력해요.',false)}
+      <div class="body" style="overflow:auto"><div class="rules"><div><b>한 사람 1분, 폰 순서대로</b><span>진행자가 "다음 사람"을 누르면 그 사람 폰이 빛나요</span></div><div><b>형용사 말고 장면으로</b><span>"힘들었어요" 대신 "그날 밤 11시에…"</span></div><div><b>패스해도 괜찮아요</b><span>떠오르지 않으면 다음 사람 먼저</span></div><div><b>답에 점수 매기지 않기</b><span>맞는 답도 틀린 답도 없어요</span></div></div><div class="roles" id="roles"></div></div>`;
     spinRoles();
   }else if(ph==='r1'){
-    stage.innerHTML=`${head('라운드 1 · 워밍업',cfg.q1,'폰에 단어 하나를 보내고, 테이블에서 왜 그 단어인지 30초씩 이야기해요.',true,cfg.k1)}<div class="body"><div class="wc" id="wc"></div><div class="cnt" id="cnt"></div></div>`;
+    stage.innerHTML=`${head('라운드 1 · 워밍업',cfg.q1,'한 사람씩 그 하루 이야기를 먼저 하고, 마지막에 한 단어로 정리해서 폰으로 보내요.',true,cfg.k1)}<div class="body"><div class="wc" id="wc"></div><div class="cnt" id="cnt"></div></div>`;
   }else if(ph==='r2'){
-    stage.innerHTML=`${head('라운드 2 · 팀에게 고마움',cfg.q2,'폰에 배정된 팀에게 먼저 한 줄을 보내고, 더 전하고 싶은 팀이 있으면 자유롭게 보내요. 모인 메시지는 마지막 팀 어워즈에서 다시 떠요.',true,cfg.k2)}<div class="body"><div class="thx"><div class="spot" id="spot"></div><div class="feed" id="feed"></div></div></div>`;
+    stage.innerHTML=`${head('라운드 2 · 팀에게 고마움',cfg.q2,'그때 어떤 장면이었는지 먼저 이야기하고, 폰으로 그 팀에게 한 줄을 보내요. 모인 메시지는 마지막 팀 어워즈에서 다시 떠요.',true,cfg.k2)}<div class="body"><div class="thx"><div class="spot" id="spot"></div><div class="feed" id="feed"></div></div></div>`;
     spotT=setInterval(()=>{spotI++;drawSpot()},7000);
   }else if(ph==='r3w'||ph==='r3v'||ph==='r3r'){
-    const sub=ph==='r3w'?'테이블이 의논해서 하나를 정하면 기록자가 폰으로 입력해요. 입력하는 글자가 화면에 바로 보여요.':ph==='r3v'?'폰에서 하트 3개를 마음에 드는 아이디어에 나눠 주세요. 우리 테이블에는 줄 수 없어요.':'가장 많은 공감을 받은 아이디어예요.';
+    const sub=ph==='r3w'?'돌아가며 하나씩 던지고, 테이블이 하나를 고르면 기록자가 폰으로 입력해요. 입력하는 글자가 화면에 바로 보여요.':ph==='r3v'?'폰에서 하트 3개를 마음에 드는 아이디어에 나눠 주세요. 우리 테이블에는 줄 수 없어요.':'가장 많은 공감을 받은 아이디어예요.';
     const ttl=ph==='r3r'?'2027, 같이 해봐요':cfg.q3;
     stage.innerHTML=`${head(ph==='r3w'?'라운드 3 · 2027':ph==='r3v'?'라운드 3 · 하트 투표':'라운드 3 · 결과',ttl,sub,ph!=='r3r',ph==='r3w'?cfg.k3:null)}<div class="body">${ph==='r3r'?'<div class="rev3" id="rev3"></div>':`<div class="ideas" id="ideas" style="--n:${cfg.nt}"></div>`}<canvas class="cf" id="cf"></canvas></div>`;
     cfx=confetti($('cf'));
@@ -766,18 +766,19 @@ $('copyOut').onclick=async()=>{try{await navigator.clipboard.writeText($('expOut
 $('reroll').onclick=async()=>{await assignRoles();if(state.ph==='rules')mount()};
 $('stAdd').onclick=async()=>{const m=$('stMsg').value.trim(),t=$('stTeam').value;if(!m)return $('stInfo').textContent='메시지를 적어주세요';await S.set(T('msgs/staff_'+Date.now().toString(36)),{m,team:t,t:'',staff:true,pid:'staff',at:S.TS});$('stMsg').value='';$('stInfo').textContent=tname(t)+'에 보냈어요';setTimeout(()=>$('stInfo').textContent='',2500)};
 $('reassign').onclick=async()=>{await assignTeams();$('stInfo').textContent='다시 배정했어요';setTimeout(()=>$('stInfo').textContent='',2500)};
-$('clearData').onclick=async()=>{if(!confirm('단어·메시지·아이디어·하트를 모두 지울까요? 참가자 목록은 남아요.'))return;await Promise.all(['words','msgs','ideas','hearts','claps','assign'].map(k=>S.remove(T(k))));lastH={};lastClap={}};
+$('clearData').onclick=async()=>{if(!confirm('단어·메시지·아이디어·하트를 모두 지울까요? 참가자 목록은 남아요.'))return;await Promise.all(['words','msgs','ideas','hearts','claps','assign','turn','awards'].map(k=>S.remove(T(k))));lastH={};lastClap={}};
 $('newRoom').onclick=()=>{if(!confirm('새 방을 만들면 QR과 방 코드가 바뀌어요. 계속할까요?'))return;room=newCode();ls.set('kq-talk-room',room);subscribe()};
 const BOTN=['지민','서연','도윤','하준','예린','민재','수아','건우','하늘','유나','태윤','소희','정훈','아라','채원','민혁','다은','현우','하린','준호'];
 const BW=['성장','도전','버팀','몰입','첫걸음','글로벌','야근','감사','폭주','배움','팀워크','성장','도전','성장','설렘','버팀'];
 const BM=['출시 전날 같이 남아서 끝까지 확인해 줘서 고마웠어요','처음 왔을 때 하나하나 알려줘서 고마워요','일본 출시 때 번역 검수 같이 해준 거 잊지 않을게요','회의 때마다 정리해줘서 덕분에 살았어요','급하게 부탁했는데 바로 해줘서 고마웠어요','점심 같이 먹자고 먼저 말 걸어줘서 고마웠어요'];
 const BI=['다른 팀 일 하루 체험하기','분기마다 전사 해커톤','팀 섞어서 점심 로테이션','유저 인터뷰 같이 가기','사내 스터디 만들기'];
-$('addBots').onclick=()=>{const up={};for(let k=0;k<20;k++){const id='bot'+Math.random().toString(36).slice(2,8);up[id]={name:'(가상) '+BOTN[k%BOTN.length],t:1+(k%cfg.nt),team:cfg.teams[(k*3)%cfg.teams.length],bot:true,at:Date.now()+k}}S.update(T('people'),up)};
+$('addBots').onclick=()=>{const up={},all=[...plist()];for(let k=0;k<20;k++){const id='bot'+Math.random().toString(36).slice(2,8),team=cfg.teams[(k*3)%cfg.teams.length],N=cfg.nt;let seat=1,sc=1e9;for(let t=1;t<=N;t++){const at=all.filter(p=>p.t===t),v=at.filter(p=>p.team===team).length*100+at.length;if(v<sc){sc=v;seat=t}}const p={name:'(가상) '+BOTN[k%BOTN.length],t:seat,team,bot:true,at:Date.now()+k};up[id]=p;all.push(p)}S.update(T('people'),up)};
 $('rmBots').onclick=()=>{const up={};plist().filter(p=>p.bot).forEach(p=>up[p.id]=null);S.update(T('people'),up)};
 let botKey='';
 function autoBots(){if(REMOTE)return;const k=state.ph+'|'+(state.ti||0);if(k===botKey)return;const ab=$('autoBot');if(ab&&!ab.checked)return;if(!plist().some(p=>p.bot))return;botKey=k;if(['r1','r2','r3w','r3v','team'].includes(state.ph))setTimeout(botRun,1200)}
 $('botAns').onclick=()=>botRun();
 function botRun(){botT.forEach(clearTimeout);botT=[];const bots=plist().filter(p=>p.bot);const ph=state.ph;
+  if(['r1','r2','r3w'].includes(ph)){const bt=byTable();Object.keys(bt).forEach(t=>{const ld=(roles[t]||{}).lead,lp=people[ld];if(!lp||!lp.bot)return;for(let k=0;k<12;k++)botT.push(setTimeout(()=>{if(state.ph===ph)S.set(T('turn/'+t),{ph,i:k,at:S.TS})},800+k*9000))})}
   bots.forEach((p,k)=>botT.push(setTimeout(()=>{
     if(ph==='r1')S.set(T('words/'+p.id),{w:BW[Math.floor(Math.random()*BW.length)],t:p.t,at:S.TS});
     if(ph==='r2'&&k%3!==2)S.set(T('msgs/'+p.id+'_'+k),{m:BM[k%BM.length],team:assign[p.id]||cfg.teams[k%cfg.teams.length],t:p.t,pid:p.id,at:S.TS});
