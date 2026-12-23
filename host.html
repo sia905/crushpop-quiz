@@ -305,7 +305,7 @@ body:not(.edit):not(.ui) .autobar button{opacity:0;pointer-events:none}
       <div class="card tools">
         <h3>순위 화면 자동 넘김</h3>
         <p class="note">순위가 나온 뒤 아무도 누르지 않으면 정해진 시간 뒤 다음 문제로 넘어가요. 마지막 문제 뒤 최종 결과는 직접 눌러야 나와요.</p>
-        <select id="autoNx" aria-label="자동 넘김 시간"><option value="0">자동 넘김 끄기</option><option value="5">5초 뒤</option><option value="8">8초 뒤</option><option value="10">10초 뒤</option><option value="15">15초 뒤</option></select>
+        <select id="autoNx" aria-label="자동 넘김 시간"><option value="0">자동 넘김 끄기</option><option value="4">4초 뒤 (순위가 다 나오고 2초)</option><option value="5">5초 뒤</option><option value="8">8초 뒤</option><option value="10">10초 뒤</option><option value="15">15초 뒤</option></select>
       </div>
     </div>
     <h2 style="font-size:26px">문제 관리</h2>
@@ -563,11 +563,11 @@ function render(){
     <div class="lb lead" style="margin-top:8px">${top.map((t,k)=>{const cur=t.qi===state.qi,prev=cur?t.score-t.pts:t.score;return`<div class="lr" style="animation-delay:${k*.08}s"><span class="bg" style="width:${prev/mx*100}%" data-w="${t.score/mx*100}%"></span><span class="rk">${k+1}</span><span class="nm">${esc(t.name)}</span><span class="dt">${!cur||t.sec<0?'<span class="pill">미응답</span>':t.ok?`<span class="pill ok">${t.sec}초</span>`:`<span class="pill no">오답</span><span class="tm">${t.sec}초</span>`}</span><span class="sc">${cur&&t.pts>0?`<em class="gain">+${t.pts.toLocaleString()}</em>`:''}<b data-from="${prev}" data-to="${t.score}">${prev.toLocaleString()}</b></span></div>`}).join('')}</div>
     `;
     countUp(stage);$('nx').onclick=next;
-    const A=+(ls.get('kq-auto')??8),k='lb|'+state.qi;
+    const A=+(ls.get('kq-auto')??4),k='lb|'+state.qi;
     if(A>0&&state.qi+1<bank.length){const lbEl=stage.querySelector('.lhd');lbEl.insertAdjacentHTML('afterend',`<div class="autobar" id="ab" style="--d:${A}s"><span id="abT">${A}초 뒤 다음 문제</span><span class="bar"><i></i></span><button class="sm ghost" id="abP">멈추기</button></div>`);
-      if(autoKey!==k){autoKey=k;clearTimeout(autoNxT);autoEnd=Date.now()+A*1000;autoNxT=setTimeout(()=>{if(state.phase==='leader'&&state.qi+1<bank.length&&autoKey===k)next()},A*1000)}
+      if(autoKey!==k){autoKey=k;clearTimeout(autoNxT);autoEnd=Date.now()+A*1000;S.set(R('next'),{qi:state.qi,at:S.now()+A*1000});autoNxT=setTimeout(()=>{if(state.phase==='leader'&&state.qi+1<bank.length&&autoKey===k)next()},A*1000)}
       const tk=()=>{const e=$('abT');if(!e||autoKey!==k)return;if(autoPaused){e.textContent='자동 넘김 멈춤';return}e.textContent=Math.max(0,Math.ceil((autoEnd-Date.now())/1000))+'초 뒤 다음 문제';setTimeout(tk,250)};tk();
-      $('abP').onclick=()=>{autoPaused=!autoPaused;$('ab').classList.toggle('paused',autoPaused);$('abP').textContent=autoPaused?'다시 켜기':'멈추기';if(autoPaused){clearTimeout(autoNxT);autoLeft=autoEnd-Date.now()}else{autoEnd=Date.now()+autoLeft;autoNxT=setTimeout(()=>{if(state.phase==='leader'&&autoKey===k)next()},autoLeft);tk()}}}
+      $('abP').onclick=()=>{autoPaused=!autoPaused;$('ab').classList.toggle('paused',autoPaused);$('abP').textContent=autoPaused?'다시 켜기':'멈추기';if(autoPaused){clearTimeout(autoNxT);autoLeft=autoEnd-Date.now();S.set(R('next'),null)}else{autoEnd=Date.now()+autoLeft;S.set(R('next'),{qi:state.qi,at:S.now()+autoLeft});autoNxT=setTimeout(()=>{if(state.phase==='leader'&&autoKey===k)next()},autoLeft);tk()}}}
     return;
   }
   if(ph==='final'){
@@ -624,7 +624,7 @@ const fb=S.mode==='firebase';
 $('mode').className='badge'+(fb?' on':'');$('mode').lastElementChild.textContent=fb?'Firebase 연결됨':'데모 모드';
 $('modeNote').textContent=fb?'참가자는 어떤 기기에서든 QR로 접속할 수 있어요.':'데모 모드: 이 브라우저 안에서만 연결돼요. 실제 행사 전에 config.js에 Firebase 설정값을 넣으세요. 가상 참가자와 폰 미리보기로 혼자 테스트할 수 있어요.';
 drawEditor();subscribe();
-{const sel=$('autoNx');sel.value=String(ls.get('kq-auto')??8);sel.onchange=()=>ls.set('kq-auto',sel.value)}
+{const sel=$('autoNx');sel.value=String(ls.get('kq-auto')??4);sel.onchange=()=>ls.set('kq-auto',sel.value)}
 {const hd=document.querySelector('header'),tb=hd.querySelector('.tabs');const b=SFX.button(hd);hd.insertBefore(b,tb)}
 }
 </script>
