@@ -975,5 +975,12 @@ subscribe();loop();
 if(!REMOTE&&window.SFX){const hd=document.querySelector('header'),tb=hd.querySelector('.tabs');hd.insertBefore(SFX.button(hd),tb)}
 }
 </script>
+<script>
+/* 새 버전 알림: 열어둔 화면이 예전 버전이면 새로고침 안내 */
+(function(){const VER='2026-12-24a';const el=document.createElement('button');el.className='verBar';el.hidden=true;el.textContent='새 버전이 올라왔어요 · 눌러서 새로고침';el.onclick=()=>location.reload();document.body.appendChild(el);
+const st=document.createElement('style');st.textContent='.verBar{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;background:#21d57c;color:#0b1215;border:0;border-radius:99px;padding:10px 18px;font:800 14px Pretendard,system-ui,sans-serif;box-shadow:0 6px 24px #0008;cursor:pointer}.verBar .v{opacity:.6;margin-left:8px}';document.head.appendChild(st);
+async function chk(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)el.hidden=false}catch(e){}}
+setTimeout(chk,4000);setInterval(chk,90000);window.APP_VER=VER})();
+</script>
 </body>
 </html>
