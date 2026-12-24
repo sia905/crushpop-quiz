@@ -112,16 +112,16 @@ const clean=n=>String(n||'').replace(/^\(가상\)\s*/,'');
 const qs=new URLSearchParams(location.search),preview=qs.has('preview');
 let room=(qs.get('room')||'').replace(/\D/g,'').slice(0,4);
 const T=p=>`rooms/${room}/talk${p?'/'+p:''}`;
-const DEF={q1:'올해 가장 기억에 남는 하루는? 그날을 한 단어로 하면?',q2:'올해 다른 팀 덕분에 살았던 순간, 그때 무슨 일이 있었나요?',q3:'2027년, 회사에 딱 하나 제안한다면?',st:60,nt:5,teams:['PO','개발','디자인','QA','시나리오','이미지','마케팅','번역','대표'],
+const DEF={q1:'나의 2026을 한 단어로 하면? 그 단어가 떠오르는 하루는?',q2:'올해 다른 팀 덕분에 살았던 순간, 그때 무슨 일이 있었나요?',q3:'2027년, 회사에 딱 하나 제안한다면?',st:60,nt:5,teams:['PO','개발','디자인','QA','시나리오','이미지','마케팅','번역','대표'],
 k1:['올해 가장 많이 한 말','가장 많이 연 툴','올해의 나를 날씨로','처음 해본 일','가장 바빴던 달','퇴근길 기분'],
 k2:['3월 웹 출시','7월 앱 출시','11월 일본 진출','12월 영어권 출시','급한 수정 부탁','입사 첫 주','같이 먹은 점심','회의 정리해 준 사람'],
 k3:['회의 줄이기','팀 섞인 점심','사내 스터디','유연근무','장비 · 툴','사내 행사','공간 · 휴게실','필립과 커피챗'],
-ig:['2027년에 제일 먼저 유명해질 것 같은 사람','무인도에 딱 한 명 데려간다면','회식 때 마지막까지 남아 있을 것 같은 사람','몰래 엄청난 취미가 있을 것 같은 사람','좀비 사태에서 끝까지 살아남을 것 같은 사람','갑자기 유튜버가 돼도 이상하지 않을 사람','오늘 이 테이블에서 제일 잘 들어준 사람','오늘 처음 제대로 이야기해 본 사람']};
+ig:['2027년에 제일 먼저 유명해질 것 같은 사람','무인도에 딱 한 명 데려간다면','회식 때 마지막까지 남아 있을 것 같은 사람','몰래 엄청난 취미가 있을 것 같은 사람','좀비 사태에서 끝까지 살아남을 것 같은 사람','갑자기 유튜버가 돼도 이상하지 않을 사람','크러쉬팝에서 제일 궁금했던 사람','오늘 처음 제대로 이야기해 본 사람']};
 const CATS=[['work','일하는 방식','회의, 협업, 툴'],['culture','우리 문화','행사, 복지, 공간'],['ask','필립에게 요청','대표에게 직접 바라는 것']];
 const FU={r1:['그 하루, 누구와 함께였어요?','그날 끝나고 무슨 생각이 들었어요?','1월의 나였다면 어떤 단어를 골랐을까요?','올해 가장 의외였던 순간은?','그때로 돌아가면 다르게 해볼 것 하나는?','그 단어를 고른 진짜 이유가 따로 있나요?'],
 r2:['그때 무슨 일이 있었어요? 장면으로 말해주세요','그 팀한테 직접 고맙다고 말해본 적 있어요?','그 도움이 없었다면 어떻게 됐을까요?','반대로 우리가 그 팀을 도운 순간은?','그 팀이 모르는 우리 팀의 고생은?','그 사람 이름, 지금 불러봐도 될까요?'],
 r3w:['지금 일하면서 제일 불편한 건 뭐예요?','그게 바뀌면 내 일주일이 어떻게 달라져요?','회사가 해줘야 할 것과 우리가 할 수 있는 건?','1월에 바로 해볼 수 있는 작은 버전은?','필립이 "좋아요" 하려면 뭐가 필요할까요?','다른 팀도 좋아할까요? 누가 제일 반길까요?']};
-const HOW={r1:'한 사람씩 그 하루 이야기를 먼저 하고, 마지막에 단어로 정리해요',r2:'누구 덕분이었는지, 그때 어떤 장면이었는지 이야기해요',r3w:'한 사람씩 바라는 걸 하나씩 말하고, 테이블이 하나를 골라 진행자가 적어요'};
+const HOW={r1:'먼저 올해를 한 단어로 정해 보내요. 그다음 한 사람씩, 그 단어가 떠오르는 하루를 이야기해요',r2:'누구 덕분이었는지, 그때 어떤 장면이었는지 이야기해요',r3w:'한 사람씩 바라는 걸 하나씩 말하고, 테이블이 하나를 골라 테이블 진행자가 적어요'};
 const ALL='__all';const tname=t=>t===ALL?'우리 모두':t+'팀';
 let turns={},fuI=0,overBuzz='',awards={},pid=null,me=null,cfg={...DEF},state=null,people={},roles={},myWord=null,myMsgs={},ideas={},myHearts={},raf=0,unsubs=[],mounted='',draftT=0,clapN=0,clapT=0,typing=false,msgs={},myAssign=null,pickTeam=null;
 
@@ -155,7 +155,7 @@ function start(){
   unsubs=[
     S.on(T('cfg'),v=>{cfg={...DEF,...(v||{})};mounted='';render()}),
     S.on(T('awards'),v=>{awards=v||{};if(state&&state.ph==='team'){mounted='';render()}}),
-    S.on(T('people'),v=>{people=v||{};const was=me;me=people[pid]||null;if(was&&!me){stop();joinView('진행자가 내보냈어요. 다시 들어올 수 있어요');return}top();if(!was||['lobby','rules'].includes(state&&state.ph)){mounted='';render()}}),
+    S.on(T('people'),v=>{people=v||{};const was=me;me=people[pid]||null;if(was&&!me){stop();joinView('사회자가 내보냈어요. 다시 들어올 수 있어요');return}top();if(!was||['lobby','rules'].includes(state&&state.ph)){mounted='';render()}}),
     S.on(T('roles'),v=>{roles=v||{};drawTurn();if(state&&['rules','r3w'].includes(state.ph)&&!typing){mounted='';render()}}),
     S.on(T('state'),v=>{state=v;render()}),
     S.on(T('turn'),v=>{turns=v||{};drawTurn()}),
@@ -181,10 +181,10 @@ function curTurn(){const ph=state&&state.ph,tv=turns[me.t],o=tOrder();if(!tv||tv
 function drawTurn(){const box=$('turn');if(!box||!me||!state)return;const ph=state.ph;if(!FU[ph]){box.innerHTML='';return}
   const c=curTurn(),L=amLead(),nm=x=>esc(clean(x.name||''));
   if(!L){const mine=c.on&&c.sp.id===pid;
-    box.innerHTML=`<div class="turn ${mine?'me':''}"><span class="mic">🎤</span><div><small>${c.on?'지금 말하는 사람':'말하기 순서'}</small><b>${c.on?(mine?'지금 내 차례예요!':nm(c.sp)+'님'):'진행자가 순서를 시작하면 여기 떠요'}</b></div><em id="tt"></em></div><button class="lnk" id="tk" type="button">진행자가 없나요? 내가 순서 넘기기</button>`;$('tk').onclick=async()=>{if(!confirm('이 폰이 우리 테이블 진행자가 돼요. 할까요?'))return;await S.update(T('roles/'+me.t),{lead:pid});drawTurn()};return}
+    box.innerHTML=`<div class="turn ${mine?'me':''}"><span class="mic">🎤</span><div><small>${c.on?'지금 말하는 사람':'말하기 순서'}</small><b>${c.on?(mine?'지금 내 차례예요!':nm(c.sp)+'님'):'테이블 진행자가 순서를 시작하면 여기 떠요'}</b></div><em id="tt"></em></div><button class="lnk" id="tk" type="button">테이블 진행자가 없나요? 내가 순서 넘기기</button>`;$('tk').onclick=async()=>{if(!confirm('이 폰이 우리 테이블 진행자가 돼요. 할까요?'))return;await S.update(T('roles/'+me.t),{lead:pid});drawTurn()};return}
   const next=c.on?[1,2].map(k=>c.o[(c.n+k)%c.o.length]).filter((x,k,a)=>x&&x.id!==c.sp.id&&a.findIndex(y=>y.id===x.id)===k):c.o.slice(0,2);
   const list=FU[ph];
-  box.innerHTML=`<div class="turn lead"><div class="th"><small>진행자 카드${c.on?` · ${c.i+1} / ${c.o.length}${c.lap?` · ${c.lap+1}바퀴`:''}`:''}</small><em id="tt"></em></div>
+  box.innerHTML=`<div class="turn lead"><div class="th"><small>테이블 진행자 카드${c.on?` · ${c.i+1} / ${c.o.length}${c.lap?` · ${c.lap+1}바퀴`:''}`:''}</small><em id="tt"></em></div>
     <b class="who">${c.on?(c.sp.id===pid?'내 차례예요':nm(c.sp)+'님 차례'):`${c.o.length}명이 돌아가며 말해요`}</b>
     ${next.length?`<p class="nx">다음: ${next.map(nm).join(' → ')}</p>`:''}
     <button class="pri" id="tn" ${state.wait&&!c.on?'disabled':''}>${c.on?'다음 사람 →':state.wait?'사회자가 시작하면 눌러주세요':'▶ 첫 사람부터 시작'}</button>
@@ -200,13 +200,13 @@ function render0(){
   if(key===mounted)return;mounted=key;
   const tm=me.t,role=myRole(),TB='<div id="turn"></div>';fuI=Math.floor(Math.random()*6);
   if(ph==='lobby'){const mates=Object.values(people).filter(p=>p.t===tm);
-    app.innerHTML=`<div class="v mid"><div class="rd">내 자리</div><div class="seat"><small>테이블</small><b>${tm}</b></div><h1>테이블 ${tm}에 앉아주세요</h1><p>다른 팀 사람들과 섞어 앉도록 정했어요</p><div class="chips">${mates.map(p=>`<span>${esc(clean(p.name))}${p.team?` · ${esc(p.team)}`:''}</span>`).join('')}</div><p style="font-size:12px">자리를 꼭 바꿔야 하면 진행자에게 말해주세요</p></div>`;return}
+    app.innerHTML=`<div class="v mid"><div class="rd">내 자리</div><div class="seat"><small>테이블</small><b>${tm}</b></div><h1>테이블 ${tm}에 앉아주세요</h1><p>다른 팀 사람들과 섞어 앉도록 정했어요</p><div class="chips">${mates.map(p=>`<span>${esc(clean(p.name))}${p.team?` · ${esc(p.team)}`:''}</span>`).join('')}</div><p style="font-size:12px">자리를 꼭 바꿔야 하면 사회자에게 말해주세요</p></div>`;return}
   if(ph==='rules'){
     const ld=(roles[tm]||{}).lead,lp=ld&&people[ld],mine=ld===pid;
-    const R=mine?`<div class="card role"><p>테이블 ${tm}의</p><b>진행자예요 🙌</b><ul><li>폰에 뜨는 순서대로 "다음 사람"을 눌러 넘겨요</li><li>말이 끝나면 폰의 꼬리 질문을 하나 읽어줘요</li><li>라운드 2에서 테이블이 고른 제안을 이 폰으로 적어요</li></ul><button class="ghost sm" id="quit">진행자 그만두기</button></div>`
+    const R=mine?`<div class="card role"><p>테이블 ${tm}의</p><b>테이블 진행자예요 🙌</b><ul><li>한 사람이 말을 마치면 "다음 사람"을 눌러요</li><li>말이 끝나면 폰의 꼬리 질문을 하나 읽어줘요</li><li>라운드 2에서 테이블이 고른 제안을 이 폰으로 적어요</li></ul><button class="ghost sm" id="quit">테이블 진행자 그만두기</button></div>`
       :lp?`<div class="card"><p>우리 테이블 진행자</p><b style="font-size:22px">${esc(clean(lp.name))}님</b><p style="margin-top:6px">편하게 이야기만 하면 돼요</p></div>`
-      :`<div class="card role" style="text-align:center"><p>테이블 ${tm}에 아직 진행자가 없어요</p><b style="font-size:20px">순서만 넘겨주면 되는 쉬운 역할이에요</b><button class="pri wide" id="vol" style="margin-top:12px">🙋 내가 진행자 할게요</button></div>`;
-    app.innerHTML=`<div class="v"><div class="rd">시작 전에</div><h1>테이블마다 진행자 한 명</h1><ul class="rules"><li>폰에 뜨는 순서대로 한 사람씩</li><li>형용사보다 장면으로 말하기</li><li>떠오르지 않으면 패스</li></ul>${R}</div>`;
+      :`<div class="card role" style="text-align:center"><p>테이블 ${tm}에 아직 테이블 진행자가 없어요</p><b style="font-size:20px">순서만 넘겨주면 되는 쉬운 역할이에요</b><button class="pri wide" id="vol" style="margin-top:12px">🙋 내가 테이블 진행자 할게요</button></div>`;
+    app.innerHTML=`<div class="v"><div class="rd">시작 전에</div><h1>테이블 진행자 한 명 정하기</h1><ul class="rules"><li>말할 순서는 폰이 알려줘요. 내 차례면 내 폰에 "지금 내 차례예요!"가 떠요</li><li>장면으로 이야기해요. 예: "출시 전날 밤 11시, 다 같이 QA 하던 순간"</li><li>떠오르지 않으면 패스</li></ul>${R}</div>`;
     if($('vol'))$('vol').onclick=async()=>{$('vol').disabled=true;const cur=await S.get(T('roles/'+tm));if(cur&&cur.lead&&people[cur.lead]&&cur.lead!==pid){roles[tm]=cur;mounted='';render();return}await S.set(T('roles/'+tm),{lead:pid,at:S.TS});try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}};
     if($('quit'))$('quit').onclick=()=>S.remove(T('roles/'+tm));return}
   if(ph==='r1'){
@@ -237,7 +237,7 @@ function render0(){
   if(ph==='r3w'){
     const i=ideas[tm]||{};
     if(isRec()){
-      app.innerHTML=`<div class="v"><div class="rd">라운드 2 · 진행자</div>${TB}<h1>${esc(cfg.q3)}</h1><p>테이블이 고른 제안을 적어주세요. 적는 대로 큰 화면에 보여요.</p>
+      app.innerHTML=`<div class="v"><div class="rd">라운드 2 · 테이블 진행자</div>${TB}<h1>${esc(cfg.q3)}</h1><p>테이블이 고른 제안을 적어주세요. 적는 대로 큰 화면에 보여요.</p>
         <div class="cats" role="radiogroup" aria-label="제안 종류">${CATS.map(c=>`<button type="button" data-c="${c[0]}" aria-pressed="${i.cat===c[0]}"><b>${c[1]}</b><small>${c[2]}</small></button>`).join('')}</div>
         <label class="fl">제안 한 줄<textarea id="it" maxlength="50" rows="2" placeholder="예: 매주 수요일은 회의 없는 날로">${esc(i.text||'')}</textarea></label><div class="cnt" id="ic">${(i.text||'').length} / 50</div>
         <label class="fl">왜 필요해요? <small>(선택)</small><input id="iw" maxlength="40" placeholder="예: 집중해서 일할 시간이 부족해요" value="${esc(i.why||'')}"></label>
@@ -248,7 +248,7 @@ function render0(){
       ['it','iw'].forEach(id=>{$(id).onfocus=()=>typing=true;$(id).onblur=()=>typing=false;$(id).oninput=()=>{$('ic').textContent=$('it').value.length+' / 50';$('io').textContent='';clearTimeout(draftT);draftT=setTimeout(()=>save(false),350)}});
       $('if').onclick=async()=>{if(!$('it').value.trim())return;clearTimeout(draftT);await save(true);$('io').textContent='확정했어요. 큰 화면에 표시됐어요'};return}
     const lp=people[(roles[tm]||{}).lead];
-    app.innerHTML=`<div class="v"><div class="rd">라운드 2 · 2027 제안</div>${TB}<h1>${esc(cfg.q3)}</h1><p class="how">${HOW.r3w}</p><p>${lp?esc(clean(lp.name))+'님이':'진행자가'} 적어요.</p>
+    app.innerHTML=`<div class="v"><div class="rd">라운드 2 · 2027 제안</div>${TB}<h1>${esc(cfg.q3)}</h1><p class="how">${HOW.r3w}</p><p>${lp?esc(clean(lp.name))+'님이':'테이블 진행자가'} 적어요.</p>
       <div class="card"><p style="font-size:12px;font-weight:700;margin-bottom:6px">우리 테이블 제안</p><div class="live" id="lv"></div></div>${dice()}</div>`;bindDice(cfg.k3);
     softIdeas();return}
   if(ph==='r3v'){
