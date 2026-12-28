@@ -440,6 +440,14 @@ body.remote .steps button.cur{background:var(--g);color:#0b1215}
 .brg i::after{content:"";position:absolute;right:-2px;top:50%;width:12px;height:12px;border-top:4px solid var(--g);border-right:4px solid var(--g);transform:translateY(-50%) rotate(45deg)}
 .brg b{animation:brgIn .6s 1.6s both}
 @keyframes brgGrow{from{transform:scaleX(0)}}@keyframes brgIn{from{opacity:0;transform:translateX(-12px)}}
+.igIntro{grid-template-rows:auto auto 1fr auto}
+.igSteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,28px);align-self:center}
+.igSteps li{border:1px solid var(--ln);border-radius:22px;padding:clamp(18px,2.4vw,34px);display:flex;flex-direction:column;gap:14px;animation:igStep .6s both}
+.igSteps li:nth-child(2){animation-delay:.25s}.igSteps li:nth-child(3){animation-delay:.5s}
+.igSteps b{width:clamp(40px,3.4vw,56px);aspect-ratio:1;border-radius:50%;background:var(--g);color:#0b1215;display:grid;place-items:center;font-size:clamp(20px,1.8vw,28px);font-weight:900}
+.igSteps span{font-size:clamp(20px,2vw,34px);font-weight:800;line-height:1.35;word-break:keep-all}
+@keyframes igStep{from{opacity:0;transform:translateY(14px)}}
+.igNote{text-align:center;color:var(--mut);font-weight:700;font-size:clamp(14px,1.2vw,20px);margin:0}
 </style>
 </head>
 <body>
@@ -588,7 +596,7 @@ function drawTimer(){timerSound();
   r.classList.toggle('low',L>0&&L<=Math.min(30,d*.2));r.classList.toggle('out',state.dur&&L<=0);r.classList.toggle('pz',!!state.paused);
   $('ringS').textContent=state.wait?'시작 전':state.paused?'일시정지':'';
 }
-function drawRemote(){if(!REMOTE)return;const i=IDX[state.ph]??0;$('rstep').textContent=STEPS[i][1]+(state.ph==='team'?' · '+slideName(state.ti||0):state.ph==='img'?` · ${(state.ti||0)+1}번`:'');const L=leftNow();$('rtime').textContent=state.dur?(state.wait?'시작 전 ':state.paused?'일시정지 ':'')+(L<=0?'시간 끝':fmt(L)):'';$('rcode').textContent=room}
+function drawRemote(){if(!REMOTE)return;const i=IDX[state.ph]??0;$('rstep').textContent=STEPS[i][1]+(state.ph==='team'?' · '+slideName(state.ti||0):state.ph==='img'?((state.ti||0)<0?' · 설명':` · ${(state.ti||0)+1}번`):'');const L=leftNow();$('rtime').textContent=state.dur?(state.wait?'시작 전 ':state.paused?'일시정지 ':'')+(L<=0?'시간 끝':fmt(L)):'';$('rcode').textContent=room}
 function loop(){drawTimer();drawRemote();tick=requestAnimationFrame(loop)}
 
 /* ---------- 워드클라우드 ---------- */
@@ -771,6 +779,11 @@ function mount(){
     stage.innerHTML=`${head('정리','이 단어들 뒤에 있는 이야기를 들어볼게요','이제 이 이야기들로 2026 팀 어워즈를 시작해요.',false)}<div class="body"><div class="wrapS"><div class="wcBox"><div class="wc" id="wc"></div></div><div class="stats" id="stats"></div></div></div>`;
   }else if(ph==='team'){
     mountAwards();
+  }else if(ph==='img'&&(state.ti||0)<0){
+    stage.innerHTML=`<div class="igS igIntro"><div class="igTop"><span>이미지 게임 · 시작 전에</span><b>질문 ${(cfg.ig||[]).length}개</b></div>
+      <div class="igQ"><small>마지막은 가볍게</small><h1>우리 테이블에서<br>가장 어울리는 사람은?</h1></div>
+      <ol class="igSteps"><li><b>1</b><span>사회자가 질문을 읽어요</span></li><li><b>2</b><span>"3·2·1!" 하면 모두 동시에<br>가장 어울리는 사람을 가리켜요 👉</span></li><li><b>3</b><span>가장 많이 지목된 사람이<br>한마디 해요</span></li></ol>
+      <p class="igNote">모두 웃자고 하는 가벼운 질문이에요. 폰은 내려놓고 테이블 사람들을 봐 주세요</p></div>`;
   }else if(ph==='img'){
     const L=cfg.ig||[],ti=Math.min(state.ti||0,L.length-1);
     stage.innerHTML=`<div class="igS"><div class="igTop"><span>이미지 게임 · 테이블 안에서</span><b>${ti+1} / ${L.length}</b></div>
@@ -824,9 +837,9 @@ function spinRoles(){
 }
 function drawSteps(){const i=IDX[state.ph]??0;$('steps').innerHTML=STEPS.map((s,k)=>`<button data-ph="${s[0]}" class="${k<i?'done':k===i?'cur':''}" ${k===i?'aria-current="step"':''}>${s[1]}</button>`).join('');
   $('steps').querySelectorAll('button').forEach(b=>b.onclick=()=>step(b.dataset.ph));
-  $('prevBtn').disabled=i===0;$('nextBtn').textContent=state.ph==='team'&&(state.ti||0)<cfg.teams.length+1?(slideOf((state.ti||0)+1)==='final'?'피날레':'다음 시상'):state.wait&&state.dur?'▶ 타이머 시작':state.ph==='img'?(!state.at?'▶ 3·2·1 시작':(state.ti||0)<(cfg.ig||[]).length-1?'다음 질문':'마무리'):state.ph==='end'?'처음으로':'다음';
+  $('prevBtn').disabled=i===0;$('nextBtn').textContent=state.ph==='team'&&(state.ti||0)<cfg.teams.length+1?(slideOf((state.ti||0)+1)==='final'?'피날레':'다음 시상'):state.wait&&state.dur?'▶ 타이머 시작':state.ph==='img'&&(state.ti||0)<0?'첫 질문 보기':state.ph==='img'?(!state.at?'▶ 3·2·1 시작':(state.ti||0)<(cfg.ig||[]).length-1?'다음 질문':'마무리'):state.ph==='end'?'처음으로':'다음';
   const timed=!!state.dur;$('pauseBtn').disabled=!timed;$('plusBtn').disabled=!timed;$('pauseBtn').textContent=state.wait?'시작':state.paused?'계속':'일시정지';}
-async function step(ph,extra){if(ph==='team')extra={ti:0,...extra};if(ph==='img')extra={ti:0,at:0,...extra};await go(ph,extra)}
+async function step(ph,extra){if(ph==='team')extra={ti:0,...extra};if(ph==='img')extra={ti:-1,at:0,...extra};await go(ph,extra)}
 
 function update(){
   const ph=state.ph;
@@ -900,11 +913,12 @@ function spawnClaps(n){const st=stage;softSnd(SND.clap);for(let k=0;k<Math.min(n
 /* ---------- 진행 버튼 ---------- */
 $('nextBtn').onclick=()=>{if(state.wait&&state.dur)return S.update(T('state'),{wait:false,paused:false,endAt:S.now()+(state.left||0)*1000});const i=IDX[state.ph]??0;
   if(state.ph==='team'&&(state.ti||0)<cfg.teams.length+1)return go('team',{ti:(state.ti||0)+1});
+  if(state.ph==='img'&&(state.ti||0)<0)return go('img',{ti:0,at:0});
   if(state.ph==='img'&&!state.at)return S.update(T('state'),{at:S.now()});
   if(state.ph==='img'&&(state.ti||0)<(cfg.ig||[]).length-1)return go('img',{ti:(state.ti||0)+1,at:0});
   if(state.ph==='end')return go('lobby');
   step(STEPS[Math.min(i+1,STEPS.length-1)][0])};
-$('prevBtn').onclick=()=>{const i=IDX[state.ph]??0;if(state.ph==='img'&&(state.ti||0)>0)return go('img',{ti:state.ti-1,at:0});if(state.ph==='team'&&(state.ti||0)>0)return go('team',{ti:state.ti-1});if(i>0)go(STEPS[i-1][0],STEPS[i-1][0]==='team'?{ti:cfg.teams.length+1}:{})};
+$('prevBtn').onclick=()=>{const i=IDX[state.ph]??0;if(state.ph==='img'&&(state.ti||0)>=0)return go('img',{ti:(state.ti||0)-1,at:0});if(state.ph==='team'&&(state.ti||0)>0)return go('team',{ti:state.ti-1});if(i>0)go(STEPS[i-1][0],STEPS[i-1][0]==='team'?{ti:cfg.teams.length+1}:{})};
 $('pauseBtn').onclick=()=>{if(!state.dur)return;if(state.paused)S.update(T('state'),{paused:false,wait:false,endAt:S.now()+(state.left||0)*1000});else S.update(T('state'),{paused:true,left:leftNow()})};
 $('plusBtn').onclick=()=>{if(!state.dur)return;if(state.paused)S.update(T('state'),{left:(state.left||0)+30,dur:Math.max(state.dur,(state.left||0)+30)});else{const L=leftNow()+30;S.update(T('state'),{endAt:S.now()+L*1000,dur:Math.max(state.dur,L)})}};
 document.addEventListener('keydown',e=>{if($('play').hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();$('nextBtn').click()}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();$('prevBtn').click()}if(e.key===' '){e.preventDefault();$('pauseBtn').click()}if(e.key==='f'||e.key==='F'){e.preventDefault();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}});
@@ -977,7 +991,7 @@ if(!REMOTE&&window.SFX){const hd=document.querySelector('header'),tb=hd.querySel
 </script>
 <script>
 /* 새 버전 알림: 열어둔 화면이 예전 버전이면 새로고침 안내 */
-(function(){const VER='2026-12-24b';const el=document.createElement('button');el.className='verBar';el.hidden=true;el.textContent='새 버전이 올라왔어요 · 눌러서 새로고침';el.onclick=()=>location.reload();document.body.appendChild(el);
+(function(){const VER='2026-12-28a';const el=document.createElement('button');el.className='verBar';el.hidden=true;el.textContent='새 버전이 올라왔어요 · 눌러서 새로고침';el.onclick=()=>location.reload();document.body.appendChild(el);
 const st=document.createElement('style');st.textContent='.verBar{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;background:#21d57c;color:#0b1215;border:0;border-radius:99px;padding:10px 18px;font:800 14px Pretendard,system-ui,sans-serif;box-shadow:0 6px 24px #0008;cursor:pointer}.verBar .v{opacity:.6;margin-left:8px}';document.head.appendChild(st);
 async function chk(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)el.hidden=false}catch(e){}}
 setTimeout(chk,4000);setInterval(chk,90000);window.APP_VER=VER})();
