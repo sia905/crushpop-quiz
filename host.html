@@ -336,7 +336,7 @@ body:not(.edit):not(.ui) .autobar button{opacity:0;pointer-events:none}
       <summary>텍스트로 한 번에 넣기 / 내보내기</summary>
       <p class="note">한 줄에 한 문제: 질문 | 보기A | 보기B | 보기C | 보기D | 정답(A~D) | 시간(초, 생략 시 20) | 2배(생략 가능)</p>
       <textarea id="bulk" rows="8" placeholder="세상에서 가장 뜨거운 바다는? | 태평양 | 홍해 | 열받은 바다 | 사해 | C | 20"></textarea>
-      <div class="etools" style="margin-bottom:0"><button class="sm pri" id="imp">이 내용으로 바꾸기</button><button class="sm" id="exp">현재 문제를 텍스트로</button><button class="sm" id="cpy">복사</button><span class="note" id="bulkMsg" style="align-self:center"></span></div>
+      <div class="etools" style="margin-bottom:0"><button class="sm pri" id="imp">이 내용으로 바꾸기</button><button class="sm" id="impAdd">기존 문제 뒤에 붙이기</button><button class="sm" id="exp">현재 문제를 텍스트로</button><button class="sm" id="cpy">복사</button><span class="note" id="bulkMsg" style="align-self:center"></span></div>
     </details>
     <div id="qList"></div>
   </section>
@@ -369,14 +369,14 @@ const SAMPLE=[
 ['[TMI] 노래방 18번이 트로트인 사람은?','동료 A','동료 B','동료 C','동료 D',2],
 ['[TMI] 아메리카노를 하루 4잔 마시는 사람은?','동료 A','동료 B','동료 C','동료 D',0],
 ['[TMI] 올해 혼자 해외여행을 다녀온 사람은?','동료 A','동료 B','동료 C','동료 D',3],
-['크러쉬팝의 슬로건은?','선 넘는 취향의 시작','설렘의 시작','대화의 시작','취향의 발견',0],
-['크러쉬팝은 어떤 앱일까?','웹툰 앱','AI 캐릭터 채팅 앱','데이팅 앱','음악 앱',1],
-['2026년 우리가 출시한 신규 기능 수는?','00개','00개','00개','00개',0],
-['2026년 가장 많이 대화한 캐릭터는?','캐릭터 A','캐릭터 B','캐릭터 C','캐릭터 D',0],
-['2026년 우리 팀의 총 커밋 수에 가장 가까운 것은?','0,000','0,000','0,000','0,000',0],
-['2026년 새로 합류한 동료는 몇 명?','0명','0명','0명','0명',0],
-['올해 크러쉬팝 플레이 유저 수에 가장 가까운 것은?','00만','00만','00만','00만',0],
-['2027년 우리가 가장 먼저 넘을 선은?','보기 A','보기 B','보기 C','보기 D',0]
+['올해 콘텐츠팀이 크러쉬팝에 올린 작품 수에 가장 가까운 것은?','90개','140개','190개','240개',2],
+['크러쉬팝 일본 서비스의 이름은?','Gate','OFFblank','Nova','Crushpop JP',1],
+['올해 크러쉬팝에서 오간 대화량에 가장 가까운 것은?','320만','1,000만','3,200만','1억',2],
+['12월 신규 가입자 중 해외 유저 비중은?','5%','15%','30%','50%',2],
+['크러쉬팝 앱(iOS·Android)이 출시된 달은?','3월','5월','7월','9월',2],
+['4월 35%였던 핫픽스 비중, 12월에는?','20%','10%','5%','0%',3],
+['올해 야근 배달 1위 메뉴는?','쿠차라','토요커리','마라탕','떡볶이',1],
+['일본 오픈 다음 달, 일본 매출은 첫 달의 약 몇 배?','2배','5배','10배','20배',3]
 ].map((r,i)=>({q:r[0],o:r.slice(1,5),c:r[5],t:20,x2:i>=18}));
 let bank;try{bank=JSON.parse(ls.get('kq-bank'))}catch(e){}
 if(!Array.isArray(bank)||!bank.length)bank=SAMPLE.map(x=>JSON.parse(JSON.stringify(x)));
@@ -419,12 +419,19 @@ $('sampleQ').onclick=()=>{bank=SAMPLE.map(x=>JSON.parse(JSON.stringify(x)));draw
 const toText=()=>bank.map(q=>[q.q,...q.o,LT[q.c],q.t,q.x2?'2배':''].join(' | ').replace(/ \| $/,'')).join('\n');
 $('exp').onclick=()=>{$('bulk').value=toText();$('bulkMsg').textContent=''};
 $('cpy').onclick=async()=>{try{await navigator.clipboard.writeText($('bulk').value||toText());$('bulkMsg').textContent='복사했어요'}catch(e){$('bulkMsg').textContent='복사가 막혔어요. 직접 선택해 복사해주세요'}};
+const parseBulk=()=>$('bulk').value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a.length>=6&&/^[ABCD]$/i.test(a[5])).map(a=>({q:a[0],o:a.slice(1,5),c:LT.indexOf(a[5].toUpperCase()),t:+a[6]||20,x2:/2/.test(a[7]||'')}));
 $('imp').onclick=()=>{
-  const rows=$('bulk').value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a.length>=6&&/^[ABCD]$/i.test(a[5]));
+  const rows=parseBulk();
   if(!rows.length){$('bulkMsg').textContent='형식에 맞는 줄이 없어요';return}
   const oldImg=Object.fromEntries(bank.filter(x=>x.img).map(x=>[x.q,x.img]));
-  bank=rows.map(a=>({q:a[0],o:a.slice(1,5),c:LT.indexOf(a[5].toUpperCase()),t:+a[6]||20,x2:/2/.test(a[7]||''),...(oldImg[a[0]]?{img:oldImg[a[0]]}:{})}));
+  bank=rows.map(q=>oldImg[q.q]?{...q,img:oldImg[q.q]}:q);
   drawEditor();$('bulkMsg').textContent=`${bank.length}문제로 바꿨어요`;
+};
+$('impAdd').onclick=()=>{
+  const rows=parseBulk();
+  if(!rows.length){$('bulkMsg').textContent='형식에 맞는 줄이 없어요';return}
+  const have=new Set(bank.map(q=>q.q)),add=rows.filter(q=>!have.has(q.q));
+  bank=bank.concat(add);drawEditor();$('bulkMsg').textContent=`${add.length}문제를 뒤에 붙였어요 · 총 ${bank.length}문제`+(rows.length>add.length?` (같은 문제 ${rows.length-add.length}개는 건너뜀)`:'');
 };
 
 /* ---------- 방 ---------- */
@@ -649,7 +656,7 @@ drawEditor();subscribe();
 <script src="chars.js"></script>
 <script>
 /* 새 버전 알림: 열어둔 화면이 예전 버전이면 새로고침 안내 */
-(function(){const VER='2026-12-24a';const el=document.createElement('button');el.className='verBar';el.hidden=true;el.textContent='새 버전이 올라왔어요 · 눌러서 새로고침';el.onclick=()=>location.reload();document.body.appendChild(el);
+(function(){const VER='2026-12-28a';const el=document.createElement('button');el.className='verBar';el.hidden=true;el.textContent='새 버전이 올라왔어요 · 눌러서 새로고침';el.onclick=()=>location.reload();document.body.appendChild(el);
 const st=document.createElement('style');st.textContent='.verBar{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;background:#21d57c;color:#0b1215;border:0;border-radius:99px;padding:10px 18px;font:800 14px Pretendard,system-ui,sans-serif;box-shadow:0 6px 24px #0008;cursor:pointer}.verBar .v{opacity:.6;margin-left:8px}';document.head.appendChild(st);
 async function chk(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)el.hidden=false}catch(e){}}
 setTimeout(chk,4000);setInterval(chk,90000);window.APP_VER=VER})();
