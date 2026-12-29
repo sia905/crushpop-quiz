@@ -558,7 +558,7 @@ const DEF={q1:'나의 2026을 한 단어로 하면? 그 단어가 떠오르는 �
 k1:['올해 가장 많이 한 말','가장 많이 연 툴','올해의 나를 날씨로','처음 해본 일','가장 바빴던 달','퇴근길 기분'],
 k2:['3월 웹 출시','7월 앱 출시','11월 일본 진출','12월 영어권 출시','급한 수정 부탁','입사 첫 주','같이 먹은 점심','회의 정리해 준 사람'],
 k3:['회의 줄이기','팀 섞인 점심','사내 스터디','유연근무','장비 · 툴','사내 행사','공간 · 휴게실','필립과 커피챗'],
-ig:['2027년에 제일 먼저 유명해질 것 같은 사람','무인도에 딱 한 명 데려간다면','회식 때 마지막까지 남아 있을 것 같은 사람','몰래 엄청난 취미가 있을 것 같은 사람','좀비 사태에서 끝까지 살아남을 것 같은 사람','갑자기 유튜버가 돼도 이상하지 않을 사람','크러쉬팝에서 제일 궁금했던 사람','오늘 처음 제대로 이야기해 본 사람']};
+ig:['무인도에 딱 한 명 데려간다면','키보드 배틀 잘 뜰 것 같은 사람','올해 연말 약속이 제일 많을 것 같은 사람','앵챗(AI챗) 제일 많이 할 것 같은 사람','집들이 가고 싶은 사람','엄마 말 제일 안 듣게 생긴 사람','회식 때 마지막까지 남아 있을 것 같은 사람','크러쉬팝에서 제일 궁금했던 사람']};
 const CATN={work:'일하는 방식',culture:'우리 문화',ask:'필립에게 요청'};
 const ALL='__all';const tname=t=>t===ALL?'우리 모두':t+'팀';
 const STEPS=[['lobby','입장'],['rules','테이블 진행자 정하기'],['r1','한 단어'],['r3w','2027 제안'],['r3v','하트 투표'],['r3r','결과'],['img','이미지 게임'],['end','결산으로']];
@@ -991,7 +991,7 @@ if(!REMOTE&&window.SFX){const hd=document.querySelector('header'),tb=hd.querySel
 </script>
 <script>
 /* 새 버전 알림: 열어둔 화면이 예전 버전이면 새로고침 안내 */
-(function(){const VER='2026-12-28a';const el=document.createElement('button');el.className='verBar';el.hidden=true;el.textContent='새 버전이 올라왔어요 · 눌러서 새로고침';el.onclick=()=>location.reload();document.body.appendChild(el);
+(function(){const VER='2026-12-29a';const el=document.createElement('button');el.className='verBar';el.hidden=true;el.textContent='새 버전이 올라왔어요 · 눌러서 새로고침';el.onclick=()=>location.reload();document.body.appendChild(el);
 const st=document.createElement('style');st.textContent='.verBar{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;background:#21d57c;color:#0b1215;border:0;border-radius:99px;padding:10px 18px;font:800 14px Pretendard,system-ui,sans-serif;box-shadow:0 6px 24px #0008;cursor:pointer}.verBar .v{opacity:.6;margin-left:8px}';document.head.appendChild(st);
 async function chk(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)el.hidden=false}catch(e){}}
 setTimeout(chk,4000);setInterval(chk,90000);window.APP_VER=VER})();
