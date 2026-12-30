@@ -48,7 +48,7 @@ const S=window.KQ,$=id=>document.getElementById(id),app=$('app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SH=['▲','◆','●','■'];
 let room=(new URLSearchParams(location.search).get('room')||'').replace(/\D/g,'').slice(0,4);
-let state=null,players={},answers={},unA=null,aQi=-1,unsubs=[],lock=0;
+let state=null,players={},online={},answers={},unA=null,aQi=-1,unsubs=[],lock=0;
 const R=p=>`rooms/${room}${p?'/'+p:''}`;
 
 function ask(msg){
@@ -57,10 +57,10 @@ function ask(msg){
 }
 function start(){
   $('rc').textContent=room;unsubs.forEach(u=>u());
-  unsubs=[S.on(R('state'),v=>{state=v;watch();draw()}),S.on(R('players'),v=>{players=v||{};draw()})];
+  unsubs=[S.on(R('state'),v=>{state=v;watch();draw()}),S.on(R('players'),v=>{players=v||{};draw()}),S.on(R('online'),v=>{online=v||{};draw()})];
 }
 function watch(){if(!state||state.phase!=='question'){unA&&unA();unA=null;aQi=-1;return}if(aQi===state.qi)return;aQi=state.qi;unA&&unA();unA=S.on(R('answers/'+state.qi),v=>{answers=v||{};draw()})}
-const n=()=>Object.keys(players).length;
+const n=()=>Object.entries(players).filter(([k,p])=>p.bot||online[k]).length;
 const left=()=>{if(!state||state.phase!=='question'||typeof state.startAt!=='number')return null;return Math.max(0,state.q.t-(S.now()-state.startAt)/1000)};
 function send(a){if(lock)return;lock=1;$('act').disabled=true;try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
   S.set(R('cmd'),{a,id:Math.random().toString(36).slice(2),at:S.TS}).catch(()=>{$('er').textContent='보내지 못했어요. 연결을 확인해주세요'});
@@ -71,7 +71,7 @@ function draw(){
   let title='',sub='',btn='',body='';
   if(ph==='lobby'){title='대기실';sub=`${n()}명 입장`;btn='게임 시작'}
   else if(ph==='question'){title=`문제 ${qi} / ${tot}`;sub=state.q&&state.q.x2?'점수 2배 문제':'';btn='정답 바로 공개';
-    const a=Object.keys(answers).filter(k=>players[k]).length,L=left();
+    const a=Object.keys(answers).filter(k=>players[k]&&(players[k].bot||online[k])).length,L=left();
     body=`<div class="meter"><div><small>응답</small><b>${a} / ${n()}</b></div><div><small>남은 시간</small><b id="lt" class="${L!==null&&L<5?'low':''}">${L===null?'-':Math.ceil(L)}</b></div></div>
       <div class="q"><small>지금 문제</small>${esc(state.q&&state.q.text)}</div>`}
   else if(ph==='reveal'){title=`문제 ${qi} 정답 공개`;btn='순위 보기';
