@@ -96,7 +96,7 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 const qs=new URLSearchParams(location.search),preview=qs.has('preview');
 let qimgCache=null;
 let room=(qs.get('room')||'').replace(/\D/g,'').slice(0,4);
-let nextInfo=null,pid=null,me=null,state=null,players={},answered={},unsubs=[],raf=0,ansCount=0,ansUnsub=null,ansQi=-1;
+let nextInfo=null,pid=null,me=null,state=null,players={},online={},answered={},unsubs=[],raf=0,ansCount=0,ansUnsub=null,ansQi=-1;
 
 function joinView(msg){
   app.innerHTML=`<div class="center"><h1>크러쉬팝 퀴즈쇼</h1><p>방 코드와 이름을 입력하고 들어오세요</p>
@@ -122,7 +122,9 @@ function start(){
   unsubs=[
     S.on(`rooms/${room}/players`,v=>{players=v||{};const was=me;me=players[pid]||null;if(was&&!me){stop();joinView('진행자가 내보냈어요. 다시 입장할 수 있어요');return}topbar();if(state&&(state.phase!=='question'||!was))render()}),
     S.on(`rooms/${room}/state`,v=>{state=v;render()}),
-    S.on(`rooms/${room}/next`,v=>{nextInfo=v||null})
+    S.on(`rooms/${room}/next`,v=>{nextInfo=v||null}),
+    S.on(`rooms/${room}/online`,v=>{online=v||{};const e=$('wc');if(e)e.textContent=`${ansCount} / ${total()}명 제출`}),
+    S.presence(`rooms/${room}/online/${pid}`)
   ];
 }
 function stop(){unsubs.forEach(u=>u());unsubs=[];ansUnsub&&ansUnsub();ansUnsub=null;ansQi=-1;cancelAnimationFrame(raf);$('meName').textContent='';$('meScore').textContent=''}
@@ -131,10 +133,11 @@ const countUp=r=>r.querySelectorAll('[data-to]').forEach(el=>{const a=+el.datase
 const cur=p=>p.last&&p.last.qi===state.qi;
 const rnd=p=>{const l=p.last;if(!cur(p)||l.a<0)return'<span class="r">미응답</span>';const t=l.sec>=0?`${l.sec}초`:'';return l.ok?`<span class="r ok">${t||'정답'}</span>`:`<span class="r no">오답${t?' · '+t:''}</span>`};
 const tot=p=>{const g=cur(p)?(p.last.pts||0):0,s=p.score||0;return`<span class="s">${g>0?`<em>+${g.toLocaleString()}</em>`:''}<b data-from="${s-g}" data-to="${s}">${(s-g).toLocaleString()}</b></span>`};
-const ranked=()=>Object.entries(players).map(([id,p])=>({id,...p})).sort((a,b)=>(b.score||0)-(a.score||0));
+const isOn=(id,p)=>p.bot||online[id]||id===pid;
+const ranked=()=>Object.entries(players).filter(([id,p])=>isOn(id,p)||(p.score||0)>0).map(([id,p])=>({id,...p})).sort((a,b)=>(b.score||0)-(a.score||0));
 const ak=()=>state?state.qi+'@'+state.startAt:'';
 const myRank=()=>ranked().findIndex(p=>p.id===pid)+1;
-const total=()=>Object.keys(players).length;
+const total=()=>Object.entries(players).filter(([id,p])=>isOn(id,p)).length;
 
 function watchAns(qi){
   if(ansQi===qi)return;ansQi=qi;ansUnsub&&ansUnsub();
