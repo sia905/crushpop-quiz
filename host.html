@@ -356,13 +356,13 @@ const SH=['▲','◆','●','■'],LT='ABCD',COL=['var(--a)','var(--b)','var(--c
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 /* ---------- 문제 은행 ---------- */
-const SAMPLE=[{"q": "필립의 본명은?", "o": ["김필주", "이필주", "이필립", "이크리스피"], "c": 1, "t": 15, "x2": false}, {"q": "더크리스피의 창립 기념일은?", "o": ["7월 7일", "6월 21일", "7월 29일", "4월 21일"], "c": 2, "t": 20, "x2": false}, {"q": "더크리스피 본사가 등록된 곳은?", "o": ["서울 강남", "성남 판교", "강원 원주", "필립네 거실"], "c": 0, "t": 15, "x2": false}, {"q": "플랫폼팀은 총 몇 명일까요? (12월 입사자 포함)", "o": ["9명", "10명", "11명", "세다가 한 명 또 입사함"], "c": 1, "t": 15, "x2": false}, {"q": "크러쉬팝 한국 웹이 처음 문을 연 날은?", "o": ["1월 2일", "3월 31일", "4월 1일 (만우절 아님)", "7월 30일"], "c": 1, "t": 20, "x2": false}, {"q": "크러쉬팝 한국 앱(iOS·Android) 출시일은?", "o": ["5월 30일", "7월 30일", "9월 23일", "심사 통과한 날이 출시일"], "c": 1, "t": 20, "x2": false}, {"q": "행사일 기준, 올해 크러쉬팝이 나간 시장(나라·지역)은 몇 개?", "o": ["K-POP, J-POP 해서 2개", "3개", "4개", "아 몰랑"], "c": 2, "t": 15, "x2": false}, {"q": "올해 콘텐츠제작팀이 낸 작품 수는?", "o": ["90개", "150개", "190개", "셀 수 없이 많음 (진짜로)"], "c": 2, "t": 20, "x2": false}, {"q": "올해 크러쉬팝 채팅 수에 가장 가까운 것은?", "o": ["약 170만 건", "약 1,700만 건", "약 5,000만 건", "내 카톡보다 많음"], "c": 1, "t": 20, "x2": false}, {"q": "올해 누적 신규 가입자 수에 가장 가까운 것은?", "o": ["약 4,500명", "약 2만 명", "약 4.5만 명", "원주시 인구 전체"], "c": 2, "t": 20, "x2": false}, {"q": "올해 운영 서버에 배포한 횟수는?", "o": ["약 50번", "약 120번", "약 250번", "버그는 없어요, 기능이에요"], "c": 2, "t": 20, "x2": false}, {"q": "일본 매출은 11월보다 12월에 몇 배 늘었을까?", "o": ["2배", "5배", "20배", "엔화라서 계산 못 함"], "c": 2, "t": 20, "x2": false}, {"q": "결제 유저는 월 평균 4명에서 몇 명이 됐을까?", "o": ["40명", "488명", "4,000명", "그 4명 다 우리 팀"], "c": 1, "t": 20, "x2": false}, {"q": "19:00 퇴근 직전 가장 듣기 무서운 말은?", "o": ["내일 봬요", "혹시 5분만 시간 되세요?", "수고하셨습니다", "오늘 회식이에요"], "c": 1, "t": 15, "x2": false}, {"q": "맨 처음 대화량 20만을 넘긴 작품은?", "o": ["자세 잡아, 신체 검사한다", "남태하", "ΛV 상납 지옥 『専属』", "짖어봐, 우리 전용 펫"], "c": 3, "t": 20, "x2": false}, {"q": "QA가 출시 전에 미리 잡아낸 이슈는 몇 건?", "o": ["약 300건", "약 700건", "약 1,250건", "1250원"], "c": 2, "t": 20, "x2": true}, {"q": "올해 작품 제목에 가장 많이 들어간 단어는?", "o": ["오메가", "선배", "남친", "아저씨"], "c": 2, "t": 20, "x2": true}];
+const SAMPLE=[{"q": "필립의 본명은?", "o": ["김필주", "이필주", "이필립", "이크리스피"], "c": 1, "t": 15, "x2": false}, {"q": "더크리스피의 창립 기념일은?", "o": ["7월 7일", "6월 21일", "7월 29일", "4월 21일"], "c": 2, "t": 20, "x2": false}, {"q": "더크리스피 본사가 등록된 곳은?", "o": ["서울 강남", "성남 판교", "강원 원주", "필립네 거실"], "c": 0, "t": 15, "x2": false}, {"q": "플랫폼팀은 총 몇 명일까요? (12월 입사자 포함)", "o": ["9명", "10명", "11명", "세다가 한 명 또 입사함"], "c": 1, "t": 15, "x2": false}, {"q": "크러쉬팝 한국 웹이 처음 문을 연 날은?", "o": ["1월 2일", "3월 31일", "4월 1일 (만우절 아님)", "7월 30일"], "c": 1, "t": 20, "x2": false}, {"q": "크러쉬팝 한국 앱(iOS·Android) 출시일은?", "o": ["5월 30일", "7월 30일", "9월 23일", "심사 통과한 날이 출시일"], "c": 1, "t": 20, "x2": false}, {"q": "행사일 기준, 올해 크러쉬팝이 나간 시장(나라·지역)은 몇 개?", "o": ["K-POP, J-POP 해서 2개", "3개", "4개", "아 몰랑"], "c": 2, "t": 15, "x2": false}, {"q": "올해 콘텐츠제작팀이 낸 작품 수는?", "o": ["90개", "150개", "190개", "셀 수 없이 많음 (진짜로)"], "c": 2, "t": 20, "x2": false}, {"q": "올해 크러쉬팝 채팅 수에 가장 가까운 것은?", "o": ["약 170만 건", "약 1,700만 건", "약 5,000만 건", "내 카톡보다 많음"], "c": 1, "t": 20, "x2": false}, {"q": "올해 누적 신규 가입자 수에 가장 가까운 것은?", "o": ["약 4,500명", "약 2만 명", "약 4.5만 명", "원주시 인구 전체"], "c": 2, "t": 20, "x2": false}, {"q": "올해 운영 서버에 배포한 횟수는?", "o": ["약 50번", "약 120번", "약 250번", "버그는 없어요, 기능이에요"], "c": 2, "t": 20, "x2": false}, {"q": "일본 매출은 11월보다 12월에 몇 배 늘었을까?", "o": ["2배", "5배", "20배", "엔화라서 계산 못 함"], "c": 2, "t": 20, "x2": false}, {"q": "결제 유저는 월 평균 4명에서 몇 명이 됐을까?", "o": ["40명", "488명", "4,000명", "그 4명 다 우리 팀"], "c": 1, "t": 20, "x2": false}, {"q": "19:00 퇴근 직전 가장 듣기 무서운 말은?", "o": ["내일 봬요", "혹시 5분만 시간 되세요?", "수고하셨습니다", "오늘 회식이에요"], "c": 1, "t": 15, "x2": false}, {"q": "맨 처음 대화량 20만을 넘긴 작품은?", "o": ["자세 잡아, 신체 검사한다", "남태하", "ΛV 상납 지옥 『専属』", "짖어봐, 우리 전용 펫"], "c": 3, "t": 20, "x2": false}, {"q": "〈명성빌라에 어서오세요!〉 제목을 바꿀 때 실제 후보에 없었던 것은?", "o": ["집이 낡고 이웃이 친절해요", "이웃집 남자들이 도와줘요", "월세 대신 사랑으로 갚아요", "저렴한 빌라의 친절한 이웃"], "c": 2, "t": 20, "x2": false}, {"q": "〈오야붕의 아가〉 1편 부제는 『夜의 사육』. 그렇다면 2편 부제는?", "o": ["月의 소유", "血의 계약", "潮의 쟁탈", "花의 구속"], "c": 2, "t": 20, "x2": false}, {"q": "다음 중 올해 매출 TOP 3가 아닌 작품은?", "o": ["오야붕의 아가 『夜의 사육』", "▸▸전지적 게이트 시점◂◂", "쿼터백이 너무해! xoxo", "외계형제의 반려인간"], "c": 2, "t": 20, "x2": false}, {"q": "QA가 출시 전에 미리 잡아낸 이슈는 몇 건?", "o": ["약 300건", "약 700건", "약 1,250건", "1250원"], "c": 2, "t": 20, "x2": true}, {"q": "올해 작품 제목에 가장 많이 들어간 단어는?", "o": ["오메가", "선배", "남친", "아저씨"], "c": 2, "t": 20, "x2": true}];
 let bank;try{bank=JSON.parse(ls.get('kq-bank'))}catch(e){}
 if(!Array.isArray(bank)||!bank.length)bank=SAMPLE.map(x=>JSON.parse(JSON.stringify(x)));
 /* 예전 기본 문제만 들어 있으면(직접 고친 적 없으면) 새 기본 문제로 바꿔요 */
-{const OLDQ=new Set(['세상에서 가장 뜨거운 바다는?','왕이 넘어지면?','소가 웃는 소리는?','남한에서 가장 높은 산은?','1년 중 낮이 가장 긴 날은?','크러쉬팝의 슬로건은?','크러쉬팝은 어떤 앱일까?','2026년 우리가 출시한 신규 기능 수는?','2026년 가장 많이 대화한 캐릭터는?','2026년 우리 팀의 총 커밋 수에 가장 가까운 것은?','2026년 새로 합류한 동료는 몇 명?','올해 크러쉬팝 플레이 유저 수에 가장 가까운 것은?','2027년 우리가 가장 먼저 넘을 선은?','올해 콘텐츠팀이 크러쉬팝에 올린 작품 수에 가장 가까운 것은?','크러쉬팝 일본 서비스의 이름은?','올해 크러쉬팝에서 오간 대화량에 가장 가까운 것은?','12월 신규 가입자 중 해외 유저 비중은?','크러쉬팝 앱(iOS·Android)이 출시된 달은?','4월 35%였던 핫픽스 비중, 12월에는?','올해 야근 배달 1위 메뉴는?','일본 오픈 다음 달, 일본 매출은 첫 달의 약 몇 배?','우리 앱 이름의 정확한 영문 표기는?','필립의 본명은?','더크리스피의 창립 기념일은?','더크리스피 본사가 등록된 곳은?','플랫폼팀은 총 몇 명일까요? (12월 입사자 포함)','크러쉬팝 한국 웹이 처음 문을 연 날은?','크러쉬팝 한국 앱(iOS·Android) 출시일은?','일본에서 오픈한 서비스 이름은?','행사일 기준, 올해 크러쉬팝이 나간 시장(나라·지역)은 몇 개?','대만 웹 오픈일은?','올해 콘텐츠제작팀이 낸 작품 수는?','올해 크러쉬팝 채팅 수에 가장 가까운 것은?','올해 누적 신규 가입자 수에 가장 가까운 것은?','올해 운영 서버에 배포한 횟수는?','QA가 출시 전에 미리 잡아낸 이슈는 몇 건?','일본 매출은 11월보다 12월에 몇 배 늘었을까?','결제 유저는 월 평균 4명에서 몇 명이 됐을까?','19:00 퇴근 직전 가장 듣기 무서운 말은?','12월 하루에 앱을 쓰는 사람 수(DAU)는 5월보다 몇 배 커졌을까?','올해 크러쉬팝이 쌓은 매출에 가장 가까운 것은?']);
+{const OLDQ=new Set(['세상에서 가장 뜨거운 바다는?','왕이 넘어지면?','소가 웃는 소리는?','남한에서 가장 높은 산은?','1년 중 낮이 가장 긴 날은?','크러쉬팝의 슬로건은?','크러쉬팝은 어떤 앱일까?','2026년 우리가 출시한 신규 기능 수는?','2026년 가장 많이 대화한 캐릭터는?','2026년 우리 팀의 총 커밋 수에 가장 가까운 것은?','2026년 새로 합류한 동료는 몇 명?','올해 크러쉬팝 플레이 유저 수에 가장 가까운 것은?','2027년 우리가 가장 먼저 넘을 선은?','올해 콘텐츠팀이 크러쉬팝에 올린 작품 수에 가장 가까운 것은?','크러쉬팝 일본 서비스의 이름은?','올해 크러쉬팝에서 오간 대화량에 가장 가까운 것은?','12월 신규 가입자 중 해외 유저 비중은?','크러쉬팝 앱(iOS·Android)이 출시된 달은?','4월 35%였던 핫픽스 비중, 12월에는?','올해 야근 배달 1위 메뉴는?','일본 오픈 다음 달, 일본 매출은 첫 달의 약 몇 배?','우리 앱 이름의 정확한 영문 표기는?','필립의 본명은?','더크리스피의 창립 기념일은?','더크리스피 본사가 등록된 곳은?','플랫폼팀은 총 몇 명일까요? (12월 입사자 포함)','크러쉬팝 한국 웹이 처음 문을 연 날은?','크러쉬팝 한국 앱(iOS·Android) 출시일은?','일본에서 오픈한 서비스 이름은?','행사일 기준, 올해 크러쉬팝이 나간 시장(나라·지역)은 몇 개?','대만 웹 오픈일은?','올해 콘텐츠제작팀이 낸 작품 수는?','올해 크러쉬팝 채팅 수에 가장 가까운 것은?','올해 누적 신규 가입자 수에 가장 가까운 것은?','올해 운영 서버에 배포한 횟수는?','QA가 출시 전에 미리 잡아낸 이슈는 몇 건?','일본 매출은 11월보다 12월에 몇 배 늘었을까?','결제 유저는 월 평균 4명에서 몇 명이 됐을까?','19:00 퇴근 직전 가장 듣기 무서운 말은?','12월 하루에 앱을 쓰는 사람 수(DAU)는 5월보다 몇 배 커졌을까?','올해 크러쉬팝이 쌓은 매출에 가장 가까운 것은?','맨 처음 대화량 20만을 넘긴 작품은?','올해 작품 제목에 가장 많이 들어간 단어는?']);
  const isOld=q=>q&&(OLDQ.has(q.q)||/^\[TMI\]/.test(q.q)&&q.o&&q.o[0]==='동료 A');
- if(ls.get('kq-bank-ver')!=='4'){if(bank.every(isOld)){bank=SAMPLE.map(x=>JSON.parse(JSON.stringify(x)));try{localStorage.setItem('kq-bank',JSON.stringify(bank))}catch(e){}}try{localStorage.setItem('kq-bank-ver','4')}catch(e){}}}
+ if(ls.get('kq-bank-ver')!=='5'){if(bank.every(isOld)){bank=SAMPLE.map(x=>JSON.parse(JSON.stringify(x)));try{localStorage.setItem('kq-bank',JSON.stringify(bank))}catch(e){}}try{localStorage.setItem('kq-bank-ver','5')}catch(e){}}}
 function loadImg(file){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight;const M=1280;if(w>M||h>M){const k=M/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);let qv=.8,u=c.toDataURL('image/jpeg',qv);while(u.length>280000&&qv>.4){qv-=.1;u=c.toDataURL('image/jpeg',qv)}ok(u)};im.src=r.result};r.readAsDataURL(file)})}
 const saveBank=()=>{try{localStorage.setItem('kq-bank',JSON.stringify(bank))}catch(e){alert('이미지가 너무 많아 브라우저에 저장하지 못했어요. 이미지 수를 줄여주세요.')}$('qTotal').textContent=`총 ${bank.length}문제`+(bank.length>20?' · 20문제 권장':'')};
 
@@ -424,13 +424,14 @@ if(!room){room=newCode();ls.set('kq-room',room)}
 const R=p=>`rooms/${room}${p?'/'+p:''}`;
 const playerURL=()=>{const u=new URL(location.pathname.endsWith('host.html')?'index.html':'play.html',location.href);u.search='?room='+room;return u.href};
 
-let aQi=-1,state={phase:'lobby'},players={},answers={},unsubs=[],unsubA=null,qStart=0,raf=0,revealing=false,botTimers=[],chk=0,autoLb=0;
+let aQi=-1,state={phase:'lobby'},players={},online={},answers={},unsubs=[],unsubA=null,qStart=0,raf=0,revealing=false,botTimers=[],chk=0,autoLb=0;
 function subscribe(){
   unsubs.forEach(u=>u());unsubA&&unsubA();unsubA=null;aQi=-1;cmdInit=false;lastCmd=null;drawRemoteQR();
   $('roomCode').textContent=room;
   unsubs=[
     S.on(R('state'),v=>{if(!v){S.set(R('state'),{phase:'lobby'});return}state=v;render()}),
     S.on(R('players'),v=>{players=v||{};drawPlayers();if(state.phase==='lobby')render();checkAll()}),
+    S.on(R('online'),v=>{online=v||{};drawPlayers();drawCount();if(state.phase==='lobby')render();checkAll()}),
     S.on(R('cmd'),onCmd)
   ];
   if(!$('phone').hidden)$('phoneFrame').src=playerURL()+'&preview=1';
@@ -438,10 +439,13 @@ function subscribe(){
 
 /* ---------- 참가자 ---------- */
 const plist=()=>Object.entries(players).map(([id,p])=>({id,...p}));
-const ranked=()=>plist().sort((a,b)=>(b.score||0)-(a.score||0));
+/* 접속 중인 사람만: 화면을 닫거나 나가면 빠지고, 돌아오면 점수 그대로 다시 들어와요 */
+const isOn=p=>p.bot||!!online[p.id];
+const alist=()=>plist().filter(isOn);
+const ranked=()=>plist().filter(p=>isOn(p)||(p.score||0)>0).sort((a,b)=>(b.score||0)-(a.score||0));
 function drawPlayers(){
-  const ps=plist();$('pCount').textContent=ps.length+'명';
-  $('pList').innerHTML=ps.map(p=>`<span class="chip ${p.bot?'bot':''}">${esc(p.name)}<button data-kick="${esc(p.id)}" aria-label="${esc(p.name)} 내보내기">×</button></span>`).join('')||'<span class="note">아직 아무도 없어요</span>';
+  const ps=plist();$('pCount').textContent=alist().length+'명';
+  $('pList').innerHTML=ps.map(p=>`<span class="chip ${p.bot?'bot':''}" style="${isOn(p)?'':'opacity:.4'}" title="${isOn(p)?'접속 중':'나감'}">${esc(p.name)}<button data-kick="${esc(p.id)}" aria-label="${esc(p.name)} 내보내기">×</button></span>`).join('')||'<span class="note">아직 아무도 없어요</span>';
 }
 $('pList').addEventListener('click',e=>{const id=e.target.dataset.kick;if(id)S.remove(R('players/'+id))});
 const BOTN=['하늘','준호','서연','민재','다은','태윤','지아','현우','소희','도윤','예린','지훈','유나','민혁','수아','재원','하린','건우','채원','시우','은비','정훈','지민','아라','하진','도현'];
@@ -467,10 +471,10 @@ async function startQ(i){
   cancelAnimationFrame(raf);tick();
 }
 function watchAnswers(i){aQi=i;unsubA&&unsubA();unsubA=S.on(R('answers/'+i),v=>{answers=v||{};drawCount();checkAll()})}
-function answeredCount(){return plist().filter(p=>answers[p.id]).length}
+function answeredCount(){return alist().filter(p=>answers[p.id]).length}
 function checkAll(){
   if(state.phase!=='question'||revealing)return;
-  const n=plist().length;if(n>0&&answeredCount()>=n)reveal();
+  const n=alist().length;if(n>0&&answeredCount()>=n)reveal();
 }
 function tick(){
   if(state.phase!=='question'){clearInterval(chk);chk=0;return}
@@ -521,7 +525,7 @@ const loop=()=>{if(dead)return;c.clearRect(0,0,cv.width,cv.height);P=P.filter(p=
 return{burst(x,y,cols,n,spread){for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*spread,v=(9+Math.random()*13)*dpr;P.push({x:x*dpr,y:y*dpr,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6,vr:(Math.random()-.5)*.35,w:(6+Math.random()*6)*dpr,h:(10+Math.random()*10)*dpr,col:cols[i%cols.length],t:260})}if(!on){on=true;requestAnimationFrame(loop)}},stop(){dead=true;P=[]}}}
 const countUp=r=>{r.querySelectorAll('[data-w]').forEach(b=>setTimeout(()=>b.style.width=b.dataset.w,350));r.querySelectorAll('[data-to]').forEach(el=>{const a=+el.dataset.from||0,b=+el.dataset.to,pre=el.dataset.pre||'',d=1400;let t0=0;const f=n=>{if(!t0)t0=n+350;const k=Math.max(0,Math.min(1,(n-t0)/d)),e=1-Math.pow(1-k,3);el.textContent=pre+Math.round(a+(b-a)*e).toLocaleString();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})};
 function drawCount(){
-  const n=plist().length,a=answeredCount(),e=$('cnt');
+  const n=alist().length,a=answeredCount(),e=$('cnt');
   if(e){e.textContent=`응답 ${a} / ${n}`;$('cntBar').style.width=(n?a/n*100:0)+'%'}
 }
 let qrFor='';
@@ -537,7 +541,7 @@ function render(){
   if(ph!=='lobby')stage.classList.remove('lb-on');
   if(ph!=='final')stopFin();
   if(ph==='lobby'){
-    const n=plist().length;
+    const n=alist().length;
     if(!stage.querySelector('.lobby')||qrFor!==room){
       stage.innerHTML=`<div class="lobby"><div class="qrbox" id="qr"></div><div class="join"><p class="eyebrow">휴대폰 카메라로 QR을 찍어 참여하세요</p><h1>크러쉬팝<br><em>퀴즈쇼</em></h1><div class="roomline"><span class="rc">방 코드<b>${room}</b></span></div><div class="cntline"><span class="big" id="lobbyN">0</span><span>명 참여 중</span></div><div class="names" id="lobbyNames"></div></div></div>
       <div class="ctr"><button class="pri" id="go">게임 시작 · ${bank.length}문제</button></div>`;
@@ -546,7 +550,7 @@ function render(){
       $('go').onclick=()=>startQ(0);
     }
     $('lobbyN').textContent=n;$('go').disabled=!bank.length;
-    $('lobbyNames').innerHTML=plist().slice(-30).map(p=>`<span>${esc(p.name)}</span>`).join('');
+    $('lobbyNames').innerHTML=alist().slice(-30).map(p=>`<span>${esc(p.name)}</span>`).join('');
     stage.classList.add('lb-on');
     return;
   }
@@ -586,7 +590,7 @@ function render(){
     stage.innerHTML=`<canvas class="cf" id="cf"></canvas><div class="beams"></div>
     <div class="fhd"><span class="qn">FINAL · ${state.total}문제 종료</span><h1 class="shine">올해의 퀴즈왕</h1><p class="drum" id="drum">3위부터 공개합니다</p></div>
     <div class="fbody" id="fbody"><div class="pod">${order.map(k=>{const t=top[k];if(!t)return'<div class="pc"></div>';return`<div class="pc r${k+1}" id="pc${k}"><div class="who"><span class="crown">👑</span><span class="av" style="background:${M[k]}">${esc(ini(t.name))}</span><b class="nm">${esc(t.name)}</b><span class="sc" data-to="${t.score}">0</span></div><div class="blk" style="--h:${H[k]};--m:${M[k]}"><span>${k+1}</span></div></div>`}).join('')}</div>
-    ${(()=>{const R=all.slice(3),n=R.length,c=Math.max(1,Math.min(3,Math.ceil(n/10)));return n?`<div class="restW"><div class="rest" id="rest" style="--c:${c}">${(()=>{const rows=Math.ceil(n/c),cells=[];for(let i=0;i<n;i++){const col=Math.floor(i/rows),row=i%rows;cells.push([i,col,row])}return cells.map(([i,col,row])=>{const t=R[i],rk=i+4,lucky=n+3>=6&&i>=n-3;return `<div class="rr${lucky?' lucky':''}" style="grid-column:${col+1};grid-row:${row+1};transition-delay:${(i*.025).toFixed(3)}s"><span class="rk">${rk}</span><span class="nm"><b>${esc(t.name)}</b>${lucky?'<i class="tag">아차상</i>':''}</span><span class="sc">${(t.score||0).toLocaleString()}</span></div>`}).join('')})()}</div></div>`:''})()}</div>
+    ${(()=>{const R=all.slice(3),n=R.length,c=Math.max(1,Math.min(3,Math.ceil(n/10)));return n?`<div class="restW"><div class="rest" id="rest" style="--c:${c}">${(()=>{const rows=Math.ceil(n/c),cells=[];for(let i=0;i<n;i++){const col=Math.floor(i/rows),row=i%rows;cells.push([i,col,row])}return cells.map(([i,col,row])=>{const t=R[i],rk=i+4,lucky=false;return `<div class="rr${lucky?' lucky':''}" style="grid-column:${col+1};grid-row:${row+1};transition-delay:${(i*.025).toFixed(3)}s"><span class="rk">${rk}</span><span class="nm"><b>${esc(t.name)}</b>${lucky?'<i class="tag">아차상</i>':''}</span><span class="sc">${(t.score||0).toLocaleString()}</span></div>`}).join('')})()}</div></div>`:''})()}</div>
     <div class="fctl"><span class="note" id="resMsg"></span><button class="sm ghost" id="replay">다시 보기</button><button class="sm ghost" id="copyRes">결과 복사</button><button class="sm ghost" id="again">점수 초기화</button></div>`;
     cfx=confetti($('cf'));
     const at=(d,f)=>finT.push(setTimeout(f,d));
@@ -639,7 +643,7 @@ drawEditor();subscribe();
 <script src="chars.js"></script>
 <script>
 /* 새 버전 알림: 열어둔 화면이 예전 버전이면 새로고침 안내 */
-(function(){const VER='2026-12-29a';const el=document.createElement('button');el.className='verBar';el.hidden=true;el.textContent='새 버전이 올라왔어요 · 눌러서 새로고침';el.onclick=()=>location.reload();document.body.appendChild(el);
+(function(){const VER='2026-12-30a';const el=document.createElement('button');el.className='verBar';el.hidden=true;el.textContent='새 버전이 올라왔어요 · 눌러서 새로고침';el.onclick=()=>location.reload();document.body.appendChild(el);
 const st=document.createElement('style');st.textContent='.verBar{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;background:#21d57c;color:#0b1215;border:0;border-radius:99px;padding:10px 18px;font:800 14px Pretendard,system-ui,sans-serif;box-shadow:0 6px 24px #0008;cursor:pointer}.verBar .v{opacity:.6;margin-left:8px}';document.head.appendChild(st);
 async function chk(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)el.hidden=false}catch(e){}}
 setTimeout(chk,4000);setInterval(chk,90000);window.APP_VER=VER})();
