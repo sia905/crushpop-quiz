@@ -19,6 +19,18 @@
         const r = db.ref(p), h = s => cb(s.val());
         r.on("value", h);
         return () => r.off("value", h);
+      },
+      // 접속 표시: 연결돼 있고 화면을 보고 있는 동안만 p에 true, 창을 닫거나 연결이 끊기면 서버가 지워요
+      presence(p) {
+        const ref = db.ref(p), con = db.ref(".info/connected");
+        let up = false;
+        const mark = () => { if (up && document.visibilityState !== "hidden") ref.set(true); else ref.remove(); };
+        const h = s => { up = s.val() === true; if (up) ref.onDisconnect().remove().then(mark); };
+        const vis = () => mark();
+        con.on("value", h);
+        document.addEventListener("visibilitychange", vis);
+        window.addEventListener("pagehide", () => ref.remove());
+        return () => { con.off("value", h); document.removeEventListener("visibilitychange", vis); ref.onDisconnect().cancel(); ref.remove(); };
       }
     };
   }
@@ -83,6 +95,14 @@
         subs.add(s);
         queueMicrotask(() => { if (!subs.has(s)) return; const v = clone(getAt(p)); s.last = JSON.stringify(v); cb(v); });
         return () => subs.delete(s);
+      },
+      presence(p) {
+        const mark = () => apply(document.visibilityState !== "hidden" ? "set" : "remove", p, true, true);
+        const gone = () => apply("remove", p, null, true);
+        mark();
+        document.addEventListener("visibilitychange", mark);
+        window.addEventListener("pagehide", gone);
+        return () => { document.removeEventListener("visibilitychange", mark); window.removeEventListener("pagehide", gone); gone(); };
       }
     };
   }
