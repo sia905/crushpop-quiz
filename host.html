@@ -419,6 +419,7 @@ $('impAdd').onclick=()=>{
 
 /* ---------- 방 ---------- */
 let room=ls.get('kq-room');
+{const q=new URLSearchParams(location.search).get('room');if(q&&/^\d{4}$/.test(q)){room=q;ls.set('kq-room',q)}}
 const newCode=()=>String(Math.floor(1000+Math.random()*9000));
 if(!room){room=newCode();ls.set('kq-room',room)}
 const R=p=>`rooms/${room}${p?'/'+p:''}`;
