@@ -644,10 +644,58 @@ drawEditor();subscribe();
 <script src="chars.js"></script>
 <script>
 /* 새 버전 알림: 열어둔 화면이 예전 버전이면 새로고침 안내 */
-(function(){const VER='2026-12-30a';const el=document.createElement('button');el.className='verBar';el.hidden=true;el.textContent='새 버전이 올라왔어요 · 눌러서 새로고침';el.onclick=()=>location.reload();document.body.appendChild(el);
+(function(){const VER='2027-01-01a';const el=document.createElement('button');el.className='verBar';el.hidden=true;el.textContent='새 버전이 올라왔어요 · 눌러서 새로고침';el.onclick=()=>location.reload();document.body.appendChild(el);
 const st=document.createElement('style');st.textContent='.verBar{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:9999;background:#21d57c;color:#0b1215;border:0;border-radius:99px;padding:10px 18px;font:800 14px Pretendard,system-ui,sans-serif;box-shadow:0 6px 24px #0008;cursor:pointer}.verBar .v{opacity:.6;margin-left:8px}';document.head.appendChild(st);
 async function chk(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VER='([^']+)'/);if(m&&m[1]!==VER)el.hidden=false}catch(e){}}
 setTimeout(chk,4000);setInterval(chk,90000);window.APP_VER=VER})();
+</script>
+<script>
+/* 유튜브 음악: 공식 플레이어를 화면 구석에 띄워요. 노래가 나오는 동안 퀴즈 BGM은 꺼지고 효과음은 그대로예요 */
+(function(){
+const css=document.createElement('style');css.textContent=`
+.ytBtn{position:fixed;left:14px;bottom:14px;z-index:9000;background:#0b1215;color:#f2f5f3;border:1px solid #2b3a40;border-radius:99px;padding:8px 14px;font:700 13px Pretendard,system-ui,sans-serif;cursor:pointer}
+.ytBox{position:fixed;left:14px;bottom:58px;z-index:9000;width:300px;background:#0b1215;border:1px solid #2b3a40;border-radius:14px;padding:10px;box-sizing:border-box;color:#f2f5f3;font:13px Pretendard,system-ui,sans-serif;display:flex;flex-direction:column;gap:8px}
+.ytBox[hidden]{display:none}
+.ytRow{display:flex;gap:6px}.ytRow input{flex:1;min-width:0;background:#142126;border:1px solid #2b3a40;border-radius:8px;color:#f2f5f3;padding:7px 8px;font:inherit}
+.ytRow button{background:#21d57c;color:#0b1215;border:0;border-radius:8px;padding:7px 10px;font-weight:800;cursor:pointer}
+.ytRow button.g{background:#142126;color:#c9d4d0;border:1px solid #2b3a40}
+.ytP{width:280px;height:200px;border-radius:8px;overflow:hidden;background:#000}.ytP:empty{display:none}
+.ytSrc{color:#9fb0aa;font-size:12px;line-height:1.4;word-break:keep-all}.ytSrc a{color:#21d57c}.ytErr{color:#ff8a8a;font-size:12px;min-height:0}`;
+document.head.appendChild(css);
+const btn=document.createElement('button');btn.className='ytBtn';btn.type='button';btn.textContent='🎵 음악';
+const box=document.createElement('div');box.className='ytBox';box.hidden=true;
+box.innerHTML='<div class="ytRow"><input id="ytUrl" placeholder="유튜브 영상·플레이리스트 링크" aria-label="유튜브 링크"><button id="ytGo" type="button">재생</button></div><div class="ytP" id="ytP"></div><div class="ytErr" id="ytErr" aria-live="polite"></div><div class="ytSrc" id="ytSrc">출처: YouTube · 인기 곡은 <a href="https://charts.youtube.com/charts/TopSongs/kr" target="_blank" rel="noopener">유튜브 차트</a>에서 플레이리스트 링크를 복사해 붙여넣으세요</div><div class="ytRow"><button id="ytHide" class="g" type="button">작게</button><button id="ytStop" class="g" type="button">끄기</button></div>';
+document.body.appendChild(btn);document.body.appendChild(box);
+const $y=id=>document.getElementById(id);
+btn.onclick=()=>{box.hidden=!box.hidden};
+$y('ytHide').onclick=()=>{box.hidden=true};
+['keydown','keyup','keypress'].forEach(t=>$y('ytUrl').addEventListener(t,e=>{e.stopPropagation();if(t==='keydown'&&e.key==='Enter')play()}));
+try{$y('ytUrl').value=localStorage.getItem('kq-yt')||''}catch(e){}
+/* 퀴즈 BGM 양보 */
+let ytOn=false,want=null;const S=window.SFX;
+if(S){const b=S.bgm,st=S.stopBgm;S.bgm=n=>{want=n;if(!ytOn)b(n)};S.stopBgm=f=>{want=null;st(f)};S._ytResume=()=>{if(want)b(want)};S._ytDuck=()=>st(0.4)}
+function setYt(v){if(ytOn===v)return;ytOn=v;if(!S)return;v?S._ytDuck():S._ytResume()}
+function parse(u){u=(u||'').trim();try{const x=new URL(u);const list=x.searchParams.get('list');let v=x.searchParams.get('v');if(!v&&/youtu\.be$/.test(x.hostname))v=x.pathname.slice(1);if(!v){const m=x.pathname.match(/\/(?:embed|shorts|live)\/([\w-]{11})/);if(m)v=m[1]}return{list,v}}catch(e){const m=u.match(/^[\w-]{11}$/);return m?{v:u}:{}}}
+let api=null,player=null;
+function loadApi(){return api||(api=new Promise(r=>{if(window.YT&&YT.Player)return r();window.onYouTubeIframeAPIReady=()=>r();const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';document.head.appendChild(t)}))}
+function credit(){try{const d=player.getVideoData();if(d&&d.title)$y('ytSrc').innerHTML='출처: YouTube · '+d.title.replace(/</g,'&lt;')+(d.author?' — '+d.author.replace(/</g,'&lt;'):'')}catch(e){}}
+async function play(){
+  const p=parse($y('ytUrl').value);$y('ytErr').textContent='';
+  if(!p.v&&!p.list){$y('ytErr').textContent='유튜브 영상이나 플레이리스트 링크를 넣어 주세요';return}
+  try{localStorage.setItem('kq-yt',$y('ytUrl').value.trim())}catch(e){}
+  await loadApi();
+  if(player){try{player.destroy()}catch(e){}player=null}
+  $y('ytP').innerHTML='<div id="ytFrame"></div>';
+  const vars={autoplay:1,rel:0,playsinline:1};if(p.list){vars.listType='playlist';vars.list=p.list}
+  player=new YT.Player('ytFrame',{width:280,height:200,videoId:p.v||undefined,playerVars:vars,events:{
+    onReady:e=>{e.target.setVolume(60);e.target.playVideo()},
+    onStateChange:e=>{const s=e.data;if(s===1){setYt(true);credit()}else if(s===2||s===0){setYt(false)}},
+    onError:e=>{const c=e.data;$y('ytErr').textContent=(c===101||c===150)?'이 곡은 다른 사이트에서 재생이 막혀 있어요. 다음 곡으로 넘어가요':'재생할 수 없는 링크예요';if(p.list){try{player.nextVideo()}catch(x){}}}
+  }});
+}
+$y('ytGo').onclick=play;
+$y('ytStop').onclick=()=>{if(player){try{player.destroy()}catch(e){}player=null}$y('ytP').innerHTML='';setYt(false);$y('ytSrc').innerHTML='출처: YouTube · 인기 곡은 <a href="https://charts.youtube.com/charts/TopSongs/kr" target="_blank" rel="noopener">유튜브 차트</a>에서 플레이리스트 링크를 복사해 붙여넣으세요'};
+})();
 </script>
 </body>
 </html>
